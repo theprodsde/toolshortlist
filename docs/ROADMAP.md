@@ -82,6 +82,11 @@ report is not done.
 - E2+: recipes library (pattern → subset, hit-rate metric) before
   screening; confidence+margin branch loading; `request_more_tools`
   escape; abstention.
-- E4+: per-level Recall@k failure attribution; dataset from real MCP
-  tool lists (400–500 tools) + paraphrase/adversarial queries,
-  dev/held-out split enforced.
+- E4+: per-level Recall@k failure attribution; paraphrase/adversarial
+  queries, dev/held-out split enforced. Dataset shape pending M0
+  decision (see `phase1-source-inventory.md`): roadmap MVP above is
+  synthetic-first with real MCP in E6, refined-design discussion
+  proposed real-first; recommendation is hybrid — synthetic
+  controlled 500 + GitHub MCP 92 real tools as external slice from
+  the start, full multi-vendor catalogue stays E6. Record actual
+  schema tokens per tool (tool count ≠ token cost).

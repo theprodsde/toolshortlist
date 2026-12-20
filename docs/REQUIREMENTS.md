@@ -287,7 +287,10 @@ do not ship.
 - OQ5. Should the router also rank tools *within* loaded namespaces
   (shortlist), or is namespace loading enough?
 - OQ6. Real catalog source: build synthetic, adapt public MCP catalogs,
-  or both (synthetic for control, public for realism)?
+  or both (synthetic for control, public for realism)? Source
+  inventory in `phase1-source-inventory.md` recommends hybrid
+  (synthetic 500 + GitHub MCP 92 real slice, multi-vendor in E6);
+  decision pending M0 approval.
 
 ## 10. Out of scope for MVP
 
@@ -345,8 +348,20 @@ Recall@k measured per tree level (where in the tree is the tool
 lost?), plus recipe-hit rate, screening tokens, loaded tokens,
 selection accuracy, end-to-end accuracy, fallback/escape rate,
 abstention precision/recall — reported together, no aggregate score.
-Dataset: catalogue derived from real MCP server tool lists (real
-names/descriptions/schema sizes, combined to 400–500 tools) +
-labelled queries per tool with adversarial paraphrases, multi-tool
-and no-tool cases; dev/held-out split, held-out never used for
-tuning taxonomy, thresholds, or recipes.
+Dataset: labelled queries per tool with adversarial paraphrases,
+multi-tool and no-tool cases; dev/held-out split, held-out never
+used for tuning taxonomy, thresholds, or recipes. Catalogue source
+is **undecided pending M0** (see `phase1-source-inventory.md`):
+this section originally said real MCP tool lists combined to
+400–500 tools, while §7/ROADMAP say synthetic-first with real MCP
+in E6. Source check (2026-12-20): the MCP reference repo maintains
+only 7 servers (Slack/Postgres/Drive archived), so a real
+400–500-tool catalogue requires capturing many vendor OAuth
+servers; GitHub's official MCP server alone has 92 tools in 22
+toolsets; a Dec 2026 audit of 25 servers (688 tools, ~311k schema
+tokens) shows tool count does not predict token cost, so actual
+schema tokens must be recorded per tool, never assumed ~200.
+Recommendation: hybrid — synthetic controlled 500 for stage-wise
+Recall@k plus GitHub MCP 92 as the real external slice from the
+start, full multi-vendor catalogue in E6. Decision pending Karan's
+M0 approval.
