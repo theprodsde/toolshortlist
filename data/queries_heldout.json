@@ -1,0 +1,2342 @@
+{
+ "count": 210,
+ "queries": [
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/pull_request_review_write"
+   ],
+   "id": "q0384",
+   "kind": "direct",
+   "text": "use pull request review write on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "inventory/stock"
+   ],
+   "expected_tools": [
+    "inventory/stock/create_warehouse"
+   ],
+   "id": "q0213",
+   "kind": "direct",
+   "text": "create the warehouse in inventory"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/students"
+   ],
+   "expected_tools": [
+    "education/students/search_enrollment"
+   ],
+   "id": "q0113",
+   "kind": "direct",
+   "text": "search the enrollment in education"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/seo"
+   ],
+   "expected_tools": [
+    "marketing/seo/export_keyword_report"
+   ],
+   "id": "q0513",
+   "kind": "paraphrase",
+   "text": "I need to export the keyword report"
+  },
+  {
+   "expected_namespace_paths": [
+    "social/insights"
+   ],
+   "expected_tools": [
+    "social/insights/search_hashtag_report"
+   ],
+   "id": "q0219",
+   "kind": "direct",
+   "text": "search the hashtag report in social"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/merge_pull_request"
+   ],
+   "id": "q0382",
+   "kind": "direct",
+   "text": "merge the pull request on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "files/permissions"
+   ],
+   "expected_tools": [
+    "files/permissions/create_access_request"
+   ],
+   "id": "q0519",
+   "kind": "paraphrase",
+   "text": "please create the access request"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/vulnerabilities"
+   ],
+   "expected_tools": [
+    "security/vulnerabilities/delete_vulnerability"
+   ],
+   "id": "q0178",
+   "kind": "direct",
+   "text": "delete the vulnerability in security"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0684",
+   "kind": "no_tool",
+   "text": "who won the football match yesterday?"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/people"
+   ],
+   "expected_tools": [
+    "hr/people/create_employee"
+   ],
+   "id": "q0259",
+   "kind": "direct",
+   "text": "create the employee in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/templates"
+   ],
+   "expected_tools": [
+    "docs/templates/export_template"
+   ],
+   "id": "q0501",
+   "kind": "paraphrase",
+   "text": "is there a way to export the template"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/dependabot"
+   ],
+   "expected_tools": [
+    "github/dependabot/update_dependabot_alert"
+   ],
+   "id": "q0581",
+   "kind": "paraphrase",
+   "text": "help me update the dependabot alert"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/list_scorecard"
+   ],
+   "id": "q0069",
+   "kind": "direct",
+   "text": "list the scorecard in recruiting"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/seo"
+   ],
+   "expected_tools": [
+    "marketing/seo/create_keyword_report"
+   ],
+   "id": "q0112",
+   "kind": "direct",
+   "text": "create the keyword report in marketing"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/incidents"
+   ],
+   "expected_tools": [
+    "devops/incidents/list_alert"
+   ],
+   "id": "q0194",
+   "kind": "direct",
+   "text": "list the alert in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/sourcing"
+   ],
+   "expected_tools": [
+    "recruiting/sourcing/archive_referral"
+   ],
+   "id": "q0091",
+   "kind": "direct",
+   "text": "archive the referral in recruiting"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/update_pull_request_branch"
+   ],
+   "id": "q0605",
+   "kind": "paraphrase",
+   "text": "can you update the pull request branch for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/events"
+   ],
+   "expected_tools": [
+    "analytics/events/delete_cohort"
+   ],
+   "id": "q0427",
+   "kind": "paraphrase",
+   "text": "please delete the cohort"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/get_label"
+   ],
+   "id": "q0355",
+   "kind": "direct",
+   "text": "get the label on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "database/tables"
+   ],
+   "expected_tools": [
+    "database/tables/create_migration"
+   ],
+   "id": "q0449",
+   "kind": "paraphrase",
+   "text": "can you create the migration for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "shipping/carriers",
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "shipping/carriers/list_carrier",
+    "email/contacts/create_distribution_list"
+   ],
+   "id": "q0660",
+   "kind": "multi_namespace",
+   "text": "list the carrier and then create the distribution list"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/channels"
+   ],
+   "expected_tools": [
+    "chat/channels/search_channel"
+   ],
+   "id": "q0508",
+   "kind": "paraphrase",
+   "text": "help me search the channel"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/sourcing",
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "recruiting/sourcing/export_referral",
+    "shipping/shipments/shipping_list_label"
+   ],
+   "id": "q0674",
+   "kind": "multi_namespace",
+   "text": "export the referral and then use shipping list label"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/reports"
+   ],
+   "expected_tools": [
+    "analytics/reports/list_report"
+   ],
+   "id": "q0055",
+   "kind": "direct",
+   "text": "list the report in analytics"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/access",
+    "payments/methods"
+   ],
+   "expected_tools": [
+    "security/access/list_api_key",
+    "payments/methods/get_bank_account"
+   ],
+   "id": "q0639",
+   "kind": "multi_namespace",
+   "text": "list the api key and then get the bank account"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/methods"
+   ],
+   "expected_tools": [
+    "payments/methods/update_payment_method"
+   ],
+   "id": "q0249",
+   "kind": "direct",
+   "text": "update the payment method in payments"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/stargazers"
+   ],
+   "expected_tools": [
+    "github/stargazers/star_repository"
+   ],
+   "id": "q0416",
+   "kind": "direct",
+   "text": "star the repository on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents",
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "docs/documents/list_document",
+    "support/tickets/archive_sla_policy"
+   ],
+   "id": "q0664",
+   "kind": "multi_namespace",
+   "text": "list the document and then archive the sla policy"
+  },
+  {
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/list_shipment"
+   ],
+   "id": "q0285",
+   "kind": "direct",
+   "text": "list the shipment in shipping"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/cells"
+   ],
+   "expected_tools": [
+    "sheets/cells/archive_chart"
+   ],
+   "id": "q0268",
+   "kind": "direct",
+   "text": "archive the chart in sheets"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/push_files"
+   ],
+   "id": "q0404",
+   "kind": "direct",
+   "text": "use push files on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/export_offer_letter"
+   ],
+   "id": "q0129",
+   "kind": "direct",
+   "text": "export the offer letter in recruiting"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/reports",
+    "inventory/stock"
+   ],
+   "expected_tools": [
+    "analytics/reports/list_report",
+    "inventory/stock/delete_warehouse"
+   ],
+   "id": "q0645",
+   "kind": "multi_namespace",
+   "text": "list the report and then delete the warehouse"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0686",
+   "kind": "no_tool",
+   "text": "what is 17 percent of 240?"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/get_latest_release"
+   ],
+   "id": "q0396",
+   "kind": "direct",
+   "text": "get the latest release on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/exams"
+   ],
+   "expected_tools": [
+    "education/exams/archive_quiz"
+   ],
+   "id": "q0103",
+   "kind": "direct",
+   "text": "archive the quiz in education"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "crm/accounts/list_account"
+   ],
+   "id": "q0177",
+   "kind": "direct",
+   "text": "list the account in crm"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/ads"
+   ],
+   "expected_tools": [
+    "marketing/ads/create_ad_set"
+   ],
+   "id": "q0086",
+   "kind": "direct",
+   "text": "create the ad set in marketing"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/pipelines",
+    "files/storage"
+   ],
+   "expected_tools": [
+    "devops/pipelines/update_pipeline",
+    "files/storage/files_export_folder"
+   ],
+   "id": "q0655",
+   "kind": "multi_namespace",
+   "text": "update the pipeline and then use files export folder"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/create_suggestion"
+   ],
+   "id": "q0287",
+   "kind": "direct",
+   "text": "create the suggestion in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/archive_scorecard"
+   ],
+   "id": "q0302",
+   "kind": "direct",
+   "text": "archive the scorecard in recruiting"
+  },
+  {
+   "expected_namespace_paths": [
+    "social/posts"
+   ],
+   "expected_tools": [
+    "social/posts/social_archive_comment"
+   ],
+   "id": "q0472",
+   "kind": "paraphrase",
+   "text": "I need to use social archive comment"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/accounts",
+    "cloud/compute"
+   ],
+   "expected_tools": [
+    "crm/accounts/crm_export_contact",
+    "cloud/compute/search_function"
+   ],
+   "id": "q0641",
+   "kind": "multi_namespace",
+   "text": "use crm export contact and then search the function"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/pipeline"
+   ],
+   "expected_tools": [
+    "crm/pipeline/create_pipeline_stage"
+   ],
+   "id": "q0022",
+   "kind": "direct",
+   "text": "create the pipeline stage in crm"
+  },
+  {
+   "expected_namespace_paths": [
+    "files/versions"
+   ],
+   "expected_tools": [
+    "files/versions/archive_trash_item"
+   ],
+   "id": "q0460",
+   "kind": "paraphrase",
+   "text": "I need to archive the trash item"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/projects"
+   ],
+   "expected_tools": [
+    "github/projects/projects_list"
+   ],
+   "id": "q0376",
+   "kind": "direct",
+   "text": "use projects list on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "cloud/storage",
+    "security/access"
+   ],
+   "expected_tools": [
+    "cloud/storage/get_volume",
+    "security/access/create_role"
+   ],
+   "id": "q0629",
+   "kind": "multi_namespace",
+   "text": "get the volume and then create the role"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/pull_request_read"
+   ],
+   "id": "q0383",
+   "kind": "direct",
+   "text": "use pull request read on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "billing/invoices"
+   ],
+   "expected_tools": [
+    "billing/invoices/create_quote"
+   ],
+   "id": "q0273",
+   "kind": "direct",
+   "text": "create the quote in billing"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/get_tag"
+   ],
+   "id": "q0398",
+   "kind": "direct",
+   "text": "get the tag on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/pipeline"
+   ],
+   "expected_tools": [
+    "crm/pipeline/list_deal"
+   ],
+   "id": "q0170",
+   "kind": "direct",
+   "text": "list the deal in crm"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/search_repositories"
+   ],
+   "id": "q0407",
+   "kind": "direct",
+   "text": "search the repositories on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/events"
+   ],
+   "expected_tools": [
+    "calendar/events/search_event"
+   ],
+   "id": "q0520",
+   "kind": "paraphrase",
+   "text": "I need to search the event"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "email/contacts/export_contact"
+   ],
+   "id": "q0203",
+   "kind": "direct",
+   "text": "export the contact in email"
+  },
+  {
+   "expected_namespace_paths": [
+    "billing/subscriptions"
+   ],
+   "expected_tools": [
+    "billing/subscriptions/get_plan"
+   ],
+   "id": "q0279",
+   "kind": "direct",
+   "text": "get the plan in billing"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/issue_read"
+   ],
+   "id": "q0356",
+   "kind": "direct",
+   "text": "use issue read on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/actions"
+   ],
+   "expected_tools": [
+    "github/actions/actions_get"
+   ],
+   "id": "q0321",
+   "kind": "direct",
+   "text": "use actions get on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/delete_sla_policy"
+   ],
+   "id": "q0187",
+   "kind": "direct",
+   "text": "delete the sla policy in support"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "crm/accounts/crm_get_contact"
+   ],
+   "id": "q0485",
+   "kind": "paraphrase",
+   "text": "I need to use crm get contact"
+  },
+  {
+   "expected_namespace_paths": [
+    "billing/invoices"
+   ],
+   "expected_tools": [
+    "billing/invoices/delete_quote"
+   ],
+   "id": "q0109",
+   "kind": "direct",
+   "text": "delete the quote in billing"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/records"
+   ],
+   "expected_tools": [
+    "health/records/list_lab_result"
+   ],
+   "id": "q0283",
+   "kind": "direct",
+   "text": "list the lab result in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "cloud/network"
+   ],
+   "expected_tools": [
+    "cloud/network/export_firewall_rule"
+   ],
+   "id": "q0146",
+   "kind": "direct",
+   "text": "export the firewall rule in cloud"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/policies"
+   ],
+   "expected_tools": [
+    "travel/policies/list_approval"
+   ],
+   "id": "q0062",
+   "kind": "direct",
+   "text": "list the approval in travel"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/update_issue_status"
+   ],
+   "id": "q0364",
+   "kind": "direct",
+   "text": "update the issue status on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "social/insights",
+    "education/exams"
+   ],
+   "expected_tools": [
+    "social/insights/create_engagement_report",
+    "education/exams/delete_certificate"
+   ],
+   "id": "q0657",
+   "kind": "multi_namespace",
+   "text": "create the engagement report and then delete the certificate"
+  },
+  {
+   "expected_namespace_paths": [
+    "database/tables"
+   ],
+   "expected_tools": [
+    "database/tables/export_index"
+   ],
+   "id": "q0484",
+   "kind": "paraphrase",
+   "text": "is there a way to export the index"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/cells",
+    "marketing/ads"
+   ],
+   "expected_tools": [
+    "sheets/cells/export_chart",
+    "marketing/ads/search_ad_campaign"
+   ],
+   "id": "q0630",
+   "kind": "multi_namespace",
+   "text": "export the chart and then search the ad campaign"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0688",
+   "kind": "no_tool",
+   "text": "how do I tie shoelaces?"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/expenses"
+   ],
+   "expected_tools": [
+    "travel/expenses/archive_expense_report"
+   ],
+   "id": "q0308",
+   "kind": "direct",
+   "text": "archive the expense report in travel"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/copilot"
+   ],
+   "expected_tools": [
+    "github/copilot/request_copilot_review"
+   ],
+   "id": "q0613",
+   "kind": "paraphrase",
+   "text": "is there a way to request the copilot review"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/dependabot"
+   ],
+   "expected_tools": [
+    "github/dependabot/update_dependabot_alert"
+   ],
+   "id": "q0339",
+   "kind": "direct",
+   "text": "update the dependabot alert on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/add_comment_to_pending_review"
+   ],
+   "id": "q0378",
+   "kind": "direct",
+   "text": "use add comment to pending review on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/events",
+    "social/insights"
+   ],
+   "expected_tools": [
+    "analytics/events/get_cohort",
+    "social/insights/export_engagement_report"
+   ],
+   "id": "q0658",
+   "kind": "multi_namespace",
+   "text": "get the cohort and then export the engagement report"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/bookings"
+   ],
+   "expected_tools": [
+    "travel/bookings/list_flight_booking"
+   ],
+   "id": "q0184",
+   "kind": "direct",
+   "text": "list the flight booking in travel"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/people"
+   ],
+   "expected_tools": [
+    "hr/people/delete_department"
+   ],
+   "id": "q0277",
+   "kind": "direct",
+   "text": "delete the department in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/pipelines"
+   ],
+   "expected_tools": [
+    "devops/pipelines/export_deployment"
+   ],
+   "id": "q0087",
+   "kind": "direct",
+   "text": "export the deployment in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/channels",
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "chat/channels/search_reaction",
+    "email/contacts/delete_contact"
+   ],
+   "id": "q0623",
+   "kind": "multi_namespace",
+   "text": "search the reaction and then delete the contact"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/create_branch"
+   ],
+   "id": "q0388",
+   "kind": "direct",
+   "text": "create the branch on GitHub"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0696",
+   "kind": "no_tool",
+   "text": "how do I make a cup of tea?"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/security_advisories"
+   ],
+   "expected_tools": [
+    "github/security_advisories/get_global_security_advisory"
+   ],
+   "id": "q0411",
+   "kind": "direct",
+   "text": "get the global security advisory on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/list_issue_types"
+   ],
+   "id": "q0579",
+   "kind": "paraphrase",
+   "text": "help me list the issue types"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/policies"
+   ],
+   "expected_tools": [
+    "travel/policies/update_travel_policy"
+   ],
+   "id": "q0495",
+   "kind": "paraphrase",
+   "text": "help me update the travel policy"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/exports"
+   ],
+   "expected_tools": [
+    "analytics/exports/export_data_export"
+   ],
+   "id": "q0316",
+   "kind": "direct",
+   "text": "export the data export in analytics"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/repos"
+   ],
+   "expected_tools": [
+    "devops/repos/get_repository"
+   ],
+   "id": "q0298",
+   "kind": "direct",
+   "text": "get the repository in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "social/posts"
+   ],
+   "expected_tools": [
+    "social/posts/update_story"
+   ],
+   "id": "q0303",
+   "kind": "direct",
+   "text": "update the story in social"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/schedules"
+   ],
+   "expected_tools": [
+    "calendar/schedules/get_availability"
+   ],
+   "id": "q0558",
+   "kind": "paraphrase",
+   "text": "I need to get the availability"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/payroll"
+   ],
+   "expected_tools": [
+    "hr/payroll/archive_payslip"
+   ],
+   "id": "q0043",
+   "kind": "direct",
+   "text": "archive the payslip in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/patients"
+   ],
+   "expected_tools": [
+    "health/patients/update_patient"
+   ],
+   "id": "q0033",
+   "kind": "direct",
+   "text": "update the patient in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/people"
+   ],
+   "expected_tools": [
+    "hr/people/export_employee"
+   ],
+   "id": "q0105",
+   "kind": "direct",
+   "text": "export the employee in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/channels"
+   ],
+   "expected_tools": [
+    "chat/channels/list_reaction"
+   ],
+   "id": "q0262",
+   "kind": "direct",
+   "text": "list the reaction in chat"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/members"
+   ],
+   "expected_tools": [
+    "chat/members/create_user_group"
+   ],
+   "id": "q0230",
+   "kind": "direct",
+   "text": "create the user group in chat"
+  },
+  {
+   "expected_namespace_paths": [
+    "ecommerce/orders"
+   ],
+   "expected_tools": [
+    "ecommerce/orders/list_order"
+   ],
+   "id": "q0141",
+   "kind": "direct",
+   "text": "list the order in ecommerce"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/methods"
+   ],
+   "expected_tools": [
+    "payments/methods/list_payment_method"
+   ],
+   "id": "q0575",
+   "kind": "paraphrase",
+   "text": "help me list the payment method"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents",
+    "devops/incidents"
+   ],
+   "expected_tools": [
+    "docs/documents/delete_comment",
+    "devops/incidents/create_incident"
+   ],
+   "id": "q0649",
+   "kind": "multi_namespace",
+   "text": "delete the comment and then create the incident"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/content"
+   ],
+   "expected_tools": [
+    "marketing/content/list_social_post"
+   ],
+   "id": "q0220",
+   "kind": "direct",
+   "text": "list the social post in marketing"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/charges"
+   ],
+   "expected_tools": [
+    "payments/charges/search_charge"
+   ],
+   "id": "q0042",
+   "kind": "direct",
+   "text": "search the charge in payments"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/context"
+   ],
+   "expected_tools": [
+    "github/context/get_team_members"
+   ],
+   "id": "q0587",
+   "kind": "paraphrase",
+   "text": "can you get the team members for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "files/storage"
+   ],
+   "expected_tools": [
+    "files/storage/create_shared_link"
+   ],
+   "id": "q0314",
+   "kind": "direct",
+   "text": "create the shared link in files"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/policies"
+   ],
+   "expected_tools": [
+    "travel/policies/list_approval"
+   ],
+   "id": "q0546",
+   "kind": "paraphrase",
+   "text": "help me list the approval"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/cells"
+   ],
+   "expected_tools": [
+    "sheets/cells/export_chart"
+   ],
+   "id": "q0083",
+   "kind": "direct",
+   "text": "export the chart in sheets"
+  },
+  {
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/search_tracking_event"
+   ],
+   "id": "q0528",
+   "kind": "paraphrase",
+   "text": "help me search the tracking event"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/leave"
+   ],
+   "expected_tools": [
+    "hr/leave/delete_holiday_calendar"
+   ],
+   "id": "q0156",
+   "kind": "direct",
+   "text": "delete the holiday calendar in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/delete_comment"
+   ],
+   "id": "q0250",
+   "kind": "direct",
+   "text": "delete the comment in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/events"
+   ],
+   "expected_tools": [
+    "calendar/events/search_event"
+   ],
+   "id": "q0197",
+   "kind": "direct",
+   "text": "search the event in calendar"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/issue_read"
+   ],
+   "id": "q0614",
+   "kind": "paraphrase",
+   "text": "I need to use issue read"
+  },
+  {
+   "expected_namespace_paths": [
+    "files/versions",
+    "support/knowledge"
+   ],
+   "expected_tools": [
+    "files/versions/get_trash_item",
+    "support/knowledge/update_macro"
+   ],
+   "id": "q0662",
+   "kind": "multi_namespace",
+   "text": "get the trash item and then update the macro"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/notifications"
+   ],
+   "expected_tools": [
+    "github/notifications/get_notification_details"
+   ],
+   "id": "q0369",
+   "kind": "direct",
+   "text": "get the notification details on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "billing/tax",
+    "analytics/reports"
+   ],
+   "expected_tools": [
+    "billing/tax/search_tax_report",
+    "analytics/reports/search_funnel"
+   ],
+   "id": "q0672",
+   "kind": "multi_namespace",
+   "text": "search the tax report and then search the funnel"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/billing"
+   ],
+   "expected_tools": [
+    "health/billing/update_copay"
+   ],
+   "id": "q0251",
+   "kind": "direct",
+   "text": "update the copay in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "ecommerce/catalog"
+   ],
+   "expected_tools": [
+    "ecommerce/catalog/search_variant"
+   ],
+   "id": "q0462",
+   "kind": "paraphrase",
+   "text": "is there a way to search the variant"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/audit"
+   ],
+   "expected_tools": [
+    "security/audit/create_login_attempt"
+   ],
+   "id": "q0276",
+   "kind": "direct",
+   "text": "create the login attempt in security"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/methods"
+   ],
+   "expected_tools": [
+    "payments/methods/archive_bank_account"
+   ],
+   "id": "q0133",
+   "kind": "direct",
+   "text": "archive the bank account in payments"
+  },
+  {
+   "expected_namespace_paths": [
+    "ecommerce/customers"
+   ],
+   "expected_tools": [
+    "ecommerce/customers/update_customer_account"
+   ],
+   "id": "q0094",
+   "kind": "direct",
+   "text": "update the customer account in ecommerce"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/code_quality"
+   ],
+   "expected_tools": [
+    "github/code_quality/list_code_quality_findings"
+   ],
+   "id": "q0326",
+   "kind": "direct",
+   "text": "list the code quality findings on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/payouts"
+   ],
+   "expected_tools": [
+    "payments/payouts/create_payout"
+   ],
+   "id": "q0491",
+   "kind": "paraphrase",
+   "text": "can you create the payout for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/patients"
+   ],
+   "expected_tools": [
+    "health/patients/search_patient"
+   ],
+   "id": "q0257",
+   "kind": "direct",
+   "text": "search the patient in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "billing/subscriptions"
+   ],
+   "expected_tools": [
+    "billing/subscriptions/update_plan"
+   ],
+   "id": "q0115",
+   "kind": "direct",
+   "text": "update the plan in billing"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/customers"
+   ],
+   "expected_tools": [
+    "support/customers/update_customer"
+   ],
+   "id": "q0493",
+   "kind": "paraphrase",
+   "text": "I need to update the customer"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/events"
+   ],
+   "expected_tools": [
+    "analytics/events/export_cohort"
+   ],
+   "id": "q0309",
+   "kind": "direct",
+   "text": "export the cohort in analytics"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/rooms",
+    "education/exams"
+   ],
+   "expected_tools": [
+    "calendar/rooms/search_room",
+    "education/exams/get_certificate"
+   ],
+   "id": "q0653",
+   "kind": "multi_namespace",
+   "text": "search the room and then get the certificate"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/incidents",
+    "chat/members"
+   ],
+   "expected_tools": [
+    "devops/incidents/create_incident",
+    "chat/members/search_member"
+   ],
+   "id": "q0671",
+   "kind": "multi_namespace",
+   "text": "create the incident and then search the member"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/incidents"
+   ],
+   "expected_tools": [
+    "devops/incidents/create_incident"
+   ],
+   "id": "q0263",
+   "kind": "direct",
+   "text": "create the incident in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/pipelines"
+   ],
+   "expected_tools": [
+    "devops/pipelines/archive_pipeline"
+   ],
+   "id": "q0569",
+   "kind": "paraphrase",
+   "text": "can you archive the pipeline for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/access"
+   ],
+   "expected_tools": [
+    "security/access/search_api_key"
+   ],
+   "id": "q0290",
+   "kind": "direct",
+   "text": "search the api key in security"
+  },
+  {
+   "expected_namespace_paths": [
+    "ecommerce/orders"
+   ],
+   "expected_tools": [
+    "ecommerce/orders/update_cart"
+   ],
+   "id": "q0104",
+   "kind": "direct",
+   "text": "update the cart in ecommerce"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/knowledge"
+   ],
+   "expected_tools": [
+    "support/knowledge/list_macro"
+   ],
+   "id": "q0282",
+   "kind": "direct",
+   "text": "list the macro in support"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/courses"
+   ],
+   "expected_tools": [
+    "education/courses/archive_course"
+   ],
+   "id": "q0461",
+   "kind": "paraphrase",
+   "text": "help me archive the course"
+  },
+  {
+   "expected_namespace_paths": [
+    "database/tables"
+   ],
+   "expected_tools": [
+    "database/tables/archive_table"
+   ],
+   "id": "q0572",
+   "kind": "paraphrase",
+   "text": "I need to archive the table"
+  },
+  {
+   "expected_namespace_paths": [
+    "social/posts"
+   ],
+   "expected_tools": [
+    "social/posts/list_story"
+   ],
+   "id": "q0130",
+   "kind": "direct",
+   "text": "list the story in social"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/issue_write"
+   ],
+   "id": "q0357",
+   "kind": "direct",
+   "text": "use issue write on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/payroll"
+   ],
+   "expected_tools": [
+    "hr/payroll/search_payroll_run"
+   ],
+   "id": "q0317",
+   "kind": "direct",
+   "text": "search the payroll run in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/labels"
+   ],
+   "expected_tools": [
+    "email/labels/create_folder"
+   ],
+   "id": "q0545",
+   "kind": "paraphrase",
+   "text": "I need to create the folder"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0689",
+   "kind": "no_tool",
+   "text": "what is the weather like on Mars?"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/patients"
+   ],
+   "expected_tools": [
+    "health/patients/update_appointment"
+   ],
+   "id": "q0479",
+   "kind": "paraphrase",
+   "text": "I need to update the appointment"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/actions"
+   ],
+   "expected_tools": [
+    "github/actions/actions_list"
+   ],
+   "id": "q0322",
+   "kind": "direct",
+   "text": "use actions list on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/leave"
+   ],
+   "expected_tools": [
+    "hr/leave/export_leave_request"
+   ],
+   "id": "q0056",
+   "kind": "direct",
+   "text": "export the leave request in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/pull_requests"
+   ],
+   "expected_tools": [
+    "github/pull_requests/list_pull_requests"
+   ],
+   "id": "q0381",
+   "kind": "direct",
+   "text": "list the pull requests on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/students"
+   ],
+   "expected_tools": [
+    "education/students/list_student"
+   ],
+   "id": "q0044",
+   "kind": "direct",
+   "text": "list the student in education"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/jobs"
+   ],
+   "expected_tools": [
+    "recruiting/jobs/get_job_posting"
+   ],
+   "id": "q0431",
+   "kind": "paraphrase",
+   "text": "can you get the job posting for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/notifications"
+   ],
+   "expected_tools": [
+    "github/notifications/list_notifications"
+   ],
+   "id": "q0370",
+   "kind": "direct",
+   "text": "list the notifications on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/members",
+    "recruiting/jobs"
+   ],
+   "expected_tools": [
+    "chat/members/create_member",
+    "recruiting/jobs/export_application"
+   ],
+   "id": "q0652",
+   "kind": "multi_namespace",
+   "text": "create the member and then export the application"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/fork_repository"
+   ],
+   "id": "q0612",
+   "kind": "paraphrase",
+   "text": "please fork the repository"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/jobs"
+   ],
+   "expected_tools": [
+    "recruiting/jobs/list_candidate"
+   ],
+   "id": "q0183",
+   "kind": "direct",
+   "text": "list the candidate in recruiting"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/members"
+   ],
+   "expected_tools": [
+    "chat/members/search_member"
+   ],
+   "id": "q0025",
+   "kind": "direct",
+   "text": "search the member in chat"
+  },
+  {
+   "expected_namespace_paths": [
+    "cloud/storage"
+   ],
+   "expected_tools": [
+    "cloud/storage/get_snapshot"
+   ],
+   "id": "q0544",
+   "kind": "paraphrase",
+   "text": "help me get the snapshot"
+  },
+  {
+   "expected_namespace_paths": [
+    "inventory/stock"
+   ],
+   "expected_tools": [
+    "inventory/stock/archive_transfer"
+   ],
+   "id": "q0206",
+   "kind": "direct",
+   "text": "archive the transfer in inventory"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/events"
+   ],
+   "expected_tools": [
+    "calendar/events/get_reminder"
+   ],
+   "id": "q0305",
+   "kind": "direct",
+   "text": "get the reminder in calendar"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets",
+    "marketing/ads"
+   ],
+   "expected_tools": [
+    "support/tickets/delete_sla_policy",
+    "marketing/ads/create_audience"
+   ],
+   "id": "q0666",
+   "kind": "multi_namespace",
+   "text": "delete the sla policy and then create the audience"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/get_latest_release"
+   ],
+   "id": "q0604",
+   "kind": "paraphrase",
+   "text": "can you get the latest release for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/labels"
+   ],
+   "expected_tools": [
+    "github/labels/get_label"
+   ],
+   "id": "q0365",
+   "kind": "direct",
+   "text": "get the label on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/templates"
+   ],
+   "expected_tools": [
+    "docs/templates/archive_snippet"
+   ],
+   "id": "q0445",
+   "kind": "paraphrase",
+   "text": "can you archive the snippet for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/channels",
+    "database/backups"
+   ],
+   "expected_tools": [
+    "chat/channels/list_reaction",
+    "database/backups/delete_replica"
+   ],
+   "id": "q0625",
+   "kind": "multi_namespace",
+   "text": "list the reaction and then delete the replica"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/search_ticket_comment"
+   ],
+   "id": "q0221",
+   "kind": "direct",
+   "text": "search the ticket comment in support"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/exports"
+   ],
+   "expected_tools": [
+    "docs/exports/search_pdf_render"
+   ],
+   "id": "q0256",
+   "kind": "direct",
+   "text": "search the pdf render in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "email/contacts/create_distribution_list"
+   ],
+   "id": "q0315",
+   "kind": "direct",
+   "text": "create the distribution list in email"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/context"
+   ],
+   "expected_tools": [
+    "github/context/get_me"
+   ],
+   "id": "q0330",
+   "kind": "direct",
+   "text": "get the me on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/exams"
+   ],
+   "expected_tools": [
+    "education/exams/delete_certificate"
+   ],
+   "id": "q0192",
+   "kind": "direct",
+   "text": "delete the certificate in education"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/update_ticket_comment"
+   ],
+   "id": "q0041",
+   "kind": "direct",
+   "text": "update the ticket comment in support"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/update_attachment"
+   ],
+   "id": "q0122",
+   "kind": "direct",
+   "text": "update the attachment in email"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/leave"
+   ],
+   "expected_tools": [
+    "hr/leave/search_leave_request"
+   ],
+   "id": "q0490",
+   "kind": "paraphrase",
+   "text": "I need to search the leave request"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/repos",
+    "social/posts"
+   ],
+   "expected_tools": [
+    "devops/repos/export_repo_pull_request",
+    "social/posts/social_list_comment"
+   ],
+   "id": "q0663",
+   "kind": "multi_namespace",
+   "text": "export the repo pull request and then use social list comment"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/list_scorecard"
+   ],
+   "id": "q0553",
+   "kind": "paraphrase",
+   "text": "is there a way to list the scorecard"
+  },
+  {
+   "expected_namespace_paths": [
+    "cloud/network"
+   ],
+   "expected_tools": [
+    "cloud/network/delete_firewall_rule"
+   ],
+   "id": "q0523",
+   "kind": "paraphrase",
+   "text": "please delete the firewall rule"
+  },
+  {
+   "expected_namespace_paths": [
+    "recruiting/sourcing"
+   ],
+   "expected_tools": [
+    "recruiting/sourcing/create_talent_pool"
+   ],
+   "id": "q0524",
+   "kind": "paraphrase",
+   "text": "I need to create the talent pool"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/archive_sla_policy"
+   ],
+   "id": "q0207",
+   "kind": "direct",
+   "text": "archive the sla policy in support"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/content"
+   ],
+   "expected_tools": [
+    "marketing/content/delete_social_post"
+   ],
+   "id": "q0201",
+   "kind": "direct",
+   "text": "delete the social post in marketing"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/cells"
+   ],
+   "expected_tools": [
+    "sheets/cells/update_formula"
+   ],
+   "id": "q0506",
+   "kind": "paraphrase",
+   "text": "can you update the formula for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/update_comment"
+   ],
+   "id": "q0272",
+   "kind": "direct",
+   "text": "update the comment in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/cells",
+    "files/storage"
+   ],
+   "expected_tools": [
+    "sheets/cells/archive_formula",
+    "files/storage/create_shared_link"
+   ],
+   "id": "q0661",
+   "kind": "multi_namespace",
+   "text": "archive the formula and then create the shared link"
+  },
+  {
+   "expected_namespace_paths": [
+    "shipping/carriers"
+   ],
+   "expected_tools": [
+    "shipping/carriers/search_carrier"
+   ],
+   "id": "q0537",
+   "kind": "paraphrase",
+   "text": "I need to search the carrier"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/discussions"
+   ],
+   "expected_tools": [
+    "github/discussions/get_discussion_comments"
+   ],
+   "id": "q0342",
+   "kind": "direct",
+   "text": "get the discussion comments on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "cloud/network",
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "cloud/network/delete_firewall_rule",
+    "docs/documents/delete_comment"
+   ],
+   "id": "q0642",
+   "kind": "multi_namespace",
+   "text": "delete the firewall rule and then delete the comment"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/get_thread"
+   ],
+   "id": "q0179",
+   "kind": "direct",
+   "text": "get the thread in email"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/repositories"
+   ],
+   "expected_tools": [
+    "github/repositories/create_repository"
+   ],
+   "id": "q0390",
+   "kind": "direct",
+   "text": "create the repository on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/access"
+   ],
+   "expected_tools": [
+    "security/access/create_access_policy"
+   ],
+   "id": "q0288",
+   "kind": "direct",
+   "text": "create the access policy in security"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0680",
+   "kind": "no_tool",
+   "text": "write a haiku about autumn leaves"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/payouts"
+   ],
+   "expected_tools": [
+    "payments/payouts/create_balance"
+   ],
+   "id": "q0175",
+   "kind": "direct",
+   "text": "create the balance in payments"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/copilot_issue_intents"
+   ],
+   "expected_tools": [
+    "github/copilot_issue_intents/assign_copilot_to_issue_with_intent"
+   ],
+   "id": "q0336",
+   "kind": "direct",
+   "text": "assign the copilot to issue with intent on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/pipelines"
+   ],
+   "expected_tools": [
+    "devops/pipelines/delete_deployment"
+   ],
+   "id": "q0191",
+   "kind": "direct",
+   "text": "delete the deployment in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "marketing/seo"
+   ],
+   "expected_tools": [
+    "marketing/seo/search_backlink"
+   ],
+   "id": "q0171",
+   "kind": "direct",
+   "text": "search the backlink in marketing"
+  },
+  {
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/create_attachment"
+   ],
+   "id": "q0005",
+   "kind": "direct",
+   "text": "create the attachment in email"
+  },
+  {
+   "expected_namespace_paths": [
+    "analytics/reports"
+   ],
+   "expected_tools": [
+    "analytics/reports/create_funnel"
+   ],
+   "id": "q0217",
+   "kind": "direct",
+   "text": "create the funnel in analytics"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/issue_write"
+   ],
+   "id": "q0589",
+   "kind": "paraphrase",
+   "text": "is there a way to use issue write"
+  },
+  {
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/get_sla_policy"
+   ],
+   "id": "q0114",
+   "kind": "direct",
+   "text": "get the sla policy in support"
+  },
+  {
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "q0685",
+   "kind": "no_tool",
+   "text": "give me a recipe for banana bread"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/patients"
+   ],
+   "expected_tools": [
+    "health/patients/create_prescription"
+   ],
+   "id": "q0045",
+   "kind": "direct",
+   "text": "create the prescription in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/people"
+   ],
+   "expected_tools": [
+    "hr/people/get_org_chart"
+   ],
+   "id": "q0006",
+   "kind": "direct",
+   "text": "get the org chart in hr"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents",
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "docs/documents/export_document",
+    "crm/accounts/search_lead"
+   ],
+   "id": "q0619",
+   "kind": "multi_namespace",
+   "text": "export the document and then search the lead"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/incidents"
+   ],
+   "expected_tools": [
+    "devops/incidents/delete_alert"
+   ],
+   "id": "q0269",
+   "kind": "direct",
+   "text": "delete the alert in devops"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/expenses"
+   ],
+   "expected_tools": [
+    "travel/expenses/search_receipt"
+   ],
+   "id": "q0238",
+   "kind": "direct",
+   "text": "search the receipt in travel"
+  },
+  {
+   "expected_namespace_paths": [
+    "hr/people"
+   ],
+   "expected_tools": [
+    "hr/people/create_employee"
+   ],
+   "id": "q0422",
+   "kind": "paraphrase",
+   "text": "please create the employee"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/exports"
+   ],
+   "expected_tools": [
+    "docs/exports/update_export_job"
+   ],
+   "id": "q0224",
+   "kind": "direct",
+   "text": "update the export job in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/code_security"
+   ],
+   "expected_tools": [
+    "github/code_security/list_code_scanning_alerts"
+   ],
+   "id": "q0328",
+   "kind": "direct",
+   "text": "list the code scanning alerts on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "education/courses"
+   ],
+   "expected_tools": [
+    "education/courses/search_assignment"
+   ],
+   "id": "q0208",
+   "kind": "direct",
+   "text": "search the assignment in education"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/charges"
+   ],
+   "expected_tools": [
+    "payments/charges/list_refund"
+   ],
+   "id": "q0543",
+   "kind": "paraphrase",
+   "text": "can you list the refund for me"
+  },
+  {
+   "expected_namespace_paths": [
+    "travel/bookings",
+    "docs/templates"
+   ],
+   "expected_tools": [
+    "travel/bookings/get_flight_booking",
+    "docs/templates/export_template"
+   ],
+   "id": "q0635",
+   "kind": "multi_namespace",
+   "text": "get the flight booking and then export the template"
+  },
+  {
+   "expected_namespace_paths": [
+    "crm/campaigns"
+   ],
+   "expected_tools": [
+    "crm/campaigns/delete_sequence"
+   ],
+   "id": "q0008",
+   "kind": "direct",
+   "text": "delete the sequence in crm"
+  },
+  {
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/create_document"
+   ],
+   "id": "q0299",
+   "kind": "direct",
+   "text": "create the document in docs"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/billing"
+   ],
+   "expected_tools": [
+    "health/billing/archive_insurance_claim"
+   ],
+   "id": "q0117",
+   "kind": "direct",
+   "text": "archive the insurance claim in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/workbooks"
+   ],
+   "expected_tools": [
+    "sheets/workbooks/get_named_range"
+   ],
+   "id": "q0292",
+   "kind": "direct",
+   "text": "get the named range in sheets"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/gists"
+   ],
+   "expected_tools": [
+    "github/gists/create_gist"
+   ],
+   "id": "q0345",
+   "kind": "direct",
+   "text": "create the gist on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/list_issues"
+   ],
+   "id": "q0360",
+   "kind": "direct",
+   "text": "list the issues on GitHub"
+  },
+  {
+   "expected_namespace_paths": [
+    "security/access"
+   ],
+   "expected_tools": [
+    "security/access/export_api_key"
+   ],
+   "id": "q0012",
+   "kind": "direct",
+   "text": "export the api key in security"
+  },
+  {
+   "expected_namespace_paths": [
+    "calendar/rooms",
+    "cloud/compute"
+   ],
+   "expected_tools": [
+    "calendar/rooms/delete_resource",
+    "cloud/compute/create_container_cluster"
+   ],
+   "id": "q0665",
+   "kind": "multi_namespace",
+   "text": "delete the resource and then create the container cluster"
+  },
+  {
+   "expected_namespace_paths": [
+    "health/records"
+   ],
+   "expected_tools": [
+    "health/records/delete_medical_record"
+   ],
+   "id": "q0048",
+   "kind": "direct",
+   "text": "delete the medical record in health"
+  },
+  {
+   "expected_namespace_paths": [
+    "sheets/workbooks"
+   ],
+   "expected_tools": [
+    "sheets/workbooks/update_spreadsheet"
+   ],
+   "id": "q0457",
+   "kind": "paraphrase",
+   "text": "please update the spreadsheet"
+  },
+  {
+   "expected_namespace_paths": [
+    "chat/channels"
+   ],
+   "expected_tools": [
+    "chat/channels/create_reaction"
+   ],
+   "id": "q0577",
+   "kind": "paraphrase",
+   "text": "please create the reaction"
+  },
+  {
+   "expected_namespace_paths": [
+    "shipping/returns",
+    "travel/expenses"
+   ],
+   "expected_tools": [
+    "shipping/returns/search_return_label",
+    "travel/expenses/search_receipt"
+   ],
+   "id": "q0632",
+   "kind": "multi_namespace",
+   "text": "search the return label and then search the receipt"
+  },
+  {
+   "expected_namespace_paths": [
+    "payments/charges"
+   ],
+   "expected_tools": [
+    "payments/charges/create_refund"
+   ],
+   "id": "q0507",
+   "kind": "paraphrase",
+   "text": "is there a way to create the refund"
+  },
+  {
+   "expected_namespace_paths": [
+    "devops/incidents"
+   ],
+   "expected_tools": [
+    "devops/incidents/export_alert"
+   ],
+   "id": "q0075",
+   "kind": "direct",
+   "text": "export the alert in devops"
+  }
+ ],
+ "split": "heldout"
+}

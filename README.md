@@ -1,9 +1,12 @@
 # toolshortlist
 
-**Status: requirements phase — no code yet.** Founding docs:
+**Status: Phase 1 dataset built (M0 approved 2026-12-20); router
+not yet built.** Docs:
 [Requirements](docs/REQUIREMENTS.md) ·
 [Architecture](docs/ARCHITECTURE.md) ·
-[Roadmap](docs/ROADMAP.md)
+[Roadmap](docs/ROADMAP.md) ·
+[Dataset card](docs/dataset.md) — 500 synthetic tools + 98 real
+GitHub MCP tools, 698 labelled queries (dev/held-out).
 
 > An agent with 500 tools can't put every schema in context.
 > Route the query to the right namespace, load only that subset —
