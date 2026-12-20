@@ -1,0 +1,4176 @@
+{
+ "captured_at": "2026-12-20",
+ "flat_schema_tokens": 18955,
+ "licence": "MIT (GitHub) \u2014 tool names/descriptions/params captured from public README",
+ "note": "Schema reconstructed from README parameter lists; token counts are estimates.",
+ "source": "github/github-mcp-server",
+ "source_commit": "df181e566bda578db905b26aeac2d43dd87a5061",
+ "token_method": "ceil(utf8_bytes(json(name+description+input_schema))/4) estimator",
+ "tool_count": 98,
+ "tools": [
+  {
+   "description": "Get details of GitHub Actions resources (workflows, workflow runs, jobs, and artifacts)",
+   "id": "github/actions/actions_get",
+   "input_schema": {
+    "properties": {
+     "method": {
+      "description": "The method to execute (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "resource_id": {
+      "description": "The unique identifier of the resource. This will vary based on the \"method\" provided, so ensure you provide the correct ID:",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "actions_get",
+   "namespace_path": "github/actions",
+   "schema_tokens": 156,
+   "source": "github-mcp-server",
+   "tags": [
+    "actions",
+    "github"
+   ]
+  },
+  {
+   "description": "List GitHub Actions workflows in a repository",
+   "id": "github/actions/actions_list",
+   "input_schema": {
+    "properties": {
+     "method": {
+      "description": "The action to perform (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (default: 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "resource_id": {
+      "description": "The unique identifier of the resource. This will vary based on the \"method\" provided, so ensure you provide the correct ID:",
+      "type": "string"
+     },
+     "workflow_jobs_filter": {
+      "description": "Filters for workflow jobs. **ONLY** used when method is 'list_workflow_jobs' (object, optional)",
+      "type": "string"
+     },
+     "workflow_runs_filter": {
+      "description": "Filters for workflow runs. **ONLY** used when method is 'list_workflow_runs' (object, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "actions_list",
+   "namespace_path": "github/actions",
+   "schema_tokens": 247,
+   "source": "github-mcp-server",
+   "tags": [
+    "actions",
+    "github"
+   ]
+  },
+  {
+   "description": "Trigger GitHub Actions workflow actions",
+   "id": "github/actions/actions_run_trigger",
+   "input_schema": {
+    "properties": {
+     "inputs": {
+      "description": "Inputs the workflow accepts. Only used for 'run_workflow' method. (object, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The method to execute (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "ref": {
+      "description": "The git reference for the workflow. The reference can be a branch or tag name. Required for 'run_workflow' method. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "run_id": {
+      "description": "The ID of the workflow run. Required for all methods except 'run_workflow'. (number, optional)",
+      "type": "string"
+     },
+     "workflow_id": {
+      "description": "The workflow ID (numeric) or workflow file name (e.g., main.yml, ci.yaml). Required for 'run_workflow' method. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "ref",
+     "repo",
+     "run_id",
+     "workflow_id"
+    ],
+    "type": "object"
+   },
+   "name": "actions_run_trigger",
+   "namespace_path": "github/actions",
+   "schema_tokens": 264,
+   "source": "github-mcp-server",
+   "tags": [
+    "actions",
+    "github"
+   ]
+  },
+  {
+   "description": "Get GitHub Actions workflow job logs",
+   "id": "github/actions/get_job_logs",
+   "input_schema": {
+    "properties": {
+     "failed_only": {
+      "description": "When true, gets logs for all failed jobs in the workflow run specified by run_id. Requires run_id to be provided. (boolean, optional)",
+      "type": "string"
+     },
+     "job_id": {
+      "description": "The unique identifier of the workflow job. Required when getting logs for a single job. (number, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "return_content": {
+      "description": "Returns actual log content instead of URLs (boolean, optional)",
+      "type": "string"
+     },
+     "run_id": {
+      "description": "The unique identifier of the workflow run. Required when failed_only is true to get logs for all failed jobs in the run. (number, optional)",
+      "type": "string"
+     },
+     "tail_lines": {
+      "description": "Number of lines to return from the end of the log (number, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "job_id",
+     "owner",
+     "repo",
+     "run_id"
+    ],
+    "type": "object"
+   },
+   "name": "get_job_logs",
+   "namespace_path": "github/actions",
+   "schema_tokens": 268,
+   "source": "github-mcp-server",
+   "tags": [
+    "actions",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "Get code quality finding",
+   "id": "github/code_quality/get_code_quality_finding",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_code_quality_finding",
+   "namespace_path": "github/code_quality",
+   "schema_tokens": 83,
+   "source": "github-mcp-server",
+   "tags": [
+    "code_quality",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "List code quality findings",
+   "id": "github/code_quality/list_code_quality_findings",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "direction": {
+      "description": "Sort by creation date: `desc` (newest first, default) or `asc` (oldest first). (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter code quality findings by state. Defaults to open (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_code_quality_findings",
+   "namespace_path": "github/code_quality",
+   "schema_tokens": 181,
+   "source": "github-mcp-server",
+   "tags": [
+    "code_quality",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "Get code scanning alert",
+   "id": "github/code_security/get_code_scanning_alert",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_code_scanning_alert",
+   "namespace_path": "github/code_security",
+   "schema_tokens": 82,
+   "source": "github-mcp-server",
+   "tags": [
+    "code_security",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "List code scanning alerts",
+   "id": "github/code_security/list_code_scanning_alerts",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "ref": {
+      "description": "The Git reference for the results you want to list. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     },
+     "severity": {
+      "description": "Filter code scanning alerts by severity (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter code scanning alerts by state. Defaults to open (string, optional)",
+      "type": "string"
+     },
+     "tool_name": {
+      "description": "The name of the tool used for code scanning. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_code_scanning_alerts",
+   "namespace_path": "github/code_security",
+   "schema_tokens": 217,
+   "source": "github-mcp-server",
+   "tags": [
+    "code_security",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "Update code scanning alert",
+   "id": "github/code_security/update_code_scanning_alert",
+   "input_schema": {
+    "properties": {
+     "assignees": {
+      "description": "Replace assignees with human usernames or copilot-swe-agent[bot]. [] unassigns everyone. Copilot assignment starts remediation, not just ownership. (string[], optional)",
+      "type": "string"
+     },
+     "create_request": {
+      "description": "Attempt a delegated dismissal request with state:dismissed and a reason. Does not bypass policy. (boolean, optional)",
+      "type": "string"
+     },
+     "dismissed_comment": {
+      "description": "Optional dismissal comment, up to 280 characters, or null. Requires a state or assignee update; not a standalone comment API. (string | null, optional)",
+      "type": "string"
+     },
+     "dismissed_reason": {
+      "description": "Required and non-null when dismissing. (string | null, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. (string, required)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Reopen or dismiss the alert. Omission leaves state unchanged. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dismissed_reason",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_code_scanning_alert",
+   "namespace_path": "github/code_security",
+   "schema_tokens": 291,
+   "source": "github-mcp-server",
+   "tags": [
+    "code_security",
+    "github",
+    "update"
+   ]
+  },
+  {
+   "description": "Get my user profile",
+   "id": "github/context/get_me",
+   "input_schema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "get_me",
+   "namespace_path": "github/context",
+   "schema_tokens": 29,
+   "source": "github-mcp-server",
+   "tags": [
+    "context",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "Get team members",
+   "id": "github/context/get_team_members",
+   "input_schema": {
+    "properties": {
+     "org": {
+      "description": "Organization login (owner) that contains the team. (string, required)",
+      "type": "string"
+     },
+     "team_slug": {
+      "description": "Team slug (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "org",
+     "team_slug"
+    ],
+    "type": "object"
+   },
+   "name": "get_team_members",
+   "namespace_path": "github/context",
+   "schema_tokens": 81,
+   "source": "github-mcp-server",
+   "tags": [
+    "context",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "Get teams",
+   "id": "github/context/get_teams",
+   "input_schema": {
+    "properties": {
+     "user": {
+      "description": "Username to get teams for. If not provided, uses the authenticated user. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "get_teams",
+   "namespace_path": "github/context",
+   "schema_tokens": 61,
+   "source": "github-mcp-server",
+   "tags": [
+    "context",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "Get UI data",
+   "id": "github/context/ui_get",
+   "input_schema": {
+    "properties": {
+     "method": {
+      "description": "The type of data to fetch (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (required for all methods) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (required for labels, assignees, milestones, branches, issue fields, reviewers) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "ui_get",
+   "namespace_path": "github/context",
+   "schema_tokens": 120,
+   "source": "github-mcp-server",
+   "tags": [
+    "context",
+    "github",
+    "ui"
+   ]
+  },
+  {
+   "description": "Assign Copilot to issue",
+   "id": "github/copilot/assign_copilot_to_issue",
+   "input_schema": {
+    "properties": {
+     "base_ref": {
+      "description": "Git reference (e.g., branch) that the agent will start its work from. If not specified, defaults to the repository's default branch (string, optional)",
+      "type": "string"
+     },
+     "custom_instructions": {
+      "description": "Optional custom instructions to guide the agent beyond the issue body. Use this to provide additional context, constraints, or guidance that is not captured in the issue description (string, optional)",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "Issue number (number, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "issue_number",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "assign_copilot_to_issue",
+   "namespace_path": "github/copilot",
+   "schema_tokens": 214,
+   "source": "github-mcp-server",
+   "tags": [
+    "assign",
+    "copilot",
+    "github"
+   ]
+  },
+  {
+   "description": "Request Copilot review",
+   "id": "github/copilot/request_copilot_review",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "request_copilot_review",
+   "namespace_path": "github/copilot",
+   "schema_tokens": 76,
+   "source": "github-mcp-server",
+   "tags": [
+    "copilot",
+    "github",
+    "request"
+   ]
+  },
+  {
+   "description": "Assign Copilot to issue with intent",
+   "id": "github/copilot_issue_intents/assign_copilot_to_issue_with_intent",
+   "input_schema": {
+    "properties": {
+     "base_ref": {
+      "description": "Git reference (e.g., branch) that the agent will start its work from. If not specified, defaults to the repository's default branch. Ignored when is_suggestion is true (string, optional)",
+      "type": "string"
+     },
+     "confidence": {
+      "description": "How confident you are in this choice. 'HIGH' for clear signal or explicit user request, 'MEDIUM' for reasonable inference with some ambiguity, 'LOW' for best guess with limited signal. (string, requir",
+      "type": "string"
+     },
+     "custom_instructions": {
+      "description": "Optional custom instructions to guide the agent beyond the issue body. Ignored when is_suggestion is true (string, optional)",
+      "type": "string"
+     },
+     "is_suggestion": {
+      "description": "If true, records a pending Copilot assignment intent rather than launching the agent. Approval later supplies the launch context; base_ref and custom_instructions are ignored in this case. (boolean, r",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "Issue number (number, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "rationale": {
+      "description": "One concise sentence explaining what specifically about the issue led to choosing Copilot. State the concrete signal (e.g. 'Well-scoped task with clear acceptance criteria'). (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "confidence",
+     "is_suggestion",
+     "issue_number",
+     "owner",
+     "rationale",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "assign_copilot_to_issue_with_intent",
+   "namespace_path": "github/copilot_issue_intents",
+   "schema_tokens": 405,
+   "source": "github-mcp-server",
+   "tags": [
+    "assign",
+    "copilot_issue_intents",
+    "github"
+   ]
+  },
+  {
+   "description": "Get dependabot alert",
+   "id": "github/dependabot/get_dependabot_alert",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_dependabot_alert",
+   "namespace_path": "github/dependabot",
+   "schema_tokens": 81,
+   "source": "github-mcp-server",
+   "tags": [
+    "dependabot",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "List dependabot alerts",
+   "id": "github/dependabot/list_dependabot_alerts",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     },
+     "severity": {
+      "description": "Filter dependabot alerts by severity (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter dependabot alerts by state. Defaults to open (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_dependabot_alerts",
+   "namespace_path": "github/dependabot",
+   "schema_tokens": 167,
+   "source": "github-mcp-server",
+   "tags": [
+    "dependabot",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "Update Dependabot alert",
+   "id": "github/dependabot/update_dependabot_alert",
+   "input_schema": {
+    "properties": {
+     "assignees": {
+      "description": "Usernames replacing the entire assignee set; [] clears all, omission leaves it unchanged. Including copilot-swe-agent[bot] requests remediation, not just ownership bookkeeping. (string[], optional)",
+      "type": "string"
+     },
+     "dismissed_comment": {
+      "description": "Optional dismissal comment, up to 280 characters; not a standalone comment API. (string, optional)",
+      "type": "string"
+     },
+     "dismissed_reason": {
+      "description": "Required when state is dismissed. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization). (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. (string, required)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Reopen or dismiss the alert. Omission leaves state unchanged. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "dismissed_reason",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_dependabot_alert",
+   "namespace_path": "github/dependabot",
+   "schema_tokens": 245,
+   "source": "github-mcp-server",
+   "tags": [
+    "dependabot",
+    "github",
+    "update"
+   ]
+  },
+  {
+   "description": "Manage discussion comments",
+   "id": "github/discussions/discussion_comment_write",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "Comment content (required for 'add', 'reply', and 'update' methods) (string, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "Write operation to perform on a discussion comment.",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (required for 'add' and 'reply' methods) (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (required for 'add' and 'reply' methods) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "discussion_comment_write",
+   "namespace_path": "github/discussions",
+   "schema_tokens": 155,
+   "source": "github-mcp-server",
+   "tags": [
+    "discussion",
+    "discussions",
+    "github"
+   ]
+  },
+  {
+   "description": "Get discussion",
+   "id": "github/discussions/get_discussion",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_discussion",
+   "namespace_path": "github/discussions",
+   "schema_tokens": 72,
+   "source": "github-mcp-server",
+   "tags": [
+    "discussions",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "Get discussion comments",
+   "id": "github/discussions/get_discussion_comments",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_discussion_comments",
+   "namespace_path": "github/discussions",
+   "schema_tokens": 108,
+   "source": "github-mcp-server",
+   "tags": [
+    "discussions",
+    "get",
+    "github"
+   ]
+  },
+  {
+   "description": "List discussion categories",
+   "id": "github/discussions/list_discussion_categories",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. If not provided, discussion categories will be queried at the organisation level. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner"
+    ],
+    "type": "object"
+   },
+   "name": "list_discussion_categories",
+   "namespace_path": "github/discussions",
+   "schema_tokens": 97,
+   "source": "github-mcp-server",
+   "tags": [
+    "discussions",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "List discussions",
+   "id": "github/discussions/list_discussions",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "category": {
+      "description": "Optional filter by discussion category ID. If provided, only discussions with this category are listed. (string, optional)",
+      "type": "string"
+     },
+     "direction": {
+      "description": "Order direction. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. If not provided, discussions will be queried at the organisation level. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner"
+    ],
+    "type": "object"
+   },
+   "name": "list_discussions",
+   "namespace_path": "github/discussions",
+   "schema_tokens": 184,
+   "source": "github-mcp-server",
+   "tags": [
+    "discussions",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "Create Gist",
+   "id": "github/gists/create_gist",
+   "input_schema": {
+    "properties": {
+     "content": {
+      "description": "Content for simple single-file gist creation (string, required)",
+      "type": "string"
+     },
+     "description": {
+      "description": "Description of the gist (string, optional)",
+      "type": "string"
+     },
+     "filename": {
+      "description": "Filename for simple single-file gist creation (string, required)",
+      "type": "string"
+     },
+     "public": {
+      "description": "Whether the gist is public (boolean, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "content",
+     "filename"
+    ],
+    "type": "object"
+   },
+   "name": "create_gist",
+   "namespace_path": "github/gists",
+   "schema_tokens": 133,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "gists",
+    "github"
+   ]
+  },
+  {
+   "description": "Get Gist Content",
+   "id": "github/gists/get_gist",
+   "input_schema": {
+    "properties": {
+     "gist_id": {
+      "description": "The ID of the gist (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "gist_id"
+    ],
+    "type": "object"
+   },
+   "name": "get_gist",
+   "namespace_path": "github/gists",
+   "schema_tokens": 52,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "gists",
+    "github"
+   ]
+  },
+  {
+   "description": "List Gists",
+   "id": "github/gists/list_gists",
+   "input_schema": {
+    "properties": {
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "since": {
+      "description": "Only gists updated after this time (ISO 8601 timestamp) (string, optional)",
+      "type": "string"
+     },
+     "username": {
+      "description": "GitHub username (omit for authenticated user's gists) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_gists",
+   "namespace_path": "github/gists",
+   "schema_tokens": 110,
+   "source": "github-mcp-server",
+   "tags": [
+    "gists",
+    "github",
+    "list"
+   ]
+  },
+  {
+   "description": "Update Gist",
+   "id": "github/gists/update_gist",
+   "input_schema": {
+    "properties": {
+     "content": {
+      "description": "Content for the file (string, required)",
+      "type": "string"
+     },
+     "description": {
+      "description": "Updated description of the gist (string, optional)",
+      "type": "string"
+     },
+     "filename": {
+      "description": "Filename to update or create (string, required)",
+      "type": "string"
+     },
+     "gist_id": {
+      "description": "ID of the gist to update (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "content",
+     "filename",
+     "gist_id"
+    ],
+    "type": "object"
+   },
+   "name": "update_gist",
+   "namespace_path": "github/gists",
+   "schema_tokens": 127,
+   "source": "github-mcp-server",
+   "tags": [
+    "gists",
+    "github",
+    "update"
+   ]
+  },
+  {
+   "description": "Get repository tree",
+   "id": "github/git/get_repository_tree",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "path_filter": {
+      "description": "Optional path prefix to filter the tree results (e.g., 'src/' to only show files in the src directory) (string, optional)",
+      "type": "string"
+     },
+     "recursive": {
+      "description": "Setting this parameter to true returns the objects or subtrees referenced by the tree. Default is false (boolean, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "tree_sha": {
+      "description": "The SHA1 value or ref (branch or tag) name of the tree. Defaults to the repository's default branch (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_repository_tree",
+   "namespace_path": "github/git",
+   "schema_tokens": 207,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "git",
+    "github"
+   ]
+  },
+  {
+   "description": "Create repository ruleset",
+   "id": "github/governance/create_repository_ruleset",
+   "input_schema": {
+    "properties": {
+     "bypass_actors": {
+      "description": "The actors that can bypass the rules in this ruleset (object[], optional)",
+      "type": "string"
+     },
+     "conditions": {
+      "description": "Conditions for when this ruleset applies, e.g. {\"ref_name\": {\"include\": [\"refs/heads/main\"], \"exclude\": []}} (object, optional)",
+      "type": "string"
+     },
+     "enforcement": {
+      "description": "The enforcement level of the ruleset. 'evaluate' allows admins to test rules before enforcing them (string, required)",
+      "type": "string"
+     },
+     "enterprise": {
+      "description": "Enterprise slug. Required when level is 'enterprise'. (string, optional)",
+      "type": "string"
+     },
+     "level": {
+      "description": "The level at which the ruleset is configured:",
+      "type": "string"
+     },
+     "name": {
+      "description": "The name of the ruleset (string, required)",
+      "type": "string"
+     },
+     "org": {
+      "description": "Organization name. Required when level is 'organization'. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "rules": {
+      "description": "An array of rules within the ruleset. Each rule is an object with a 'type' (e.g. 'creation', 'deletion', 'non_fast_forward', 'required_signatures', 'pull_request', 'required_status_checks') and, for r",
+      "type": "string"
+     },
+     "target": {
+      "description": "The target of the ruleset. Defaults to 'branch'. 'repository' is only valid for 'organization' and 'enterprise' level rulesets. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "enforcement",
+     "enterprise",
+     "name",
+     "org",
+     "owner",
+     "repo",
+     "rules"
+    ],
+    "type": "object"
+   },
+   "name": "create_repository_ruleset",
+   "namespace_path": "github/governance",
+   "schema_tokens": 437,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "github",
+    "governance"
+   ]
+  },
+  {
+   "description": "Read custom properties",
+   "id": "github/governance/custom_properties_read",
+   "input_schema": {
+    "properties": {
+     "enterprise": {
+      "description": "Enterprise slug. Required when level is 'enterprise'. (string, optional)",
+      "type": "string"
+     },
+     "level": {
+      "description": "The level at which custom properties are managed:",
+      "type": "string"
+     },
+     "org": {
+      "description": "Organization name. Required when level is 'organization'. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "enterprise",
+     "org",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "custom_properties_read",
+   "namespace_path": "github/governance",
+   "schema_tokens": 182,
+   "source": "github-mcp-server",
+   "tags": [
+    "custom",
+    "github",
+    "governance"
+   ]
+  },
+  {
+   "description": "Set custom properties",
+   "id": "github/governance/custom_properties_write",
+   "input_schema": {
+    "properties": {
+     "enterprise": {
+      "description": "Enterprise slug. Required when level is 'enterprise'. (string, optional)",
+      "type": "string"
+     },
+     "level": {
+      "description": "The level at which custom properties are managed:",
+      "type": "string"
+     },
+     "org": {
+      "description": "Organization name. Required when level is 'organization'. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "properties": {
+      "description": "The custom properties to create or update. At the repository level each item assigns a value ('property_name' and 'value'); at the organization and enterprise levels each item defines the schema ('pro",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "enterprise",
+     "org",
+     "owner",
+     "properties",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "custom_properties_write",
+   "namespace_path": "github/governance",
+   "schema_tokens": 247,
+   "source": "github-mcp-server",
+   "tags": [
+    "custom",
+    "github",
+    "governance"
+   ]
+  },
+  {
+   "description": "Read repository rulesets",
+   "id": "github/governance/repository_ruleset_read",
+   "input_schema": {
+    "properties": {
+     "actor_name": {
+      "description": "The handle for the GitHub user account to filter rule suites on. Used by the 'list_rule_suites' method. (string, optional)",
+      "type": "string"
+     },
+     "branch": {
+      "description": "Branch name. Required for the 'get_rules_for_branch' method. (string, optional)",
+      "type": "string"
+     },
+     "enterprise": {
+      "description": "Enterprise slug. Required when level is 'enterprise'. (string, optional)",
+      "type": "string"
+     },
+     "evaluate_status": {
+      "description": "Filter rule suites by ruleset evaluation mode. Used by the 'list_rule_suites' method. (string, optional)",
+      "type": "string"
+     },
+     "includes_parents": {
+      "description": "Include rulesets configured at higher levels that also apply. Defaults to true. Used by the 'get' and 'list' methods at the repository level. (boolean, optional)",
+      "type": "string"
+     },
+     "level": {
+      "description": "The level at which the ruleset is configured:",
+      "type": "string"
+     },
+     "method": {
+      "description": "Operation to perform:",
+      "type": "string"
+     },
+     "org": {
+      "description": "Organization name. Required when level is 'organization'. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "ref": {
+      "description": "The name of the ref (branch, tag, etc.) to filter rule suites by. Used by the 'list_rule_suites' method. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. Required when level is 'repository'. (string, optional)",
+      "type": "string"
+     },
+     "repository_name": {
+      "description": "Repository name to filter rule suites by. Used by the 'list_rule_suites' method at the organization level. (string, optional)",
+      "type": "string"
+     },
+     "rule_suite_id": {
+      "description": "Rule suite ID. Required for the 'get_rule_suite' method. (number, optional)",
+      "type": "string"
+     },
+     "rule_suite_result": {
+      "description": "The rule suite result to filter by. Used by the 'list_rule_suites' method. (string, optional)",
+      "type": "string"
+     },
+     "ruleset_id": {
+      "description": "Ruleset ID. Required for the 'get' method. (number, optional)",
+      "type": "string"
+     },
+     "time_period": {
+      "description": "The time period to filter rule suites by. Used by the 'list_rule_suites' method. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch",
+     "enterprise",
+     "org",
+     "owner",
+     "repo",
+     "rule_suite_id",
+     "ruleset_id"
+    ],
+    "type": "object"
+   },
+   "name": "repository_ruleset_read",
+   "namespace_path": "github/governance",
+   "schema_tokens": 616,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "governance",
+    "repository"
+   ]
+  },
+  {
+   "description": "Add comment to issue or pull request",
+   "id": "github/issues/add_issue_comment",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "Comment content. Required unless reaction is provided. (string, optional)",
+      "type": "string"
+     },
+     "comment_id": {
+      "description": "The numeric ID of the issue or pull request comment to react to. Use this for reactions to comments; omit it to react to the issue or pull request itself. Cannot be combined with body. (integer, optio",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "Issue or pull request number to comment on or react to. (number, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "reaction": {
+      "description": "Emoji reaction to add. Required unless body is provided. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body",
+     "issue_number",
+     "owner",
+     "reaction",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "add_issue_comment",
+   "namespace_path": "github/issues",
+   "schema_tokens": 238,
+   "source": "github-mcp-server",
+   "tags": [
+    "add",
+    "github",
+    "issues"
+   ]
+  },
+  {
+   "description": "Get a specific label from a repository",
+   "id": "github/issues/get_label",
+   "input_schema": {
+    "properties": {
+     "name": {
+      "description": "Label name. (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization name) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_label",
+   "namespace_path": "github/issues",
+   "schema_tokens": 104,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "issues"
+   ]
+  },
+  {
+   "description": "Get issue details",
+   "id": "github/issues/issue_read",
+   "input_schema": {
+    "properties": {
+     "issue_number": {
+      "description": "The number of the issue (number, required)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The read operation to perform on a single issue.",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "issue_number",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "issue_read",
+   "namespace_path": "github/issues",
+   "schema_tokens": 151,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issue",
+    "issues"
+   ]
+  },
+  {
+   "description": "Create or update issue/pull request",
+   "id": "github/issues/issue_write",
+   "input_schema": {
+    "properties": {
+     "assignees": {
+      "description": "Usernames to assign to this issue (string[], optional)",
+      "type": "string"
+     },
+     "body": {
+      "description": "Issue body content (string, optional)",
+      "type": "string"
+     },
+     "duplicate_of": {
+      "description": "Issue number that this issue is a duplicate of. Required when state_reason is 'duplicate'. (number, optional)",
+      "type": "string"
+     },
+     "issue_fields": {
+      "description": "Issue field values to set or clear. Each item requires 'field_name' and exactly one of 'value', 'field_option_name', or 'delete: true'. (object[], optional)",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "Issue number to update (number, optional)",
+      "type": "string"
+     },
+     "labels": {
+      "description": "Labels to apply to this issue (string[], optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "Write operation to perform on a single issue.",
+      "type": "string"
+     },
+     "milestone": {
+      "description": "Milestone number (number, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "parent_issue_number": {
+      "description": "Issue number of the parent issue. Only used when method is 'create' and cannot be combined with issue_fields. The new issue is created and attached to this parent in the same operation. (number, optio",
+      "type": "string"
+     },
+     "parent_owner": {
+      "description": "Repository owner of the parent issue. Must be provided with parent_repo. Omit both to use owner and repo. Only used when method is 'create' and parent_issue_number is provided. (string, optional)",
+      "type": "string"
+     },
+     "parent_repo": {
+      "description": "Repository name of the parent issue. Must be provided with parent_owner. Omit both to use owner and repo. Only used when method is 'create' and parent_issue_number is provided. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "state": {
+      "description": "New state (string, optional)",
+      "type": "string"
+     },
+     "state_reason": {
+      "description": "Reason for the state change. Ignored unless state is changed. (string, optional)",
+      "type": "string"
+     },
+     "status": {
+      "description": "Initial planning status (create only). Only open statuses are supported. Draft and Backlog are backlog; Todo is planned; In progress and In review are started. Omit to use the default status, Backlog.",
+      "type": "string"
+     },
+     "title": {
+      "description": "Issue title (string, optional)",
+      "type": "string"
+     },
+     "type": {
+      "description": "Type of this issue. For updates, pass null to remove the current type. Only use if issue types are enabled for this repository. Use list_issue_types to get valid type values for this repository or its",
+      "type": "string"
+     }
+    },
+    "required": [
+     "duplicate_of",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "issue_write",
+   "namespace_path": "github/issues",
+   "schema_tokens": 682,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issue",
+    "issues"
+   ]
+  },
+  {
+   "description": "List issue fields",
+   "id": "github/issues/list_issue_fields",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The account owner of the repository or organization. The name is not case sensitive. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. When provided, returns fields for this specific repository (inherited from its organization). When omitted, returns org-level fields directly. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner"
+    ],
+    "type": "object"
+   },
+   "name": "list_issue_fields",
+   "namespace_path": "github/issues",
+   "schema_tokens": 127,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "list"
+   ]
+  },
+  {
+   "description": "List available issue types",
+   "id": "github/issues/list_issue_types",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "The account owner of the repository or organization. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. When provided, returns issue types for this specific repository. When omitted, returns org-level issue types directly. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner"
+    ],
+    "type": "object"
+   },
+   "name": "list_issue_types",
+   "namespace_path": "github/issues",
+   "schema_tokens": 115,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "list"
+   ]
+  },
+  {
+   "description": "List issues",
+   "id": "github/issues/list_issues",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "direction": {
+      "description": "Order direction. If provided, the 'orderBy' also needs to be provided. (string, optional)",
+      "type": "string"
+     },
+     "field_filters": {
+      "description": "Filter by custom issue field values. Each entry takes a field_name and a value; the server looks up the field and coerces the value to its type (single-select option name, text, number, or YYYY-MM-DD ",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Subset of fields to return for each issue. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'body' and 'field_values' in particular dr",
+      "type": "string"
+     },
+     "labels": {
+      "description": "Filter by labels (string[], optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "since": {
+      "description": "Filter by date (ISO 8601 timestamp) (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter by state, by default both open and closed issues are returned when not provided (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_issues",
+   "namespace_path": "github/issues",
+   "schema_tokens": 341,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "list"
+   ]
+  },
+  {
+   "description": "Search issues",
+   "id": "github/issues/search_issues",
+   "input_schema": {
+    "properties": {
+     "fields": {
+      "description": "Subset of fields to return for each issue result. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'body', 'reactions', and 'labels' i",
+      "type": "string"
+     },
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Optional repository owner. If provided with repo, only issues for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "The search query, as natural language. When the user gives alternative wordings, include them as plain words rather than joining them with OR. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Optional repository name. If provided with owner, only issues for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field by number of matches of categories, defaults to best match (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_issues",
+   "namespace_path": "github/issues",
+   "schema_tokens": 295,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "search"
+   ]
+  },
+  {
+   "description": "Change sub-issue",
+   "id": "github/issues/sub_issue_write",
+   "input_schema": {
+    "properties": {
+     "after_id": {
+      "description": "The ID of the sub-issue to be prioritized after (either after_id OR before_id should be specified) (number, optional)",
+      "type": "string"
+     },
+     "before_id": {
+      "description": "The ID of the sub-issue to be prioritized before (either after_id OR before_id should be specified) (number, optional)",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "The number of the parent issue (number, required)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The action to perform on a single sub-issue",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "replace_parent": {
+      "description": "When true, replaces the sub-issue's current parent issue. Use with 'add' method only. (boolean, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sub_issue_id": {
+      "description": "The ID of the sub-issue to add. ID is not the same as issue number (number, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "issue_number",
+     "owner",
+     "repo",
+     "sub_issue_id"
+    ],
+    "type": "object"
+   },
+   "name": "sub_issue_write",
+   "namespace_path": "github/issues",
+   "schema_tokens": 282,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "sub"
+   ]
+  },
+  {
+   "description": "Update issue comment",
+   "id": "github/issues/update_issue_comment",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "New comment content (string, required)",
+      "type": "string"
+     },
+     "comment_id": {
+      "description": "The numeric ID of the issue or pull request conversation comment to update. Do not use a pull request review comment ID. (integer, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body",
+     "comment_id",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_issue_comment",
+   "namespace_path": "github/issues",
+   "schema_tokens": 147,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "update"
+   ]
+  },
+  {
+   "description": "Update Issue Status",
+   "id": "github/issues/update_issue_status",
+   "input_schema": {
+    "properties": {
+     "duplicate_of": {
+      "description": "The canonical issue number. Required only for Duplicate. (number, optional)",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "The issue number to update (number, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "status": {
+      "description": "The planning status to assign. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "duplicate_of",
+     "issue_number",
+     "owner",
+     "repo",
+     "status"
+    ],
+    "type": "object"
+   },
+   "name": "update_issue_status",
+   "namespace_path": "github/issues",
+   "schema_tokens": 169,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "issues",
+    "update"
+   ]
+  },
+  {
+   "description": "Get a specific label from a repository",
+   "id": "github/labels/get_label",
+   "input_schema": {
+    "properties": {
+     "name": {
+      "description": "Label name. (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization name) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_label",
+   "namespace_path": "github/labels",
+   "schema_tokens": 104,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "labels"
+   ]
+  },
+  {
+   "description": "Write operations on repository labels",
+   "id": "github/labels/label_write",
+   "input_schema": {
+    "properties": {
+     "color": {
+      "description": "Label color as 6-character hex code without '#' prefix (e.g., 'f29513'). Required for 'create', optional for 'update'. (string, optional)",
+      "type": "string"
+     },
+     "description": {
+      "description": "Label description text. Optional for 'create' and 'update'. (string, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "Operation to perform: 'create', 'update', or 'delete' (string, required)",
+      "type": "string"
+     },
+     "name": {
+      "description": "Label name - required for all operations (string, required)",
+      "type": "string"
+     },
+     "new_name": {
+      "description": "New name for the label (used only with 'update' method to rename) (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization name) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "color",
+     "method",
+     "name",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "label_write",
+   "namespace_path": "github/labels",
+   "schema_tokens": 254,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "label",
+    "labels"
+   ]
+  },
+  {
+   "description": "List labels from a repository",
+   "id": "github/labels/list_label",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination. Use the cursor from the previous response. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization name) - required for all operations (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name - required for all operations (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_label",
+   "namespace_path": "github/labels",
+   "schema_tokens": 129,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "labels",
+    "list"
+   ]
+  },
+  {
+   "description": "Dismiss notification",
+   "id": "github/notifications/dismiss_notification",
+   "input_schema": {
+    "properties": {
+     "state": {
+      "description": "The new state of the notification (read/done) (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "state"
+    ],
+    "type": "object"
+   },
+   "name": "dismiss_notification",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 61,
+   "source": "github-mcp-server",
+   "tags": [
+    "dismiss",
+    "github",
+    "notifications"
+   ]
+  },
+  {
+   "description": "Get notification details",
+   "id": "github/notifications/get_notification_details",
+   "input_schema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "get_notification_details",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 35,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "notifications"
+   ]
+  },
+  {
+   "description": "List notifications",
+   "id": "github/notifications/list_notifications",
+   "input_schema": {
+    "properties": {
+     "before": {
+      "description": "Only show notifications updated before the given time (ISO 8601 format) (string, optional)",
+      "type": "string"
+     },
+     "filter": {
+      "description": "Filter notifications to, use default unless specified. Read notifications are ones that have already been acknowledged by the user. Participating notifications are those that the user is directly invo",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Optional repository owner. If provided with repo, only notifications for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Optional repository name. If provided with owner, only notifications for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "since": {
+      "description": "Only show notifications updated after the given time (ISO 8601 format) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_notifications",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 264,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "notifications"
+   ]
+  },
+  {
+   "description": "Manage notification subscription",
+   "id": "github/notifications/manage_notification_subscription",
+   "input_schema": {
+    "properties": {
+     "action": {
+      "description": "Action to perform: ignore, watch, or delete the notification subscription. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action"
+    ],
+    "type": "object"
+   },
+   "name": "manage_notification_subscription",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 75,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "manage",
+    "notifications"
+   ]
+  },
+  {
+   "description": "Manage repository notification subscription",
+   "id": "github/notifications/manage_repository_notification_subscription",
+   "input_schema": {
+    "properties": {
+     "action": {
+      "description": "Action to perform: ignore, watch, or delete the repository notification subscription. (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The account owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "manage_repository_notification_subscription",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 134,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "manage",
+    "notifications"
+   ]
+  },
+  {
+   "description": "Mark all notifications as read",
+   "id": "github/notifications/mark_all_notifications_read",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Optional repository owner. If provided with repo, only notifications for this repository are marked as read. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Optional repository name. If provided with owner, only notifications for this repository are marked as read. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "mark_all_notifications_read",
+   "namespace_path": "github/notifications",
+   "schema_tokens": 122,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "mark",
+    "notifications"
+   ]
+  },
+  {
+   "description": "Search organizations",
+   "id": "github/organizations/search_orgs",
+   "input_schema": {
+    "properties": {
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Organization search query. Examples: 'microsoft', 'location:california', 'created:>=2025-01-01'. Search is automatically scoped to type:org. (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field by category (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_orgs",
+   "namespace_path": "github/organizations",
+   "schema_tokens": 145,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "organizations",
+    "search"
+   ]
+  },
+  {
+   "description": "Get details of GitHub Projects resources",
+   "id": "github/projects/projects_get",
+   "input_schema": {
+    "properties": {
+     "field_id": {
+      "description": "The field's ID. Required for 'get_project_field' method. (number, optional)",
+      "type": "string"
+     },
+     "field_names": {
+      "description": "Specific list of field names to include in the response when getting a project item (e.g. [\"Status\", \"Priority\"]). Resolved server-side to field IDs \u2014 pass this instead of 'fields' when you only know ",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Specific list of field IDs to include in the response when getting a project item (e.g. [\"102589\", \"985201\", \"169875\"]). If neither 'fields' nor 'field_names' is provided, only the title field is incl",
+      "type": "string"
+     },
+     "item_id": {
+      "description": "The item's ID. Required for 'get_project_item' method. (number, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The method to execute (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner (user or organization login). The name is not case sensitive. (string, optional)",
+      "type": "string"
+     },
+     "owner_type": {
+      "description": "Owner type (user or org). If not provided, will be automatically detected. (string, optional)",
+      "type": "string"
+     },
+     "project_number": {
+      "description": "The project's number. (number, optional)",
+      "type": "string"
+     },
+     "status_update_id": {
+      "description": "The node ID of the project status update. Required for 'get_project_status_update' method. (string, optional)",
+      "type": "string"
+     },
+     "view_id": {
+      "description": "The node ID of the project view. Required for 'get_project_view' method. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "field_id",
+     "item_id",
+     "method",
+     "status_update_id",
+     "view_id"
+    ],
+    "type": "object"
+   },
+   "name": "projects_get",
+   "namespace_path": "github/projects",
+   "schema_tokens": 424,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "projects"
+   ]
+  },
+  {
+   "description": "List GitHub Projects resources",
+   "id": "github/projects/projects_list",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Forward pagination cursor from previous pageInfo.nextCursor. (string, optional)",
+      "type": "string"
+     },
+     "before": {
+      "description": "Backward pagination cursor from previous pageInfo.prevCursor (rare). (string, optional)",
+      "type": "string"
+     },
+     "field_names": {
+      "description": "Field names to include when listing project items (e.g. [\"Status\", \"Priority\"]). Resolved server-side to field IDs \u2014 pass this instead of 'fields' when you only know the human-readable names. Names th",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Field IDs to include when listing project items (e.g. [\"102589\", \"985201\"]). CRITICAL: Always provide to get field values. Without this (and without 'field_names'), only titles returned. Mutually excl",
+      "type": "string"
+     },
+     "method": {
+      "description": "The action to perform (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner (user or organization login). The name is not case sensitive. (string, required)",
+      "type": "string"
+     },
+     "owner_type": {
+      "description": "Owner type (user or org). If not provided, will automatically try both. (string, optional)",
+      "type": "string"
+     },
+     "project_number": {
+      "description": "The project's number. Required for 'list_project_fields', 'list_project_items', 'list_project_views', and 'list_project_status_updates' methods. (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Filter/query string. For list_projects: filter by title text and state (e.g. \"roadmap is:open\"). For list_project_items: advanced filtering using GitHub's project filtering syntax. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "project_number"
+    ],
+    "type": "object"
+   },
+   "name": "projects_list",
+   "namespace_path": "github/projects",
+   "schema_tokens": 435,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "projects"
+   ]
+  },
+  {
+   "description": "Manage GitHub Projects",
+   "id": "github/projects/projects_write",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "The body of the status update (markdown). Used for 'create_project_status_update' method. (string, optional)",
+      "type": "string"
+     },
+     "field_name": {
+      "description": "The name of the iteration field (e.g. 'Sprint'). Required for 'create_iteration_field' method. (string, optional)",
+      "type": "string"
+     },
+     "filter": {
+      "description": "Saved view filter; omit on update to preserve it, or pass null to clear it. (string | null, optional)",
+      "type": "string"
+     },
+     "issue_number": {
+      "description": "The issue number. Required for 'add_project_item' when item_type is 'issue'. Also accepted by 'update_project_item' to resolve the item by issue number (combine with item_owner and item_repo). (number",
+      "type": "string"
+     },
+     "item_id": {
+      "description": "The project item ID. Required for 'delete_project_item'. For 'update_project_item', provide either item_id, or (item_owner + item_repo + issue_number) to resolve the item by issue. (number, optional)",
+      "type": "string"
+     },
+     "item_owner": {
+      "description": "The owner (user or organization) of the repository containing the issue or pull request. Required for 'add_project_item' method. Also accepted by 'update_project_item' when resolving the item by issue",
+      "type": "string"
+     },
+     "item_repo": {
+      "description": "The name of the repository containing the issue or pull request. Required for 'add_project_item' method. Also accepted by 'update_project_item' when resolving the item by issue number. (string, option",
+      "type": "string"
+     },
+     "item_type": {
+      "description": "The item's type, either issue or pull_request. Required for 'add_project_item' method. (string, optional)",
+      "type": "string"
+     },
+     "items": {
+      "description": "The items to update with the top-level 'updated_field'. Required for 'update_project_items'; prefer it over calling 'update_project_item' in a loop. Each entry must match exactly one reference variant",
+      "type": "string"
+     },
+     "iteration_duration": {
+      "description": "Duration in days for iterations of the field (e.g. 7 for weekly, 14 for bi-weekly). Required for 'create_iteration_field' method. (number, optional)",
+      "type": "string"
+     },
+     "iterations": {
+      "description": "Custom iterations for 'create_iteration_field' method. Only set this when you need iterations with varying durations, breaks between them, or specific titles. Otherwise omit it: GitHub auto-creates th",
+      "type": "string"
+     },
+     "layout": {
+      "description": "View layout; required when creating a view. (string, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The method to execute (string, required)",
+      "type": "string"
+     },
+     "name": {
+      "description": "View name; required when creating a view. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The project owner (user or organization login). The name is not case sensitive. (string, required)",
+      "type": "string"
+     },
+     "owner_type": {
+      "description": "Owner type (user or org). Required for 'create_project' method. If not provided for other methods, will be automatically detected. (string, optional)",
+      "type": "string"
+     },
+     "project_number": {
+      "description": "The project's number. Required for all methods except 'create_project'. (number, optional)",
+      "type": "string"
+     },
+     "pull_request_number": {
+      "description": "The pull request number (use when item_type is 'pull_request' for 'add_project_item' method). Provide either issue_number or pull_request_number. (number, optional)",
+      "type": "string"
+     },
+     "start_date": {
+      "description": "Start date in YYYY-MM-DD format. Used for 'create_project_status_update' and 'create_iteration_field' methods. (string, optional)",
+      "type": "string"
+     },
+     "status": {
+      "description": "The status of the project. Used for 'create_project_status_update' method. (string, optional)",
+      "type": "string"
+     },
+     "target_date": {
+      "description": "The target date of the status update in YYYY-MM-DD format. Used for 'create_project_status_update' method. (string, optional)",
+      "type": "string"
+     },
+     "title": {
+      "description": "The project title. Required for 'create_project' method. (string, optional)",
+      "type": "string"
+     },
+     "updated_field": {
+      "description": "The field/value to apply, using {\"id\": 123, \"value\": ...} or {\"name\": \"Status\", \"value\": ...}; null clears the field. Required for 'update_project_item' and 'update_project_items', where one top-level",
+      "type": "string"
+     },
+     "view_id": {
+      "description": "Project view node ID for update or delete; must belong to owner/project_number. (string, optional)",
+      "type": "string"
+     },
+     "visible_field_names": {
+      "description": "Ordered project field names to show on create or replace on update; omit on update to preserve, or pass [] to reset. Mutually exclusive with visible_fields. Roadmap accepts only []. (string[], optiona",
+      "type": "string"
+     },
+     "visible_fields": {
+      "description": "Ordered project field database IDs to show on create or replace on update; omit on update to preserve, or pass [] to reset. Mutually exclusive with visible_field_names. Roadmap accepts only []. (strin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "field_name",
+     "issue_number",
+     "item_id",
+     "item_owner",
+     "item_repo",
+     "item_type",
+     "items",
+     "iteration_duration",
+     "layout",
+     "method",
+     "name",
+     "owner",
+     "owner_type",
+     "project_number",
+     "title",
+     "updated_field"
+    ],
+    "type": "object"
+   },
+   "name": "projects_write",
+   "namespace_path": "github/projects",
+   "schema_tokens": 1280,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "projects"
+   ]
+  },
+  {
+   "description": "Add review comment to the requester's latest pending pull request review",
+   "id": "github/pull_requests/add_comment_to_pending_review",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "The text of the review comment (string, required)",
+      "type": "string"
+     },
+     "line": {
+      "description": "The line of the blob in the pull request diff that the comment applies to. For multi-line comments, the last line of the range (number, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "path": {
+      "description": "The relative path to the file that necessitates a comment (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "side": {
+      "description": "The side of the diff to comment on. LEFT indicates the previous state, RIGHT indicates the new state (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body",
+     "owner",
+     "path",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "add_comment_to_pending_review",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 233,
+   "source": "github-mcp-server",
+   "tags": [
+    "add",
+    "github",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Add reply to pull request comment",
+   "id": "github/pull_requests/add_reply_to_pull_request_comment",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "The text of the reply. Required unless reaction is provided. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "reaction": {
+      "description": "Emoji reaction to add. Required unless body is provided. (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "body",
+     "owner",
+     "reaction",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "add_reply_to_pull_request_comment",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 146,
+   "source": "github-mcp-server",
+   "tags": [
+    "add",
+    "github",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Open new pull request",
+   "id": "github/pull_requests/create_pull_request",
+   "input_schema": {
+    "properties": {
+     "base": {
+      "description": "Branch to merge into (string, required)",
+      "type": "string"
+     },
+     "body": {
+      "description": "PR description (string, optional)",
+      "type": "string"
+     },
+     "draft": {
+      "description": "Create as draft PR (boolean, optional)",
+      "type": "string"
+     },
+     "head": {
+      "description": "Branch containing changes (string, required)",
+      "type": "string"
+     },
+     "maintainer_can_modify": {
+      "description": "Allow maintainer edits (boolean, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "reviewers": {
+      "description": "GitHub usernames or ORG/team-slug team reviewers to request reviews from (string[], optional)",
+      "type": "string"
+     },
+     "title": {
+      "description": "PR title (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "base",
+     "head",
+     "owner",
+     "repo",
+     "title"
+    ],
+    "type": "object"
+   },
+   "name": "create_pull_request",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 239,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "github",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "List pull requests",
+   "id": "github/pull_requests/list_pull_requests",
+   "input_schema": {
+    "properties": {
+     "base": {
+      "description": "Filter by base branch (string, optional)",
+      "type": "string"
+     },
+     "direction": {
+      "description": "Sort direction (string, optional)",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Subset of fields to return for each pull request. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'body' in particular drops the larg",
+      "type": "string"
+     },
+     "head": {
+      "description": "Filter by head user/org and branch (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort by (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter by state (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_pull_requests",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 259,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Merge pull request",
+   "id": "github/pull_requests/merge_pull_request",
+   "input_schema": {
+    "properties": {
+     "commit_message": {
+      "description": "Extra detail for merge commit (string, optional)",
+      "type": "string"
+     },
+     "commit_title": {
+      "description": "Title for merge commit (string, optional)",
+      "type": "string"
+     },
+     "merge_method": {
+      "description": "Merge method (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "merge_pull_request",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 142,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "merge",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Get details for a single pull request",
+   "id": "github/pull_requests/pull_request_read",
+   "input_schema": {
+    "properties": {
+     "after": {
+      "description": "Cursor for pagination, used only by the get_review_comments method. Pass the endCursor from the previous page's PageInfo to fetch the next page. (string, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "Action to specify what pull request data needs to be retrieved from GitHub.",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "pull_request_read",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 183,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "pull",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Write operations (create, submit, delete) on pull request reviews",
+   "id": "github/pull_requests/pull_request_review_write",
+   "input_schema": {
+    "properties": {
+     "body": {
+      "description": "Review comment text (string, optional)",
+      "type": "string"
+     },
+     "event": {
+      "description": "Review action to perform. (string, optional)",
+      "type": "string"
+     },
+     "method": {
+      "description": "The write operation to perform on pull request review. (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "method",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "pull_request_review_write",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 161,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "pull",
+    "pull_requests"
+   ]
+  },
+  {
+   "description": "Search pull requests",
+   "id": "github/pull_requests/search_pull_requests",
+   "input_schema": {
+    "properties": {
+     "fields": {
+      "description": "Subset of fields to return for each pull request result. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'body', 'reactions', and 'la",
+      "type": "string"
+     },
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Optional repository owner. If provided with repo, only pull requests for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Search query using GitHub pull request search syntax (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Optional repository name. If provided with owner, only pull requests for this repository are listed. (string, optional)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field by number of matches of categories, defaults to best match (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_pull_requests",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 279,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "pull_requests",
+    "search"
+   ]
+  },
+  {
+   "description": "Edit pull request",
+   "id": "github/pull_requests/update_pull_request",
+   "input_schema": {
+    "properties": {
+     "base": {
+      "description": "New base branch name (string, optional)",
+      "type": "string"
+     },
+     "body": {
+      "description": "New description (string, optional)",
+      "type": "string"
+     },
+     "draft": {
+      "description": "Mark pull request as draft (true) or ready for review (false) (boolean, optional)",
+      "type": "string"
+     },
+     "maintainer_can_modify": {
+      "description": "Allow maintainer edits (boolean, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "reviewers": {
+      "description": "GitHub usernames or ORG/team-slug team reviewers to request reviews from (string[], optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "New state (string, optional)",
+      "type": "string"
+     },
+     "title": {
+      "description": "New title (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_pull_request",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 240,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "pull_requests",
+    "update"
+   ]
+  },
+  {
+   "description": "Update pull request branch",
+   "id": "github/pull_requests/update_pull_request_branch",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_pull_request_branch",
+   "namespace_path": "github/pull_requests",
+   "schema_tokens": 78,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "pull_requests",
+    "update"
+   ]
+  },
+  {
+   "description": "Create branch",
+   "id": "github/repositories/create_branch",
+   "input_schema": {
+    "properties": {
+     "branch": {
+      "description": "Name for new branch (string, required)",
+      "type": "string"
+     },
+     "from_branch": {
+      "description": "Source branch (defaults to repo default) (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "create_branch",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 121,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Create or update file",
+   "id": "github/repositories/create_or_update_file",
+   "input_schema": {
+    "properties": {
+     "allow_symlink_write": {
+      "description": "Set true to update a symbolic link itself; content must be its new target path. (boolean, optional)",
+      "type": "string"
+     },
+     "branch": {
+      "description": "Branch to create/update the file in (string, required)",
+      "type": "string"
+     },
+     "content": {
+      "description": "Content of the file, exactly as it should appear once written. Do not base64-encode it; this server does that before calling the REST API. (string, required)",
+      "type": "string"
+     },
+     "message": {
+      "description": "Commit message (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path where to create/update the file (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sha": {
+      "description": "The blob SHA of the file being replaced. Required if the file already exists. Retrieve it with get_file_contents using the same owner, repo, and path, with ref set to this tool's branch value. (string",
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch",
+     "content",
+     "message",
+     "owner",
+     "path",
+     "repo",
+     "sha"
+    ],
+    "type": "object"
+   },
+   "name": "create_or_update_file",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 311,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Create repository",
+   "id": "github/repositories/create_repository",
+   "input_schema": {
+    "properties": {
+     "description": {
+      "description": "Repository description (string, optional)",
+      "type": "string"
+     },
+     "name": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "organization": {
+      "description": "Organization to create the repository in (omit to create in your personal account) (string, optional)",
+      "type": "string"
+     },
+     "private": {
+      "description": "Whether the repository should be private. Defaults to true (private) when omitted. (boolean, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "type": "object"
+   },
+   "name": "create_repository",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 149,
+   "source": "github-mcp-server",
+   "tags": [
+    "create",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Delete file",
+   "id": "github/repositories/delete_file",
+   "input_schema": {
+    "properties": {
+     "branch": {
+      "description": "Branch to delete the file from (string, required)",
+      "type": "string"
+     },
+     "message": {
+      "description": "Commit message (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path to the file to delete (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch",
+     "message",
+     "owner",
+     "path",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "delete_file",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 148,
+   "source": "github-mcp-server",
+   "tags": [
+    "delete",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Delete repository",
+   "id": "github/repositories/delete_repository",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "delete_repository",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 80,
+   "source": "github-mcp-server",
+   "tags": [
+    "delete",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Fork repository",
+   "id": "github/repositories/fork_repository",
+   "input_schema": {
+    "properties": {
+     "organization": {
+      "description": "Organization to fork to (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "fork_repository",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 95,
+   "source": "github-mcp-server",
+   "tags": [
+    "fork",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Get commit details",
+   "id": "github/repositories/get_commit",
+   "input_schema": {
+    "properties": {
+     "detail": {
+      "description": "Level of detail to include for changed files. \"none\" omits stats and files entirely. \"stats\" (default) includes per-file metadata: filename, status, and lines-of-code counts (additions, deletions, cha",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sha": {
+      "description": "Commit SHA, branch name, or tag name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "sha"
+    ],
+    "type": "object"
+   },
+   "name": "get_commit",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 183,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Get file or directory contents",
+   "id": "github/repositories/get_file_contents",
+   "input_schema": {
+    "properties": {
+     "fields": {
+      "description": "Subset of fields to return for each entry when the path is a directory. If omitted, all fields are returned. Ignored when the path is a single file. Use this to reduce response size when listing direc",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (username or organization) (string, required)",
+      "type": "string"
+     },
+     "path": {
+      "description": "Path to file/directory (string, optional)",
+      "type": "string"
+     },
+     "ref": {
+      "description": "Accepts optional git refs such as `refs/tags/{tag}`, `refs/heads/{branch}` or `refs/pull/{pr_number}/head` (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sha": {
+      "description": "Accepts optional commit SHA. If specified, it will be used instead of ref (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_file_contents",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 240,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Get latest release",
+   "id": "github/repositories/get_latest_release",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_latest_release",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 74,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Get a release by tag name",
+   "id": "github/repositories/get_release_by_tag",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "tag": {
+      "description": "Tag name (e.g., 'v1.0.0') (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "tag"
+    ],
+    "type": "object"
+   },
+   "name": "get_release_by_tag",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 98,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Get tag details",
+   "id": "github/repositories/get_tag",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "tag": {
+      "description": "Tag name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo",
+     "tag"
+    ],
+    "type": "object"
+   },
+   "name": "get_tag",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 89,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "repositories"
+   ]
+  },
+  {
+   "description": "List branches",
+   "id": "github/repositories/list_branches",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_branches",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 95,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "repositories"
+   ]
+  },
+  {
+   "description": "List commits",
+   "id": "github/repositories/list_commits",
+   "input_schema": {
+    "properties": {
+     "author": {
+      "description": "Author username or email address to filter commits by (string, optional)",
+      "type": "string"
+     },
+     "fields": {
+      "description": "Subset of fields to return for each commit. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields, e.g. just 'sha' and 'html_url'. (string[], optiona",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "path": {
+      "description": "Only commits containing this file path will be returned (string, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     },
+     "sha": {
+      "description": "Commit SHA, branch or tag name to list commits of. If not provided, uses the default branch of the repository. If a commit SHA is provided, will list commits up to that SHA. (string, optional)",
+      "type": "string"
+     },
+     "since": {
+      "description": "Only commits after this date will be returned (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DD) (string, optional)",
+      "type": "string"
+     },
+     "until": {
+      "description": "Only commits before this date will be returned (ISO 8601 format: YYYY-MM-DDTHH:MM:SSZ or YYYY-MM-DD) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_commits",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 353,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "repositories"
+   ]
+  },
+  {
+   "description": "List releases",
+   "id": "github/repositories/list_releases",
+   "input_schema": {
+    "properties": {
+     "fields": {
+      "description": "Subset of fields to return for each release. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'body' in particular drops the largest p",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_releases",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 156,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "repositories"
+   ]
+  },
+  {
+   "description": "List repository collaborators",
+   "id": "github/repositories/list_repository_collaborators",
+   "input_schema": {
+    "properties": {
+     "affiliation": {
+      "description": "Filter by affiliation. Can be one of: 'outside' (outside collaborators), 'direct' (all with permissions regardless of org membership), 'all' (all collaborators). Default: 'all' (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (default 1, min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_repository_collaborators",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 167,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "repositories"
+   ]
+  },
+  {
+   "description": "List tags",
+   "id": "github/repositories/list_tags",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_tags",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 93,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Push files to repository",
+   "id": "github/repositories/push_files",
+   "input_schema": {
+    "properties": {
+     "branch": {
+      "description": "Branch to push to (string, required)",
+      "type": "string"
+     },
+     "files": {
+      "description": "Array of file objects to push, each object with path (string) and content (string) (object[], required)",
+      "type": "string"
+     },
+     "message": {
+      "description": "Commit message (string, required)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "branch",
+     "files",
+     "message",
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "push_files",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 156,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "push",
+    "repositories"
+   ]
+  },
+  {
+   "description": "Search code",
+   "id": "github/repositories/search_code",
+   "input_schema": {
+    "properties": {
+     "fields": {
+      "description": "Subset of fields to return for each code search result. If omitted, all fields are returned. Use this to reduce response size when you only need specific fields; omitting 'repository' and 'text_matche",
+      "type": "string"
+     },
+     "order": {
+      "description": "Sort order for results (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Search query (GitHub code search REST). Implicit AND between terms; supports `OR`, `NOT`, and `\"quoted phrase\"` for exact match. Qualifiers: `repo:owner/repo`, `org:`, `user:`, `language:`, `path:dir`",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field ('indexed' only) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_code",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 219,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "repositories",
+    "search"
+   ]
+  },
+  {
+   "description": "Search commits",
+   "id": "github/repositories/search_commits",
+   "input_schema": {
+    "properties": {
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Commit search query (GitHub commit search REST). Searches commit messages on the default branch only. Scope the search with `repo:owner/repo`, `org:`, or `user:` (queries without a scope qualifier mat",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort by author or committer date (defaults to best match) (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_commits",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 164,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "repositories",
+    "search"
+   ]
+  },
+  {
+   "description": "Search repositories",
+   "id": "github/repositories/search_repositories",
+   "input_schema": {
+    "properties": {
+     "minimal_output": {
+      "description": "Return minimal repository information (default: true). When false, modern clients receive additional curated repository details, not the complete GitHub API object. Legacy clients retain full GitHub A",
+      "type": "string"
+     },
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "Repository search query. Examples: 'machine learning in:name stars:>1000 language:python', 'topic:react', 'user:facebook'. Supports advanced search syntax for precise filtering. (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort repositories by field, defaults to best match (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_repositories",
+   "namespace_path": "github/repositories",
+   "schema_tokens": 226,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "repositories",
+    "search"
+   ]
+  },
+  {
+   "description": "Get secret scanning alert",
+   "id": "github/secret_protection/get_secret_scanning_alert",
+   "input_schema": {
+    "properties": {
+     "hide_secret": {
+      "description": "Whether to exclude the secret value from the response. Defaults to false. (boolean, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "get_secret_scanning_alert",
+   "namespace_path": "github/secret_protection",
+   "schema_tokens": 119,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "secret_protection"
+   ]
+  },
+  {
+   "description": "List secret scanning alerts",
+   "id": "github/secret_protection/list_secret_scanning_alerts",
+   "input_schema": {
+    "properties": {
+     "hide_secret": {
+      "description": "Whether to exclude secret values from the response. Defaults to false. (boolean, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     },
+     "resolution": {
+      "description": "Filter by resolution (string, optional)",
+      "type": "string"
+     },
+     "secret_type": {
+      "description": "A comma-separated list of secret types to return. All default secret patterns are returned. To return generic patterns, pass the token name(s) in the parameter. (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter by state (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_secret_scanning_alerts",
+   "namespace_path": "github/secret_protection",
+   "schema_tokens": 241,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "secret_protection"
+   ]
+  },
+  {
+   "description": "Update secret scanning alert",
+   "id": "github/secret_protection/update_secret_scanning_alert",
+   "input_schema": {
+    "properties": {
+     "assignee": {
+      "description": "Username with repository write access; null unassigns. (string | null, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "Repository owner. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name. (string, required)",
+      "type": "string"
+     },
+     "resolution": {
+      "description": "Reason for resolving. Non-null when state is resolved. (string | null, optional)",
+      "type": "string"
+     },
+     "resolution_comment": {
+      "description": "Optional comment when closing or reopening; cannot later be updated or deleted. (string | null, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Reopen or resolve the alert. (string, optional)",
+      "type": "string"
+     },
+     "validity": {
+      "description": "Manual validity override for custom-pattern alerts only; null clears the override. GitHub-supported patterns retain validator-managed validity. (string | null, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "update_secret_scanning_alert",
+   "namespace_path": "github/secret_protection",
+   "schema_tokens": 259,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "secret_protection",
+    "update"
+   ]
+  },
+  {
+   "description": "Get a global security advisory",
+   "id": "github/security_advisories/get_global_security_advisory",
+   "input_schema": {
+    "properties": {},
+    "required": [],
+    "type": "object"
+   },
+   "name": "get_global_security_advisory",
+   "namespace_path": "github/security_advisories",
+   "schema_tokens": 38,
+   "source": "github-mcp-server",
+   "tags": [
+    "get",
+    "github",
+    "security_advisories"
+   ]
+  },
+  {
+   "description": "List global security advisories",
+   "id": "github/security_advisories/list_global_security_advisories",
+   "input_schema": {
+    "properties": {
+     "affects": {
+      "description": "Filter advisories by affected package or version (e.g. \"package1,package2@1.0.0\"). (string, optional)",
+      "type": "string"
+     },
+     "cwes": {
+      "description": "Filter by Common Weakness Enumeration IDs (e.g. [\"79\", \"284\", \"22\"]). (string[], optional)",
+      "type": "string"
+     },
+     "ecosystem": {
+      "description": "Filter by package ecosystem. (string, optional)",
+      "type": "string"
+     },
+     "modified": {
+      "description": "Filter by publish or update date or date range (ISO 8601 date or range). (string, optional)",
+      "type": "string"
+     },
+     "published": {
+      "description": "Filter by publish date or date range (ISO 8601 date or range). (string, optional)",
+      "type": "string"
+     },
+     "severity": {
+      "description": "Filter by severity. (string, optional)",
+      "type": "string"
+     },
+     "type": {
+      "description": "Advisory type. (string, optional)",
+      "type": "string"
+     },
+     "updated": {
+      "description": "Filter by update date or date range (ISO 8601 date or range). (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_global_security_advisories",
+   "namespace_path": "github/security_advisories",
+   "schema_tokens": 271,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "security_advisories"
+   ]
+  },
+  {
+   "description": "List org repository security advisories",
+   "id": "github/security_advisories/list_org_repository_security_advisories",
+   "input_schema": {
+    "properties": {
+     "direction": {
+      "description": "Sort direction. (string, optional)",
+      "type": "string"
+     },
+     "org": {
+      "description": "The organization login. (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field. (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter by advisory state. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "org"
+    ],
+    "type": "object"
+   },
+   "name": "list_org_repository_security_advisories",
+   "namespace_path": "github/security_advisories",
+   "schema_tokens": 124,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "security_advisories"
+   ]
+  },
+  {
+   "description": "List repository security advisories",
+   "id": "github/security_advisories/list_repository_security_advisories",
+   "input_schema": {
+    "properties": {
+     "direction": {
+      "description": "Sort direction. (string, optional)",
+      "type": "string"
+     },
+     "owner": {
+      "description": "The owner of the repository. (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "The name of the repository. (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort field. (string, optional)",
+      "type": "string"
+     },
+     "state": {
+      "description": "Filter by advisory state. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "list_repository_security_advisories",
+   "namespace_path": "github/security_advisories",
+   "schema_tokens": 148,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "security_advisories"
+   ]
+  },
+  {
+   "description": "List starred repositories",
+   "id": "github/stargazers/list_starred_repositories",
+   "input_schema": {
+    "properties": {
+     "direction": {
+      "description": "The direction to sort the results by. (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "How to sort the results. Can be either 'created' (when the repository was starred) or 'updated' (when the repository was last pushed to). (string, optional)",
+      "type": "string"
+     },
+     "username": {
+      "description": "Username to list starred repositories for. Defaults to the authenticated user. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [],
+    "type": "object"
+   },
+   "name": "list_starred_repositories",
+   "namespace_path": "github/stargazers",
+   "schema_tokens": 170,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "list",
+    "stargazers"
+   ]
+  },
+  {
+   "description": "Star repository",
+   "id": "github/stargazers/star_repository",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "star_repository",
+   "namespace_path": "github/stargazers",
+   "schema_tokens": 72,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "star",
+    "stargazers"
+   ]
+  },
+  {
+   "description": "Unstar repository",
+   "id": "github/stargazers/unstar_repository",
+   "input_schema": {
+    "properties": {
+     "owner": {
+      "description": "Repository owner (string, required)",
+      "type": "string"
+     },
+     "repo": {
+      "description": "Repository name (string, required)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "owner",
+     "repo"
+    ],
+    "type": "object"
+   },
+   "name": "unstar_repository",
+   "namespace_path": "github/stargazers",
+   "schema_tokens": 73,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "stargazers",
+    "unstar"
+   ]
+  },
+  {
+   "description": "Search users",
+   "id": "github/users/search_users",
+   "input_schema": {
+    "properties": {
+     "order": {
+      "description": "Sort order (string, optional)",
+      "type": "string"
+     },
+     "page": {
+      "description": "Page number for pagination (min 1) (number, optional)",
+      "type": "string"
+     },
+     "query": {
+      "description": "User search query. Examples: 'john smith', 'location:seattle', 'followers:>100'. Search is automatically scoped to type:user. (string, required)",
+      "type": "string"
+     },
+     "sort": {
+      "description": "Sort users by number of followers or repositories, or when the person joined GitHub. (string, optional)",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   },
+   "name": "search_users",
+   "namespace_path": "github/users",
+   "schema_tokens": 155,
+   "source": "github-mcp-server",
+   "tags": [
+    "github",
+    "search",
+    "users"
+   ]
+  }
+ ]
+}

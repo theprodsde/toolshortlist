@@ -59,7 +59,8 @@ Recall@k, accuracy, tokens, latency. If MVP numbers miss the bar
 
 ## Milestones
 
-- M0 Requirements accepted (E0) — gate for all code.
+- M0 Requirements accepted (E0) — gate for all code. ✅ Approved
+  2026-12-20 (hybrid dataset shape); Phase 1 dataset delivered.
 - M1 Router+loader work end-to-end on synthetic catalog (E1–E3 core).
 - M2 First honest numbers vs flat baseline, negative control passing (E4).
 - M3 Public repo + report + article (E5).
@@ -83,10 +84,8 @@ report is not done.
   screening; confidence+margin branch loading; `request_more_tools`
   escape; abstention.
 - E4+: per-level Recall@k failure attribution; paraphrase/adversarial
-  queries, dev/held-out split enforced. Dataset shape pending M0
-  decision (see `phase1-source-inventory.md`): roadmap MVP above is
-  synthetic-first with real MCP in E6, refined-design discussion
-  proposed real-first; recommendation is hybrid — synthetic
-  controlled 500 + GitHub MCP 92 real tools as external slice from
-  the start, full multi-vendor catalogue stays E6. Record actual
-  schema tokens per tool (tool count ≠ token cost).
+  queries, dev/held-out split enforced. Dataset shape **approved 2026-12-20 (M0)**: hybrid — synthetic
+  controlled 500 + GitHub MCP real slice (captured 98 tools) from
+  the start, full multi-vendor catalogue stays E6. Phase 1 dataset
+  built; see `dataset.md`. Record actual schema tokens per tool
+  (tool count ≠ token cost).

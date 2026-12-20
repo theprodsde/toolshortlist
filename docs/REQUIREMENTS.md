@@ -290,7 +290,7 @@ do not ship.
   or both (synthetic for control, public for realism)? Source
   inventory in `phase1-source-inventory.md` recommends hybrid
   (synthetic 500 + GitHub MCP 92 real slice, multi-vendor in E6);
-  decision pending M0 approval.
+  **Decided 2026-12-20 (M0 approved): hybrid** — see `dataset.md`.
 
 ## 10. Out of scope for MVP
 
@@ -351,7 +351,7 @@ abstention precision/recall — reported together, no aggregate score.
 Dataset: labelled queries per tool with adversarial paraphrases,
 multi-tool and no-tool cases; dev/held-out split, held-out never
 used for tuning taxonomy, thresholds, or recipes. Catalogue source
-is **undecided pending M0** (see `phase1-source-inventory.md`):
+was **decided 2026-12-20 (M0 approved): hybrid** (see `phase1-source-inventory.md`):
 this section originally said real MCP tool lists combined to
 400–500 tools, while §7/ROADMAP say synthetic-first with real MCP
 in E6. Source check (2026-12-20): the MCP reference repo maintains
@@ -363,5 +363,6 @@ tokens) shows tool count does not predict token cost, so actual
 schema tokens must be recorded per tool, never assumed ~200.
 Recommendation: hybrid — synthetic controlled 500 for stage-wise
 Recall@k plus GitHub MCP 92 as the real external slice from the
-start, full multi-vendor catalogue in E6. Decision pending Karan's
-M0 approval.
+start, full multi-vendor catalogue in E6. Approved by Karan
+2026-12-20; Phase 1 dataset built (GitHub slice captured at 98
+tools — server grew since the 92 cited above). See `dataset.md`.

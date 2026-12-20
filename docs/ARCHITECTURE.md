@@ -106,9 +106,9 @@ wins on the same protocol, the report says so.
   per eval config).
 - D3. Embedding provider for the embedding strategy (local model vs
   API) — affects determinism/privacy labelling (NFR-6).
-- D4. Dataset catalog source (OQ6): undecided pending M0; hybrid
-  recommended in `phase1-source-inventory.md` (synthetic 500 +
-  GitHub MCP 92 real slice, multi-vendor in E6).
+- D4. Dataset catalog source (OQ6): **decided 2026-12-20** —
+  hybrid (synthetic 500 + GitHub MCP real slice, multi-vendor in
+  E6). See `dataset.md`.
 - D5. Session state ownership: loader holds expansion state; host
   passes session id. No global mutable state.
 
@@ -131,8 +131,8 @@ wins on the same protocol, the report says so.
   reasons. Trace attributes failure to the level that lost the tool.
 - **Dataset:** labelled + adversarial-paraphrase queries;
   dev/held-out split; stage-wise (per-level) Recall@k in eval.
-  Catalogue source pending M0 decision — see
-  `phase1-source-inventory.md` (MCP reference repo: 7 maintained
+  Catalogue source decided 2026-12-20: hybrid (see `dataset.md`;
+  inventory in `phase1-source-inventory.md`: MCP reference repo: 7 maintained
   servers, Slack/Postgres/Drive archived; GitHub MCP: 92 tools /
   22 toolsets; Dec 2026 audit: 25 servers, 688 tools, ~311k schema
   tokens, tool count ≠ token cost → record actual schema tokens
