@@ -42,7 +42,7 @@ Recall@k, accuracy, tokens, latency. If MVP numbers miss the bar
 - S4.2 Dataset runner: Recall@k, selection/end-to-end accuracy, tokens,
   latency, fallback rate, abstention P/R; per-namespace breakdown.
 - S4.3 Flat baseline + random-router negative control.
-- S4.4 Adversarial set: paraphrases, ambiguity, near-duplicates, no-tool.
+- S4.4 Adversarial set: paraphrases, ambiguity, near-duplicates, no-tool. ✅ Pulled forward 2026-12-21: hard slice (238 queries) + Phase 2 baselines on dev/hard-dev; see `hard-slice.md`, `phase2-baselines.md`. BM25 still beats namespace tag-overlap; held-out untouched.
 - S4.5 Report generator: raw outputs + summary table, dataset hash,
   model/version, command lines.
 
@@ -62,7 +62,7 @@ Recall@k, accuracy, tokens, latency. If MVP numbers miss the bar
 - M0 Requirements accepted (E0) — gate for all code. ✅ Approved
   2026-12-20 (hybrid dataset shape); Phase 1 dataset delivered.
 - M1 Router+loader work end-to-end on synthetic catalog (E1–E3 core).
-- M2 First honest numbers vs flat baseline, negative control passing (E4).
+- M2 First honest numbers vs flat baseline, negative control passing (E4). ◐ Dev/hard-dev numbers published 2026-12-21 (control at chance); held-out bar not yet claimed.
 - M3 Public repo + report + article (E5).
 - M4 External catalog results (E6).
 

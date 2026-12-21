@@ -96,7 +96,10 @@ differentiation claimed here is narrow and testable: namespace-first
 hierarchy, explicit fallback semantics, and a validation protocol that
 reports router recall separately from selection accuracy with a flat
 baseline and a negative control. If eval shows pure embedding retrieval
-wins on the same protocol, the report says so.
+wins on the same protocol, the report says so. (First numbers,
+2026-12-21, dev + hard-dev: BM25 beats namespace tag-overlap
+narrowly on hard queries and clearly on dev; corpus-only LSA
+embedding loses to both. See `phase2-baselines.md`.)
 
 ## 6. Key decisions to confirm before code
 

@@ -1,12 +1,17 @@
 # toolshortlist
 
-**Status: Phase 1 dataset built (M0 approved 2026-12-20); router
-not yet built.** Docs:
+**Status: Phase 1 dataset + hard query slice + Phase 2 baselines
+built (M0 approved 2026-12-20); router not yet built.** Docs:
 [Requirements](docs/REQUIREMENTS.md) ·
 [Architecture](docs/ARCHITECTURE.md) ·
 [Roadmap](docs/ROADMAP.md) ·
-[Dataset card](docs/dataset.md) — 500 synthetic tools + 98 real
-GitHub MCP tools, 698 labelled queries (dev/held-out).
+[Dataset card](docs/dataset.md) ·
+[Hard slice design](docs/hard-slice.md) ·
+[Phase 2 baselines](docs/phase2-baselines.md) — 500 synthetic tools
++ 98 real GitHub MCP tools, 698 labelled queries + 238 hard queries
+(dev/held-out). Straight result so far: on hard queries BM25
+Recall@10 is 0.569 and namespace tag-overlap top-2 is 0.542 — the
+namespace bet is not winning yet, and the report says why.
 
 > An agent with 500 tools can't put every schema in context.
 > Route the query to the right namespace, load only that subset —

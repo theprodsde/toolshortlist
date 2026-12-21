@@ -1,0 +1,1137 @@
+{
+ "count": 72,
+ "generated_by": "scripts/generate_hard_slice.py",
+ "queries": [
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "analytics/events"
+   ],
+   "expected_tools": [
+    "analytics/events/get_cohort"
+   ],
+   "id": "hq0002",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for get_cohort with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "pull up the details for the group of users who joined together"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "support/knowledge"
+   ],
+   "expected_tools": [
+    "support/knowledge/get_help_article"
+   ],
+   "id": "hq0007",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for get_help_article with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "pull up the details for the self-service guide page for common questions"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "sheets/workbooks"
+   ],
+   "expected_tools": [
+    "sheets/workbooks/archive_spreadsheet"
+   ],
+   "id": "hq0012",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for archive_spreadsheet with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "put away for safekeeping the grid of numbers and formulas"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/export_draft"
+   ],
+   "id": "hq0013",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for export_draft with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "download a copy of the unfinished note not yet sent"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "billing/tax"
+   ],
+   "expected_tools": [
+    "billing/tax/delete_tax_rate"
+   ],
+   "id": "hq0015",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for delete_tax_rate with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "permanently remove the percentage the government takes"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "cloud/storage"
+   ],
+   "expected_tools": [
+    "cloud/storage/delete_snapshot"
+   ],
+   "id": "hq0017",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for delete_snapshot with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "permanently remove the point-in-time copy of a disk"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "database/backups"
+   ],
+   "expected_tools": [
+    "database/backups/export_backup"
+   ],
+   "id": "hq0018",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for export_backup with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "download a copy of the safety copy we can restore from"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "billing/invoices"
+   ],
+   "expected_tools": [
+    "billing/invoices/create_quote"
+   ],
+   "id": "hq0024",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for create_quote with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "set up a brand new price estimate sent to a prospect"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "travel/bookings"
+   ],
+   "expected_tools": [
+    "travel/bookings/get_flight_booking"
+   ],
+   "id": "hq0025",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for get_flight_booking with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "pull up the details for the seat reserved on a plane"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "chat/messages"
+   ],
+   "expected_tools": [
+    "chat/messages/chat_list_message"
+   ],
+   "id": "hq0027",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_message with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every note sent to a colleague"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "education/exams"
+   ],
+   "expected_tools": [
+    "education/exams/list_quiz"
+   ],
+   "id": "hq0029",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_quiz with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every short test of knowledge"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/get_offer_letter"
+   ],
+   "id": "hq0031",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for get_offer_letter with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "pull up the details for the written terms for a new hire to sign"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/list_tracking_event"
+   ],
+   "id": "hq0034",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_tracking_event with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every scan update on a parcel's journey"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "calendar/schedules"
+   ],
+   "expected_tools": [
+    "calendar/schedules/delete_availability"
+   ],
+   "id": "hq0038",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for delete_availability with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "permanently remove the free slots in someone's diary"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "payments/charges"
+   ],
+   "expected_tools": [
+    "payments/charges/search_charge"
+   ],
+   "id": "hq0045",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for search_charge with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "find me the card transaction taken from a buyer"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/get_thread"
+   ],
+   "id": "hq0052",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for get_thread with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "pull up the details for the chain of replies on one topic"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "devops/pipelines"
+   ],
+   "expected_tools": [
+    "devops/pipelines/list_pipeline"
+   ],
+   "id": "hq0056",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_pipeline with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every automated build-and-ship sequence"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "database/tables"
+   ],
+   "expected_tools": [
+    "database/tables/delete_table"
+   ],
+   "id": "hq0059",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for delete_table with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "permanently remove the rows and columns holding our records"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "billing/subscriptions"
+   ],
+   "expected_tools": [
+    "billing/subscriptions/search_coupon"
+   ],
+   "id": "hq0063",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for search_coupon with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "find me the promo code that knocks money off at checkout"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "health/records"
+   ],
+   "expected_tools": [
+    "health/records/list_lab_result"
+   ],
+   "id": "hq0065",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_lab_result with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every outcome of a blood test"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "chat/members"
+   ],
+   "expected_tools": [
+    "chat/members/search_member"
+   ],
+   "id": "hq0068",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for search_member with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "find me the person who belongs to the workspace"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "education/exams"
+   ],
+   "expected_tools": [
+    "education/exams/archive_quiz"
+   ],
+   "id": "hq0071",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for archive_quiz with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "put away for safekeeping the short test of knowledge"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "analytics/reports"
+   ],
+   "expected_tools": [
+    "analytics/reports/delete_dashboard"
+   ],
+   "id": "hq0075",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for delete_dashboard with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "permanently remove the screen of headline metrics"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "ecommerce/orders"
+   ],
+   "expected_tools": [
+    "ecommerce/orders/list_cart"
+   ],
+   "id": "hq0077",
+   "kind": "no_name_word",
+   "rationale": "Goal phrasing for list_cart with zero token overlap with the tool name or namespace path.",
+   "split": "heldout",
+   "text": "show me every basket of items before checkout"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "security/audit"
+   ],
+   "expected_tools": [
+    "security/audit/create_login_attempt"
+   ],
+   "id": "hq0085",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'add' stands in for 'create'.",
+   "split": "heldout",
+   "text": "add the login attempt"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "devops/pipelines"
+   ],
+   "expected_tools": [
+    "devops/pipelines/archive_pipeline"
+   ],
+   "id": "hq0090",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'put away' stands in for 'archive'.",
+   "split": "heldout",
+   "text": "put away the pipeline"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "devops/repos"
+   ],
+   "expected_tools": [
+    "devops/repos/export_repo_pull_request"
+   ],
+   "id": "hq0097",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'download' stands in for 'export'.",
+   "split": "heldout",
+   "text": "download the repo pull request"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "education/students"
+   ],
+   "expected_tools": [
+    "education/students/update_student"
+   ],
+   "id": "hq0099",
+   "kind": "synonym_shift",
+   "rationale": "verb and object shifted: 'modify' stands in for 'update'.",
+   "split": "heldout",
+   "text": "modify the learner"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "recruiting/interviews"
+   ],
+   "expected_tools": [
+    "recruiting/interviews/list_scorecard"
+   ],
+   "id": "hq0100",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'show' stands in for 'list'.",
+   "split": "heldout",
+   "text": "show the scorecard"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/get_thread"
+   ],
+   "id": "hq0106",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'pull up' stands in for 'get'.",
+   "split": "heldout",
+   "text": "pull up the thread"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "database/tables"
+   ],
+   "expected_tools": [
+    "database/tables/archive_table"
+   ],
+   "id": "hq0108",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'put away' stands in for 'archive'.",
+   "split": "heldout",
+   "text": "put away the table"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/returns"
+   ],
+   "expected_tools": [
+    "shipping/returns/delete_return_request"
+   ],
+   "id": "hq0111",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'remove' stands in for 'delete'.",
+   "split": "heldout",
+   "text": "remove the return request"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/shipping_search_label"
+   ],
+   "id": "hq0112",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'look up' stands in for 'search'.",
+   "split": "heldout",
+   "text": "look up the label"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "sheets/imports"
+   ],
+   "expected_tools": [
+    "sheets/imports/search_csv_upload"
+   ],
+   "id": "hq0118",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'look up' stands in for 'search'.",
+   "split": "heldout",
+   "text": "look up the csv upload"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "files/storage"
+   ],
+   "expected_tools": [
+    "files/storage/list_file"
+   ],
+   "id": "hq0121",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'show' stands in for 'list'.",
+   "split": "heldout",
+   "text": "show the file"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "support/tickets"
+   ],
+   "expected_tools": [
+    "support/tickets/archive_sla_policy"
+   ],
+   "id": "hq0124",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'put away' stands in for 'archive'.",
+   "split": "heldout",
+   "text": "put away the sla policy"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "support/customers"
+   ],
+   "expected_tools": [
+    "support/customers/list_customer"
+   ],
+   "id": "hq0125",
+   "kind": "synonym_shift",
+   "rationale": "verb and object shifted: 'show' stands in for 'list'.",
+   "split": "heldout",
+   "text": "show the buyer"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "recruiting/jobs"
+   ],
+   "expected_tools": [
+    "recruiting/jobs/delete_application"
+   ],
+   "id": "hq0130",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'remove' stands in for 'delete'.",
+   "split": "heldout",
+   "text": "remove the application"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/labels"
+   ],
+   "expected_tools": [
+    "email/labels/list_filter"
+   ],
+   "id": "hq0134",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'show' stands in for 'list'.",
+   "split": "heldout",
+   "text": "show the filter"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "security/vulnerabilities"
+   ],
+   "expected_tools": [
+    "security/vulnerabilities/get_scan_report"
+   ],
+   "id": "hq0135",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'pull up' stands in for 'get'.",
+   "split": "heldout",
+   "text": "pull up the scan report"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "recruiting/jobs"
+   ],
+   "expected_tools": [
+    "recruiting/jobs/get_application"
+   ],
+   "id": "hq0137",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'pull up' stands in for 'get'.",
+   "split": "heldout",
+   "text": "pull up the application"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "ecommerce/orders"
+   ],
+   "expected_tools": [
+    "ecommerce/orders/update_cart"
+   ],
+   "id": "hq0141",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'modify' stands in for 'update'.",
+   "split": "heldout",
+   "text": "modify the cart"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "calendar/rooms"
+   ],
+   "expected_tools": [
+    "calendar/rooms/search_room"
+   ],
+   "id": "hq0143",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'look up' stands in for 'search'.",
+   "split": "heldout",
+   "text": "look up the room"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "crm/pipeline"
+   ],
+   "expected_tools": [
+    "crm/pipeline/search_pipeline_stage"
+   ],
+   "id": "hq0148",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'look up' stands in for 'search'.",
+   "split": "heldout",
+   "text": "look up the pipeline stage"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/carriers"
+   ],
+   "expected_tools": [
+    "shipping/carriers/list_carrier"
+   ],
+   "id": "hq0149",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'show' stands in for 'list'.",
+   "split": "heldout",
+   "text": "show the carrier"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "devops/repos"
+   ],
+   "expected_tools": [
+    "devops/repos/archive_repo_pull_request"
+   ],
+   "id": "hq0152",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'put away' stands in for 'archive'.",
+   "split": "heldout",
+   "text": "put away the repo pull request"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/create_suggestion"
+   ],
+   "id": "hq0156",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'add' stands in for 'create'.",
+   "split": "heldout",
+   "text": "add the suggestion"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "billing/invoices"
+   ],
+   "expected_tools": [
+    "billing/invoices/get_quote"
+   ],
+   "id": "hq0159",
+   "kind": "synonym_shift",
+   "rationale": "verb shifted, object retained: 'pull up' stands in for 'get'.",
+   "split": "heldout",
+   "text": "pull up the quote"
+  },
+  {
+   "confusable_tools": [
+    "email/messages/update_message"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "chat/messages"
+   ],
+   "expected_tools": [
+    "chat/messages/chat_update_message"
+   ],
+   "id": "hq0165",
+   "kind": "near_duplicate",
+   "rationale": "update_message exists in multiple namespaces; the context clue selects chat/messages.",
+   "split": "heldout",
+   "text": "update the message I sent in the team chat"
+  },
+  {
+   "confusable_tools": [
+    "email/contacts/delete_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "crm/accounts/crm_delete_contact"
+   ],
+   "id": "hq0168",
+   "kind": "near_duplicate",
+   "rationale": "delete_contact exists in multiple namespaces; the context clue selects crm/accounts.",
+   "split": "heldout",
+   "text": "remove the CRM contact we no longer sell to"
+  },
+  {
+   "confusable_tools": [
+    "email/contacts/export_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "crm/accounts/crm_export_contact"
+   ],
+   "id": "hq0170",
+   "kind": "near_duplicate",
+   "rationale": "export_contact exists in multiple namespaces; the context clue selects crm/accounts.",
+   "split": "heldout",
+   "text": "download CRM contacts for outreach"
+  },
+  {
+   "confusable_tools": [
+    "email/contacts/get_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "crm/accounts"
+   ],
+   "expected_tools": [
+    "crm/accounts/crm_get_contact"
+   ],
+   "id": "hq0172",
+   "kind": "near_duplicate",
+   "rationale": "get_contact exists in multiple namespaces; the context clue selects crm/accounts.",
+   "split": "heldout",
+   "text": "pull up the CRM contact for Acme"
+  },
+  {
+   "confusable_tools": [
+    "social/posts/social_update_comment"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "docs/documents"
+   ],
+   "expected_tools": [
+    "docs/documents/update_comment"
+   ],
+   "id": "hq0174",
+   "kind": "near_duplicate",
+   "rationale": "update_comment exists in multiple namespaces; the context clue selects docs/documents.",
+   "split": "heldout",
+   "text": "edit my margin comment on the doc"
+  },
+  {
+   "confusable_tools": [
+    "crm/accounts/crm_export_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "email/contacts/export_contact"
+   ],
+   "id": "hq0177",
+   "kind": "near_duplicate",
+   "rationale": "export_contact exists in multiple namespaces; the context clue selects email/contacts.",
+   "split": "heldout",
+   "text": "export my address book contacts"
+  },
+  {
+   "confusable_tools": [
+    "crm/accounts/crm_export_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "email/contacts/export_contact"
+   ],
+   "id": "hq0178",
+   "kind": "near_duplicate",
+   "rationale": "export_contact exists in multiple namespaces; the context clue selects email/contacts.",
+   "split": "heldout",
+   "text": "download my email contacts"
+  },
+  {
+   "confusable_tools": [
+    "crm/accounts/crm_get_contact"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/contacts"
+   ],
+   "expected_tools": [
+    "email/contacts/get_contact"
+   ],
+   "id": "hq0180",
+   "kind": "near_duplicate",
+   "rationale": "get_contact exists in multiple namespaces; the context clue selects email/contacts.",
+   "split": "heldout",
+   "text": "pull up that person's email contact"
+  },
+  {
+   "confusable_tools": [
+    "files/storage/files_create_folder"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/labels"
+   ],
+   "expected_tools": [
+    "email/labels/create_folder"
+   ],
+   "id": "hq0181",
+   "kind": "near_duplicate",
+   "rationale": "create_folder exists in multiple namespaces; the context clue selects email/labels.",
+   "split": "heldout",
+   "text": "create a folder to organise my inbox"
+  },
+  {
+   "confusable_tools": [
+    "github/labels/list_label",
+    "shipping/shipments/shipping_list_label"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/labels"
+   ],
+   "expected_tools": [
+    "email/labels/list_label"
+   ],
+   "id": "hq0183",
+   "kind": "near_duplicate",
+   "rationale": "list_label exists in multiple namespaces; the context clue selects email/labels.",
+   "split": "heldout",
+   "text": "list the labels I use to organise my inbox"
+  },
+  {
+   "confusable_tools": [
+    "chat/channels/chat_list_thread"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "email/messages"
+   ],
+   "expected_tools": [
+    "email/messages/list_thread"
+   ],
+   "id": "hq0190",
+   "kind": "near_duplicate",
+   "rationale": "list_thread exists in multiple namespaces; the context clue selects email/messages.",
+   "split": "heldout",
+   "text": "show inbox threads from this week"
+  },
+  {
+   "confusable_tools": [
+    "github/labels/get_label"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "github/issues"
+   ],
+   "expected_tools": [
+    "github/issues/get_label"
+   ],
+   "id": "hq0198",
+   "kind": "near_duplicate",
+   "rationale": "get_label exists in multiple namespaces; the context clue selects github/issues.",
+   "split": "heldout",
+   "text": "pull up the issue label in the repo"
+  },
+  {
+   "confusable_tools": [
+    "email/labels/list_label",
+    "github/labels/list_label"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/shipping_list_label"
+   ],
+   "id": "hq0203",
+   "kind": "near_duplicate",
+   "rationale": "list_label exists in multiple namespaces; the context clue selects shipping/shipments.",
+   "split": "heldout",
+   "text": "list the labels for parcels going out today"
+  },
+  {
+   "confusable_tools": [
+    "email/labels/list_label",
+    "github/labels/list_label"
+   ],
+   "expected_behaviour": "route",
+   "expected_namespace_paths": [
+    "shipping/shipments"
+   ],
+   "expected_tools": [
+    "shipping/shipments/shipping_list_label"
+   ],
+   "id": "hq0204",
+   "kind": "near_duplicate",
+   "rationale": "list_label exists in multiple namespaces; the context clue selects shipping/shipments.",
+   "split": "heldout",
+   "text": "show shipping labels for today's parcels"
+  },
+  {
+   "confusable_tools": [
+    "analytics/exports/create_scheduled_report",
+    "analytics/exports/search_scheduled_report",
+    "analytics/reports/archive_report",
+    "analytics/reports/list_report",
+    "analytics/reports/update_report",
+    "billing/tax/create_tax_report",
+    "billing/tax/search_tax_report",
+    "marketing/seo/create_keyword_report"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0208",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "show me the report"
+  },
+  {
+   "confusable_tools": [
+    "chat/channels/chat_create_thread",
+    "chat/channels/chat_list_thread",
+    "chat/channels/chat_search_thread",
+    "email/messages/get_thread",
+    "email/messages/list_thread"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0210",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "open the thread"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0212",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "archive the old one"
+  },
+  {
+   "confusable_tools": [
+    "crm/accounts/crm_delete_contact",
+    "crm/accounts/crm_export_contact",
+    "crm/accounts/crm_get_contact",
+    "email/contacts/delete_contact",
+    "email/contacts/export_contact",
+    "email/contacts/get_contact"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0218",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "get the contact"
+  },
+  {
+   "confusable_tools": [
+    "analytics/reports/delete_dashboard",
+    "analytics/reports/export_dashboard",
+    "analytics/reports/get_dashboard"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0223",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "show the dashboard"
+  },
+  {
+   "confusable_tools": [
+    "analytics/events/archive_event_stream",
+    "analytics/events/list_event_stream",
+    "analytics/events/update_event_stream",
+    "calendar/events/create_event",
+    "calendar/events/export_event",
+    "calendar/events/list_event",
+    "calendar/events/search_event",
+    "shipping/shipments/create_tracking_event"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0228",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "find the event"
+  },
+  {
+   "confusable_tools": [],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0231",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "get the details"
+  },
+  {
+   "confusable_tools": [
+    "billing/subscriptions/create_subscription",
+    "billing/subscriptions/search_subscription",
+    "github/notifications/manage_notification_subscription",
+    "github/notifications/manage_repository_notification_subscription"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0233",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "update the subscription"
+  },
+  {
+   "confusable_tools": [
+    "crm/accounts/archive_account",
+    "crm/accounts/list_account",
+    "crm/accounts/update_account",
+    "ecommerce/customers/archive_customer_account",
+    "ecommerce/customers/update_customer_account",
+    "payments/methods/archive_bank_account",
+    "payments/methods/create_bank_account",
+    "payments/methods/get_bank_account"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0234",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "delete the old account"
+  },
+  {
+   "confusable_tools": [
+    "devops/repos/archive_repo_pull_request",
+    "devops/repos/export_repo_pull_request",
+    "files/permissions/create_access_request",
+    "files/permissions/list_access_request",
+    "files/permissions/search_access_request",
+    "github/copilot/request_copilot_review",
+    "github/pull_requests/add_reply_to_pull_request_comment",
+    "github/pull_requests/create_pull_request"
+   ],
+   "expected_behaviour": "abstain_or_clarify",
+   "expected_namespace_paths": [],
+   "expected_tools": [],
+   "id": "hq0238",
+   "kind": "ambiguous_abstain",
+   "rationale": "Underspecified: no namespace, instance, or context clue distinguishes the plausible tools; routing would be a guess, so abstain or ask.",
+   "split": "heldout",
+   "text": "handle that request"
+  }
+ ],
+ "seed": 20261221,
+ "split": "heldout"
+}
