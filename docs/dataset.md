@@ -15,6 +15,11 @@ router and contains no routing code.
 | `data/queries_heldout.json` | 210 labelled queries (held-out split) |
 | `scripts/generate_dataset.py` | Deterministic generator (seed 20261220) |
 | `tests/test_dataset.py` | Schema/label/split/token integrity tests |
+| `data/queries_hard_dev.json` | 166 hard queries (dev; evaluated) |
+| `data/queries_hard_heldout.json` | 72 hard queries (held-out; **not evaluated**) |
+| `scripts/generate_hard_slice.py` | Deterministic hard-slice generator |
+| `scripts/run_baselines.py` | Phase 2 baseline evaluator (dev + hard-dev) |
+| `data/baselines_dev.json` | Baseline aggregates + raw per-query rankings |
 
 Query kinds (698 total): direct 418, paraphrase 200,
 multi_namespace 60, no_tool 20. Each non-no-tool query labels
@@ -65,19 +70,36 @@ namespace name — adversarial for tag routing), multi-namespace
 questions expecting abstention). Labels are correct by construction;
 a sample was spot-checked manually at generation time.
 
+## Hard slice (added 2026-12-21)
+
+Phase 1 queries are template-generated from tool names, and a
+baseline probe showed BM25 saturating dev (Recall@10 1.000) by
+matching the query's own name words. The hard slice
+([hard-slice.md](hard-slice.md)) adds 238 queries in four kinds —
+`no_name_word` (zero token overlap with tool name/namespace,
+mechanically enforced), `synonym_shift`, `near_duplicate` (real
+verb+object collisions with a context clue), `ambiguous_abstain`
+(correct behaviour: abstain/clarify) — split 166 dev / 72 held-out.
+Baselines run on dev + hard-dev only; hard held-out is
+integrity-tested but never evaluated or tuned against. Results:
+[phase2-baselines.md](phase2-baselines.md) (BM25@10 0.569 and
+namespace top-2 0.542 on hard-dev; `no_name_word` defeats every
+lexical strategy).
+
 ## Limitations (honest)
 
 - Synthetic descriptions are template-regular; routers may score
   higher here than on messy real catalogues. The GitHub slice is
   the external-validity check, and it is one vendor.
 - Paraphrases are template paraphrases, not human-written; they
-  understate real query diversity. Human/adversarial query
-  expansion is future work (E4 S4.4).
+  understate real query diversity. The hard slice is likewise
+  template-generated from curated synonym/context maps — harder,
+  not human. Human/adversarial query expansion remains future work.
 - GitHub schemas are README reconstructions; token numbers for the
   slice are estimates of estimates. A live `tools/list` capture
   (E6) should replace them.
-- No near-duplicate tool pairs were deliberately planted beyond
-  cross-namespace name collisions; taxonomy-overlap stress is E1/E4.
+- Near-duplicate stress uses only collisions that exist in the
+  catalogue (13 verb+object groups); no pairs were planted.
 - Query labels assume a single correct tool (or pair); real tasks
   may accept alternatives. Recall@k reporting must say so.
 
@@ -87,5 +109,7 @@ a sample was spot-checked manually at generation time.
 python3 scripts/generate_dataset.py \
   --github-readme /path/to/github-mcp-server/README.md \
   --github-commit <sha>
+python3 scripts/generate_hard_slice.py   # hard slice, deterministic
+python3 scripts/run_baselines.py         # dev + hard-dev baselines
 python3 -m unittest discover -s tests
 ```

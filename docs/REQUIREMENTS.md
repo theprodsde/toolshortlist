@@ -244,6 +244,12 @@ do not ship.
 - **Protocol:** fixed dataset version + hash, fixed model/version,
   raw per-query outputs, command lines, and failures published with
   every report. Negative control (FR-9) gates validity.
+- **Hard slice (added 2026-12-21):** because template queries leak
+  tool-name words to lexical routers (BM25 Recall@10 1.000 on dev),
+  strategy comparisons must also run on the hard slice
+  (`docs/hard-slice.md`): no-name-word, synonym-shift,
+  near-duplicate, and ambiguous/abstain queries, dev/held-out split,
+  held-out never tuned against. Dev-only numbers are not evidence.
 - **Acceptance bar for MVP claim:** ≥80% token reduction with
   end-to-end accuracy within 2 points of flat on held-out set — or the
   report says plainly that the bar was missed and why.
