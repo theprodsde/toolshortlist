@@ -1,9 +1,14 @@
 # toolshortlist
 
 **Status: Phase 1 dataset + hard query slice + Phase 2 baselines +
-Phase A public-data (ToolRet) baselines built; router not yet
-built.** Synthetic data is demoted to controlled ablations —
-headline evidence is public data ([ToolRet Phase A](docs/toolret-phase-a.md)).
+Phase A (ToolRet) + Phase B (MCP-Atlas) public-data baselines built;
+router not yet built.** Synthetic data is demoted to controlled
+ablations — headline evidence is public data
+([ToolRet Phase A](docs/toolret-phase-a.md),
+[MCP-Atlas Phase B](docs/mcpatlas-phase-b.md)). Straight result on
+real MCP tasks (331-tool catalogue): namespace routing Recall@10
+0.153 vs embedding 0.207 — the namespace bet is not winning yet,
+and the report says why.
 Docs:
 [Requirements](docs/REQUIREMENTS.md) ·
 [Architecture](docs/ARCHITECTURE.md) ·

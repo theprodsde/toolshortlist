@@ -1,0 +1,5 @@
+# Optional deps for MCP-Atlas Phase B (core stays stdlib-only)
+pyarrow>=14
+fastembed>=0.3
+tiktoken>=0.7
+uv>=0.4  # uvx for schema harvest
