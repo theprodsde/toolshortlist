@@ -1,0 +1,268 @@
+{
+ "pool_tools": 44453,
+ "flat_doc_tokens": 7263011,
+ "token_estimator": "ceil(bytes/4) documentation tokens",
+ "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+ "settings": {
+  "query_only": {
+   "bm25": {
+    "dev": {
+     "recall@5": 0.3567,
+     "recall@10": 0.4203,
+     "recall@20": 0.4742,
+     "ndcg@10": 0.3292,
+     "completeness@10": 0.3273,
+     "doc_tokens@10": 3059.6263,
+     "ndcg@10_category_mean": 0.2967,
+     "ndcg@10_by_category": {
+      "code": 0.2936,
+      "customized": 0.2382,
+      "web": 0.3582
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.323,
+     "recall@10": 0.383,
+     "recall@20": 0.4432,
+     "ndcg@10": 0.3058,
+     "completeness@10": 0.2949,
+     "doc_tokens@10": 3052.5833,
+     "ndcg@10_category_mean": 0.2701,
+     "ndcg@10_by_category": {
+      "code": 0.2492,
+      "customized": 0.2202,
+      "web": 0.3408
+     },
+     "queries": 6369
+    }
+   },
+   "random": {
+    "dev": {
+     "recall@5": 0.0,
+     "recall@10": 0.0,
+     "recall@20": 0.0,
+     "ndcg@10": 0.0,
+     "completeness@10": 0.0,
+     "doc_tokens@10": 1580.6018,
+     "ndcg@10_category_mean": 0.0,
+     "ndcg@10_by_category": {
+      "code": 0.0,
+      "customized": 0.0,
+      "web": 0.0
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.0002,
+     "recall@10": 0.0005,
+     "recall@20": 0.0008,
+     "ndcg@10": 0.0003,
+     "completeness@10": 0.0005,
+     "doc_tokens@10": 1614.363,
+     "ndcg@10_category_mean": 0.0002,
+     "ndcg@10_by_category": {
+      "code": 0.0002,
+      "customized": 0.0,
+      "web": 0.0004
+     },
+     "queries": 6369
+    }
+   },
+   "embedding": {
+    "dev": {
+     "recall@5": 0.2522,
+     "recall@10": 0.307,
+     "recall@20": 0.3665,
+     "ndcg@10": 0.2292,
+     "completeness@10": 0.2475,
+     "doc_tokens@10": 1905.1237,
+     "ndcg@10_category_mean": 0.2251,
+     "ndcg@10_by_category": {
+      "code": 0.2141,
+      "customized": 0.2266,
+      "web": 0.2347
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.2336,
+     "recall@10": 0.2809,
+     "recall@20": 0.3424,
+     "ndcg@10": 0.2112,
+     "completeness@10": 0.2252,
+     "doc_tokens@10": 1988.2209,
+     "ndcg@10_category_mean": 0.2081,
+     "ndcg@10_by_category": {
+      "code": 0.1814,
+      "customized": 0.2242,
+      "web": 0.2187
+     },
+     "queries": 6369
+    }
+   },
+   "hybrid_rrf": {
+    "dev": {
+     "recall@5": 0.3543,
+     "recall@10": 0.4269,
+     "recall@20": 0.4913,
+     "ndcg@10": 0.3246,
+     "completeness@10": 0.3348,
+     "doc_tokens@10": 2362.3191,
+     "ndcg@10_category_mean": 0.304,
+     "ndcg@10_by_category": {
+      "code": 0.2933,
+      "customized": 0.2743,
+      "web": 0.3445
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.329,
+     "recall@10": 0.398,
+     "recall@20": 0.4604,
+     "ndcg@10": 0.302,
+     "completeness@10": 0.3081,
+     "doc_tokens@10": 2474.862,
+     "ndcg@10_category_mean": 0.2787,
+     "ndcg@10_by_category": {
+      "code": 0.2472,
+      "customized": 0.2609,
+      "web": 0.328
+     },
+     "queries": 6369
+    }
+   }
+  },
+  "query_plus_instruction_upper_bound": {
+   "bm25": {
+    "dev": {
+     "recall@5": 0.4349,
+     "recall@10": 0.5021,
+     "recall@20": 0.5608,
+     "ndcg@10": 0.3994,
+     "completeness@10": 0.4095,
+     "doc_tokens@10": 2938.0308,
+     "ndcg@10_category_mean": 0.3908,
+     "ndcg@10_by_category": {
+      "code": 0.4917,
+      "customized": 0.292,
+      "web": 0.3886
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.398,
+     "recall@10": 0.4657,
+     "recall@20": 0.5264,
+     "ndcg@10": 0.3741,
+     "completeness@10": 0.3767,
+     "doc_tokens@10": 2962.777,
+     "ndcg@10_category_mean": 0.3565,
+     "ndcg@10_by_category": {
+      "code": 0.4412,
+      "customized": 0.2539,
+      "web": 0.3742
+     },
+     "queries": 6369
+    }
+   },
+   "random": {
+    "dev": {
+     "recall@5": 0.0,
+     "recall@10": 0.0,
+     "recall@20": 0.0,
+     "ndcg@10": 0.0,
+     "completeness@10": 0.0,
+     "doc_tokens@10": 1580.6018,
+     "ndcg@10_category_mean": 0.0,
+     "ndcg@10_by_category": {
+      "code": 0.0,
+      "customized": 0.0,
+      "web": 0.0
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.0002,
+     "recall@10": 0.0005,
+     "recall@20": 0.0008,
+     "ndcg@10": 0.0003,
+     "completeness@10": 0.0005,
+     "doc_tokens@10": 1614.363,
+     "ndcg@10_category_mean": 0.0002,
+     "ndcg@10_by_category": {
+      "code": 0.0002,
+      "customized": 0.0,
+      "web": 0.0004
+     },
+     "queries": 6369
+    }
+   },
+   "embedding": {
+    "dev": {
+     "recall@5": 0.3194,
+     "recall@10": 0.3818,
+     "recall@20": 0.4455,
+     "ndcg@10": 0.2819,
+     "completeness@10": 0.3254,
+     "doc_tokens@10": 1739.6495,
+     "ndcg@10_category_mean": 0.2932,
+     "ndcg@10_by_category": {
+      "code": 0.3389,
+      "customized": 0.2769,
+      "web": 0.2637
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.2929,
+     "recall@10": 0.3505,
+     "recall@20": 0.4121,
+     "ndcg@10": 0.2634,
+     "completeness@10": 0.2939,
+     "doc_tokens@10": 1756.7486,
+     "ndcg@10_category_mean": 0.2717,
+     "ndcg@10_by_category": {
+      "code": 0.2993,
+      "customized": 0.2647,
+      "web": 0.2511
+     },
+     "queries": 6369
+    }
+   },
+   "hybrid_rrf": {
+    "dev": {
+     "recall@5": 0.4304,
+     "recall@10": 0.5072,
+     "recall@20": 0.5756,
+     "ndcg@10": 0.3943,
+     "completeness@10": 0.4202,
+     "doc_tokens@10": 2320.9529,
+     "ndcg@10_category_mean": 0.3978,
+     "ndcg@10_by_category": {
+      "code": 0.4716,
+      "customized": 0.344,
+      "web": 0.3779
+     },
+     "queries": 1592
+    },
+    "test": {
+     "recall@5": 0.3997,
+     "recall@10": 0.4792,
+     "recall@20": 0.5482,
+     "ndcg@10": 0.3659,
+     "completeness@10": 0.3892,
+     "doc_tokens@10": 2318.3932,
+     "ndcg@10_category_mean": 0.3609,
+     "ndcg@10_by_category": {
+      "code": 0.4251,
+      "customized": 0.299,
+      "web": 0.3586
+     },
+     "queries": 6369
+    }
+   }
+  }
+ }
+}

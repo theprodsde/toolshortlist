@@ -1,5 +1,11 @@
 # Dataset card — Phase 1 (hybrid, approved 2026-12-20)
 
+> **Demoted 2026-12-21:** this synthetic set is for controlled
+> ablations only. It is template-generated from tool names, so
+> lexical scores on it measure template-matching. Headline evidence
+> is public data: see `docs/toolret-phase-a.md` (ToolRet, downloaded
+> locally, never vendored — no declared licence).
+
 M0 approved by Karan 2026-12-20: synthetic controlled catalogue +
 GitHub MCP real slice. This dataset exists to measure routing
 (stage-wise Recall@k, selection accuracy, tokens) — it is not a

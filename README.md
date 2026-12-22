@@ -1,7 +1,10 @@
 # toolshortlist
 
-**Status: Phase 1 dataset + hard query slice + Phase 2 baselines
-built (M0 approved 2026-12-20); router not yet built.** Docs:
+**Status: Phase 1 dataset + hard query slice + Phase 2 baselines +
+Phase A public-data (ToolRet) baselines built; router not yet
+built.** Synthetic data is demoted to controlled ablations —
+headline evidence is public data ([ToolRet Phase A](docs/toolret-phase-a.md)).
+Docs:
 [Requirements](docs/REQUIREMENTS.md) ·
 [Architecture](docs/ARCHITECTURE.md) ·
 [Roadmap](docs/ROADMAP.md) ·
