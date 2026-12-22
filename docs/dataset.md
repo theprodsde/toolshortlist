@@ -4,7 +4,9 @@
 > ablations only. It is template-generated from tool names, so
 > lexical scores on it measure template-matching. Headline evidence
 > is public data: see `docs/toolret-phase-a.md` (ToolRet, downloaded
-> locally, never vendored — no declared licence).
+> locally, never vendored — no declared licence) and
+> `docs/mcpatlas-phase-b.md` (MCP-Atlas, CC BY 4.0; derived task
+> file vendored with attribution, schemas harvested locally).
 
 M0 approved by Karan 2026-12-20: synthetic controlled catalogue +
 GitHub MCP real slice. This dataset exists to measure routing

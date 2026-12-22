@@ -1,0 +1,223 @@
+{
+ "pool_tools": 331,
+ "pool_servers": 36,
+ "flat_schema_tokens": 84659,
+ "namespace_index_tokens": 1497,
+ "tokenizer": "tiktoken cl100k_base",
+ "schema_snapshot_sha256": "bba2a4f761a45cde70503b1db30e1471bc741b48fdfd16b957a55766ac14ed1c",
+ "gold_tools_distinct": 106,
+ "gold_missing_from_pool": [],
+ "reconstructed_schema_servers": [
+  "github",
+  "mongodb",
+  "slack",
+  "weather"
+ ],
+ "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+ "settings": {
+  "prompt_only": {
+   "bm25": {
+    "dev": {
+     "recall@5": 0.0902,
+     "schema_tokens@5": 1927.88,
+     "recall@10": 0.139,
+     "schema_tokens@10": 3997.82,
+     "recall@20": 0.2,
+     "schema_tokens@20": 8312.14,
+     "completeness@10": 0.0133,
+     "completeness@20": 0.0133,
+     "server_recall@10": 0.3832,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.0843,
+     "schema_tokens@5": 2082.9257,
+     "recall@10": 0.1331,
+     "schema_tokens@10": 4227.1743,
+     "recall@20": 0.187,
+     "schema_tokens@20": 8593.18,
+     "completeness@10": 0.0029,
+     "completeness@20": 0.0114,
+     "server_recall@10": 0.3436,
+     "tasks": 350
+    }
+   },
+   "random": {
+    "dev": {
+     "recall@5": 0.0172,
+     "schema_tokens@5": 1261.9133,
+     "recall@10": 0.0308,
+     "schema_tokens@10": 2593.8933,
+     "recall@20": 0.0619,
+     "schema_tokens@20": 5169.7,
+     "completeness@10": 0.0,
+     "completeness@20": 0.0,
+     "server_recall@10": 0.2769,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.0156,
+     "schema_tokens@5": 1355.8771,
+     "recall@10": 0.0283,
+     "schema_tokens@10": 2559.4286,
+     "recall@20": 0.0566,
+     "schema_tokens@20": 5239.7829,
+     "completeness@10": 0.0,
+     "completeness@20": 0.0,
+     "server_recall@10": 0.2567,
+     "tasks": 350
+    }
+   },
+   "namespace": {
+    "dev": {
+     "recall@5": 0.0873,
+     "schema_tokens@5": 2191.92,
+     "recall@10": 0.1179,
+     "schema_tokens@10": 4561.0733,
+     "recall@20": 0.153,
+     "schema_tokens@20": 8953.6467,
+     "completeness@10": 0.0133,
+     "completeness@20": 0.02,
+     "server_recall@10": 0.2108,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.0723,
+     "schema_tokens@5": 2385.1314,
+     "recall@10": 0.1056,
+     "schema_tokens@10": 4979.68,
+     "recall@20": 0.1518,
+     "schema_tokens@20": 9609.4914,
+     "completeness@10": 0.0029,
+     "completeness@20": 0.0057,
+     "server_recall@10": 0.2036,
+     "tasks": 350
+    }
+   },
+   "namespace_names": {
+    "dev": {
+     "recall@5": 0.1265,
+     "schema_tokens@5": 1105.8333,
+     "recall@10": 0.1561,
+     "schema_tokens@10": 2160.2267,
+     "recall@20": 0.203,
+     "schema_tokens@20": 3911.6733,
+     "completeness@10": 0.0267,
+     "completeness@20": 0.04,
+     "server_recall@10": 0.2228,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.1104,
+     "schema_tokens@5": 999.7143,
+     "recall@10": 0.1525,
+     "schema_tokens@10": 2011.8457,
+     "recall@20": 0.1938,
+     "schema_tokens@20": 3720.9114,
+     "completeness@10": 0.0057,
+     "completeness@20": 0.0171,
+     "server_recall@10": 0.2176,
+     "tasks": 350
+    }
+   },
+   "embedding": {
+    "dev": {
+     "recall@5": 0.1402,
+     "schema_tokens@5": 2190.9133,
+     "recall@10": 0.1926,
+     "schema_tokens@10": 4401.2667,
+     "recall@20": 0.2582,
+     "schema_tokens@20": 8658.48,
+     "completeness@10": 0.02,
+     "completeness@20": 0.0267,
+     "server_recall@10": 0.3258,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.1519,
+     "schema_tokens@5": 2322.3114,
+     "recall@10": 0.2065,
+     "schema_tokens@10": 4608.7571,
+     "recall@20": 0.2764,
+     "schema_tokens@20": 8889.5943,
+     "completeness@10": 0.0171,
+     "completeness@20": 0.0257,
+     "server_recall@10": 0.3408,
+     "tasks": 350
+    }
+   },
+   "hybrid_rrf": {
+    "dev": {
+     "recall@5": 0.1375,
+     "schema_tokens@5": 2167,
+     "recall@10": 0.1892,
+     "schema_tokens@10": 4171.34,
+     "recall@20": 0.2686,
+     "schema_tokens@20": 8423.56,
+     "completeness@10": 0.02,
+     "completeness@20": 0.02,
+     "server_recall@10": 0.3827,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.1315,
+     "schema_tokens@5": 2455.3286,
+     "recall@10": 0.1953,
+     "schema_tokens@10": 4574.5314,
+     "recall@20": 0.2773,
+     "schema_tokens@20": 8758.1029,
+     "completeness@10": 0.0086,
+     "completeness@20": 0.0257,
+     "server_recall@10": 0.3975,
+     "tasks": 350
+    }
+   },
+   "bm25_enabled_upper_bound": {
+    "dev": {
+     "recall@5": 0.4249,
+     "schema_tokens@5": 1269.2133,
+     "recall@10": 0.7313,
+     "schema_tokens@10": 2249.1467,
+     "recall@20": 0.9967,
+     "schema_tokens@20": 3098.7533,
+     "completeness@10": 0.3,
+     "completeness@20": 0.9867,
+     "server_recall@10": 0.8862,
+     "tasks": 150
+    },
+    "test": {
+     "recall@5": 0.4356,
+     "schema_tokens@5": 1322.3029,
+     "recall@10": 0.7505,
+     "schema_tokens@10": 2260.3229,
+     "recall@20": 0.9937,
+     "schema_tokens@20": 2988.6514,
+     "completeness@10": 0.3229,
+     "completeness@20": 0.9743,
+     "server_recall@10": 0.9044,
+     "tasks": 350
+    }
+   }
+  }
+ },
+ "namespace_names_top_servers_chosen_on_dev": 3,
+ "namespace_top_servers_chosen_on_dev": 3,
+ "namespace_loaded_set": {
+  "dev": {
+   "loaded_recall": 0.2651,
+   "loaded_completeness": 0.0467,
+   "loaded_schema_tokens": 7228.6,
+   "plus_index_tokens": 1497
+  },
+  "test": {
+   "loaded_recall": 0.2578,
+   "loaded_completeness": 0.0257,
+   "loaded_schema_tokens": 7125.1,
+   "plus_index_tokens": 1497
+  }
+ },
+ "latency": {
+  "bm25_ms_per_query": 0.35,
+  "namespace_ms_per_query": 0.498
+ }
+}

@@ -3,3 +3,11 @@ Copyright 2026 Karan Gehlod (TheProdSDE)
 
 This product includes software developed by Karan Gehlod (TheProdSDE).
 Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes data derived from MCP-Atlas by Scale AI
+(https://huggingface.co/datasets/ScaleAI/MCP-Atlas), licensed under
+the Creative Commons Attribution 4.0 International License
+(CC BY 4.0). Derived file: data/mcpatlas_tasks.json (task ids,
+prompts, trajectory-derived gold tool ids, enabled tool ids).
+Changes: trajectories and rubric claims removed; gold tool ids
+derived from reference trajectories. See docs/mcpatlas-phase-b.md.

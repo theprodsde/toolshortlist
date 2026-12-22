@@ -64,7 +64,7 @@ Recall@k, accuracy, tokens, latency. If MVP numbers miss the bar
 - M1 Router+loader work end-to-end on synthetic catalog (E1–E3 core).
 - M2 First honest numbers vs flat baseline, negative control passing (E4). ◐ Dev/hard-dev numbers published 2026-12-21 (control at chance); held-out bar not yet claimed.
 - M3 Public repo + report + article (E5).
-- M4 External catalog results (E6).
+- M4 External catalog results (E6). ◐ ToolRet Phase A (44,453 tools) + MCP-Atlas Phase B (331-tool real catalogue, namespace test) published 2026-12-21/22; namespace routing does not beat embedding/hybrid on either.
 
 ## Definition of done (every story)
 
