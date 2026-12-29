@@ -91,8 +91,11 @@ catalogue = Catalogue.from_mcp([
 ])
 
 router = Router(catalogue)  # BM25+aliases, no LLM, no network
+# Budget in schema tokens, not tool count: at matched token spend
+# token-budgeting beat count-budgeting by +6-7 completeness points
+# on MCP-Atlas (docs/expand-simulation.md). top_k is a safety cap.
 result = router.route("list the contents of a directory",
-                      top_k=5, token_budget=1_500)
+                      token_budget=1_500, top_k=20)
 if result.abstained:
     ...  # nothing plausible: ask / fall back, don't guess
 for scored in result.tools:
@@ -133,7 +136,18 @@ plain dicts / `Tool` objects (`Catalogue.from_tools(...)`).
     routing lost on public data.
   - `abstain_threshold=...` — plausibility floor (BM25 score, or
     cosine with an embedder; default cosine floor 0.15).
-- `router.route(query, top_k=10, token_budget=None)` →
+  - `cold_config=ColdConfig.recommended()` — configurable
+    cold-start stages for embedding routers: comma decomposition
+    (min 4 words, cap 8), clause-max + 0.03 min-max BM25 blend,
+    additive discovery (+0.10) / search (+0.05) entrypoint boosts
+    for namespaces in the blended top-40 (explicit
+    `Tool.entrypoint_kind` metadata), namespace-MMR 0.01.
+    Dev-tuned, no usage history; see
+    [cold candidate](docs/mcpatlas-cold-candidate.md).
+- `router.route(query, token_budget=..., top_k=20)` →
+  lead with `token_budget`: cheap schemas are nearly free slots,
+  a count cap wastes budget on expensive tools that rank first
+  (+6–7 completeness points at matched spend, MCP-Atlas).
   `RouteResult` (`.tools`, `.ids`, `.abstained`,
   `.estimated_tokens`, `.trace`). Oversized candidates are
   skipped for smaller ones that fit the budget, and recorded in
@@ -158,7 +172,9 @@ to controlled ablations. Full reports:
 [Phase A](docs/toolret-phase-a.md) ·
 [Phase B](docs/mcpatlas-phase-b.md) ·
 [Phase C](docs/mcpatlas-phase-c.md) ·
-[Phase D](docs/mcpatlas-phase-d.md).
+[Phase D](docs/mcpatlas-phase-d.md) ·
+[cold candidate](docs/mcpatlas-cold-candidate.md) ·
+[expand simulation](docs/expand-simulation.md).
 
 **MCP-Atlas** (331 real MCP tools, multi-tool tasks, avg 4.11 gold
 tools/task; Phase C, test split). Pre-declared bar: R@10 ≥ 0.35
@@ -171,12 +187,15 @@ and completeness@20 ≥ 0.15. **Bar not met.**
 | Embedding (MiniLM, Phase B) | 0.207 | 0.026 | 0.194 | 0.295 |
 | Best Phase C: decompose + bge-base full-schema + aliases + namespace-feature α=0.3 | **0.268** | **0.057** | 0.246 | 0.366 |
 | Namespace tree routing | 0.072–0.096 | 0.000–0.003 | — | — |
-| Phase D cold: Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints | **0.328** | **0.071** | — | — |
+| Phase D cold: Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints | 0.328 | 0.071 | — | — |
+| Cold candidate: comma decomposition + BM25 blend + entrypoint boosts + namespace-MMR (`ColdConfig`) | **0.375** | **0.106** | — | — |
 | Phase D + usage history (opt-in, dev-trained) | **0.511** | **0.326** | — | — |
 
 Phase D read: with usage history the bar is surpassed
-(0.511 ≥ 0.35, 0.326 ≥ 0.15); **cold start is still below it**
-(0.328 / 0.071). A frequency prior alone scores dev R@10 0.262
+(0.511 ≥ 0.35, 0.326 ≥ 0.15). The cold candidate (dev-tuned,
+one frozen-test confirmation) **crosses the R@10 bar cold**
+(0.375 ≥ 0.35) and lifts completeness to 0.106, but
+**C@20 ≥ 0.15 is still not met cold**. A frequency prior alone scores dev R@10 0.262
 on this benchmark, so much of the history gain is
 trajectory-frequency bias — history is opt-in, off by default,
 and never blended into the cold-start headline. See

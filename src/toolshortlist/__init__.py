@@ -10,7 +10,7 @@ multi-tool completeness (see README for the measured numbers).
 """
 from .catalogue import Catalogue
 from .embedding import Embedder, SentenceTransformerEmbedder
-from .models import (PriorConfig, RouteResult, RouteTrace,
+from .models import (ColdConfig, PriorConfig, RouteResult, RouteTrace,
                      ScoredTool, Tool, UsageHistory,
                      estimate_tokens)
 from .router import Router
@@ -20,6 +20,7 @@ __version__ = "0.1.0"
 
 __all__ = [
     "Catalogue",
+    "ColdConfig",
     "PriorConfig",
     "UsageHistory",
     "Embedder",

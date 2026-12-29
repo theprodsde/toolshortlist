@@ -1,0 +1,23 @@
+{
+ "config": "ColdConfig.recommended (comma decomposition min4 cap8, clause-max + 0.03 minmax BM25, discovery +0.10 / search +0.05 top-40, namespace-MMR 0.01 free1 top20)",
+ "dev": {
+  "recall@10": 0.3785,
+  "recall@20": 0.5176,
+  "completeness@20": 0.12,
+  "tasks": 150
+ },
+ "test": {
+  "recall@10": 0.3746,
+  "recall@20": 0.5116,
+  "completeness@20": 0.1057,
+  "tasks": 350
+ },
+ "frozen_test_reference": {
+  "recall@10": 0.328,
+  "completeness@20": 0.071
+ },
+ "bar": {
+  "recall@10": 0.35,
+  "completeness@20": 0.15
+ }
+}

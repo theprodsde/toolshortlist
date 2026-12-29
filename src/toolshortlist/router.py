@@ -32,7 +32,7 @@ from typing import (Any, Dict, Iterable, List, Mapping, Optional,
 from .bm25 import Bm25Index
 from .catalogue import Catalogue
 from .embedding import Embedder, normalize, validate_vectors
-from .models import (PriorConfig, RouteResult, RouteTrace,
+from .models import (ColdConfig, PriorConfig, RouteResult, RouteTrace,
                      ScoredTool, UsageHistory)
 from .text import decompose_query, field_text, index_text, split_name
 
@@ -57,7 +57,8 @@ class Router:
                  embedding_weight: float = 1.0,
                  embedding_fields: Tuple[str, ...] = ("index",),
                  history: Optional[UsageHistory] = None,
-                 prior_config: Optional[PriorConfig] = None) -> None:
+                 prior_config: Optional[PriorConfig] = None,
+                 cold_config: Optional[ColdConfig] = None) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(
                 f"strategy must be one of {STRATEGIES}, got {strategy!r}")
@@ -78,6 +79,11 @@ class Router:
         self.rrf_k = rrf_k
         self.bm25_weight = bm25_weight
         self.embedding_weight = embedding_weight
+        self.cold_config = cold_config
+        if cold_config is not None and embedder is None:
+            raise ValueError(
+                "cold_config requires an embedder (its stages are "
+                "calibrated on embedding cosine scores)")
         self.history = history
         self.prior_config = prior_config or PriorConfig()
         if self.prior_config.needs_history and history is None:
@@ -180,9 +186,18 @@ class Router:
         limit = self._resolve_budget(token_budget, budget)
         excluded = set(exclude)
 
-        subqueries = (decompose_query(query) if self.decompose
-                      else [query])
-        candidates, score_kind = self._rank(subqueries, excluded)
+        if self.cold_config is not None:
+            cfg = self.cold_config
+            subqueries = decompose_query(
+                query, max_queries=cfg.max_subqueries,
+                min_clause_words=cfg.min_clause_words,
+                split_commas=cfg.split_commas)
+            candidates, score_kind = self._rank_cold(
+                query, subqueries, excluded)
+        else:
+            subqueries = (decompose_query(query) if self.decompose
+                          else [query])
+            candidates, score_kind = self._rank(subqueries, excluded)
         candidates, injected = self._apply_prior_boost(
             candidates, excluded, context_ids)
         chosen, skipped = self._apply_budget(candidates, top_k, limit)
@@ -276,6 +291,79 @@ class Router:
         out = sorted(best.values(), key=lambda c: (
             -c[1], self.catalogue.tools[c[0]].id))
         return out, "max_subquery_" + self.strategy
+
+    def _rank_cold(self, query: str, subqueries: Sequence[str],
+                   excluded: set) -> Tuple[List[_Candidate], str]:
+        """Cold candidate pipeline (dev-tuned, configurable):
+        clause-max embedding cosine + small min-max BM25 blend on
+        the full prompt, additive discovery/search entrypoint
+        boosts for namespaces in the blended top-N, then greedy
+        namespace-MMR over the top-K. No usage history."""
+        cfg = self.cold_config
+        assert cfg is not None
+        n = len(self.catalogue.tools)
+        base = [-1e9] * n
+        best_sub = [0] * n
+        for qi, sub in enumerate(subqueries):
+            for i, cosine in self._embedding_rank(sub):
+                if cosine > base[i]:
+                    base[i] = cosine
+                    best_sub[i] = qi
+        if max(base, default=0.0) <= self._embedding_floor():
+            return [], "cold_clause_max_embedding"
+        raw_bm25 = self._bm25.scores(query)
+        bm25 = [raw_bm25.get(i, 0.0) for i in range(n)]
+        lo, hi = min(bm25), max(bm25)
+        blend = [cfg.bm25_blend_weight * (v - lo) / (hi - lo)
+                 if hi > lo else 0.0 for v in bm25]
+        blended = [base[i] + blend[i] for i in range(n)]
+        live = [i for i in range(n)
+                if self.catalogue.tools[i].id not in excluded]
+        order = sorted(live, key=lambda i: (
+            -blended[i], self.catalogue.tools[i].id))
+        top_ns = {self.catalogue.tools[i].namespace
+                  for i in order[:cfg.entrypoint_top_n]}
+        boost = []
+        for i in range(n):
+            tool = self.catalogue.tools[i]
+            kind = tool.entrypoint_kind or (
+                "discovery" if tool.entrypoint else "")
+            amount = 0.0
+            if tool.namespace in top_ns:
+                if kind == "discovery":
+                    amount = cfg.discovery_boost
+                elif kind == "search":
+                    amount = cfg.search_boost
+            boost.append(amount)
+        final = [blended[i] + boost[i] for i in range(n)]
+        # Greedy namespace-MMR for the head, plain order for rest.
+        chosen: List[int] = []
+        penalties: Dict[int, float] = {}
+        counts: Dict[str, int] = collections.Counter()
+        remaining = set(live)
+        for _ in range(min(cfg.mmr_top_k, len(live))):
+            def adjusted(i: int) -> float:
+                ns = self.catalogue.tools[i].namespace
+                over = max(counts[ns] - cfg.namespace_mmr_free, 0)
+                return final[i] - cfg.namespace_mmr_penalty * over
+            pick = min(remaining, key=lambda i: (
+                -adjusted(i), self.catalogue.tools[i].id))
+            ns = self.catalogue.tools[pick].namespace
+            penalties[pick] = cfg.namespace_mmr_penalty * max(
+                counts[ns] - cfg.namespace_mmr_free, 0)
+            counts[ns] += 1
+            chosen.append(pick)
+            remaining.discard(pick)
+        rest = sorted(remaining, key=lambda i: (
+            -final[i], self.catalogue.tools[i].id))
+        out = [(i, final[i], {
+            "embedding_cosine": base[i],
+            "subquery_index": best_sub[i],
+            "bm25_blend": blend[i],
+            "entrypoint_boost": boost[i],
+            "namespace_mmr_penalty": penalties.get(i, 0.0),
+        }) for i in chosen + rest]
+        return out, "cold_clause_max_embedding"
 
     def _rank_single(self, query: str) -> List[_Candidate]:
         if self.strategy == "bm25":

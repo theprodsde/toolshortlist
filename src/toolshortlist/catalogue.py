@@ -53,7 +53,8 @@ def tool_from_dict(raw: Mapping[str, Any],
         tags=_as_tuple(raw.get("tags")),
         aliases=_as_tuple(raw.get("aliases")),
         schema_tokens=int(raw.get("schema_tokens") or 0),
-        entrypoint=bool(raw.get("entrypoint") or False))
+        entrypoint=bool(raw.get("entrypoint") or False),
+        entrypoint_kind=str(raw.get("entrypoint_kind") or ""))
 
 
 class Catalogue:
