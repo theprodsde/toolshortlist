@@ -50,10 +50,19 @@ class Tool:
     # list/browse tool an agent calls first). Explicit metadata,
     # never inferred from the name by the package.
     entrypoint: bool = False
+    # "", "discovery" (list/browse orientation) or "search"
+    # (query entrypoint); explicit metadata, never name-inferred.
+    entrypoint_kind: str = ""
 
     def __post_init__(self) -> None:
         if not self.id or not self.name:
             raise ValueError("Tool requires a non-empty id and name")
+        if self.entrypoint_kind not in ("", "discovery", "search"):
+            raise ValueError(
+                "entrypoint_kind must be '', 'discovery' or "
+                f"'search', got {self.entrypoint_kind!r}")
+        if self.entrypoint_kind:
+            object.__setattr__(self, "entrypoint", True)
         object.__setattr__(self, "tags", tuple(self.tags))
         object.__setattr__(self, "aliases", tuple(self.aliases))
         object.__setattr__(self, "input_schema",
@@ -226,3 +235,43 @@ class PriorConfig:
     @property
     def enabled(self) -> bool:
         return bool(self.needs_history or self.discovery_weight)
+
+
+@dataclass(frozen=True)
+class ColdConfig:
+    """Configurable cold-start ranking stages (no history).
+
+    Defaults are the dev-tuned candidate from the Phase D
+    follow-up (MCP-Atlas dev R@10 0.3785 / C@20 0.120 vs frozen
+    0.3457 / 0.0933; test confirmation reported in
+    docs/mcpatlas-cold-candidate.md). Every stage can be zeroed
+    independently; nothing here uses usage history.
+    """
+
+    bm25_blend_weight: float = 0.03
+    discovery_boost: float = 0.10
+    search_boost: float = 0.05
+    entrypoint_top_n: int = 40
+    namespace_mmr_penalty: float = 0.01
+    namespace_mmr_free: int = 1
+    mmr_top_k: int = 20
+    max_subqueries: int = 8
+    min_clause_words: int = 4
+    split_commas: bool = True
+
+    def __post_init__(self) -> None:
+        for name in ("bm25_blend_weight", "discovery_boost",
+                     "search_boost", "namespace_mmr_penalty"):
+            if getattr(self, name) < 0:
+                raise ValueError(f"{name} must be >= 0")
+        for name in ("entrypoint_top_n", "mmr_top_k",
+                     "max_subqueries", "min_clause_words"):
+            if getattr(self, name) < 1:
+                raise ValueError(f"{name} must be >= 1")
+        if self.namespace_mmr_free < 0:
+            raise ValueError("namespace_mmr_free must be >= 0")
+
+    @classmethod
+    def recommended(cls) -> "ColdConfig":
+        """The dev-tuned candidate configuration."""
+        return cls()

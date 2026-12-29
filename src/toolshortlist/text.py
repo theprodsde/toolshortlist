@@ -19,6 +19,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
 _CLAUSE_RE = re.compile(
     r"(?<=[.!?])\s+|;\s+|,\s+(?:and\s+)?then\s+|\s+then\s+|,\s+and\s+")
+_COMMA_CLAUSE_RE = re.compile(r"(?<=[.!?])\s+|;\s+|,\s+")
 
 
 def tokenize(text: str) -> List[str]:
@@ -90,7 +91,9 @@ def index_text(tool: Tool) -> str:
     return f"{full_tool_text(tool)} {alias_text(tool)}".strip()
 
 
-def decompose_query(prompt: str, max_queries: int = 6) -> List[str]:
+def decompose_query(prompt: str, max_queries: int = 6,
+                    min_clause_words: int = 4,
+                    split_commas: bool = False) -> List[str]:
     """Heuristic clause decomposition (zero LLM tokens).
 
     Full prompt first, then clause subqueries split on sentence
@@ -99,8 +102,9 @@ def decompose_query(prompt: str, max_queries: int = 6) -> List[str]:
     Phase C experiment, where decomposition added ~2 R@10 points.
     """
     text = " ".join(prompt.split())
-    clauses = [p.strip(" .") for p in _CLAUSE_RE.split(text)
-               if len(p.split()) >= 4]
+    pattern = _COMMA_CLAUSE_RE if split_commas else _CLAUSE_RE
+    clauses = [p.strip(" .") for p in pattern.split(text)
+               if len(p.split()) >= min_clause_words]
     queries = [text]
     for clause in clauses:
         if clause.lower() != text.lower() and clause not in queries:
