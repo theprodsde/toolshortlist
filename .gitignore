@@ -10,3 +10,8 @@ data/toolret/
 
 # MCP-Atlas raw data + harvested schemas: not vendored (see docs/mcpatlas-phase-b.md)
 data/mcpatlas/
+
+# Python packaging
+build/
+dist/
+*.egg-info/

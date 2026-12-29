@@ -1,0 +1,228 @@
+# Copyright 2026 Karan Gehlod / TheProdSDE
+# SPDX-License-Identifier: Apache-2.0
+"""Immutable value objects for the router API.
+
+A ``Tool`` is one catalogue entry; ``RouteResult`` is what a caller
+loads into context; ``RouteTrace`` records how the shortlist was
+produced so a selection can be audited after the fact.
+"""
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field
+from typing import (Any, Dict, FrozenSet, Iterable, Mapping,
+                    Optional, Tuple)
+
+
+def estimate_tokens(payload: Any) -> int:
+    """Rough token estimate: ``ceil(utf8_bytes / 4)``.
+
+    This is the estimator used throughout the benchmark phases. It is
+    a budgeting approximation, not a model tokenizer count.
+    """
+    if payload is None:
+        return 0
+    text = payload if isinstance(payload, str) else json.dumps(
+        payload, sort_keys=True, default=str)
+    return math.ceil(len(text.encode("utf-8")) / 4)
+
+
+@dataclass(frozen=True)
+class Tool:
+    """One tool in a catalogue.
+
+    ``id`` is the stable unique key (``"github/create_issue"``);
+    ``namespace`` is the server/namespace it belongs to (may be
+    empty). ``schema_tokens`` is estimated from name + description +
+    input schema unless supplied by the source catalogue.
+    """
+
+    id: str
+    name: str
+    description: str = ""
+    namespace: str = ""
+    input_schema: Mapping[str, Any] = field(default_factory=dict)
+    tags: Tuple[str, ...] = ()
+    aliases: Tuple[str, ...] = ()
+    schema_tokens: int = 0
+    # Orientation/entrypoint tool for its namespace (e.g. a
+    # list/browse tool an agent calls first). Explicit metadata,
+    # never inferred from the name by the package.
+    entrypoint: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.id or not self.name:
+            raise ValueError("Tool requires a non-empty id and name")
+        object.__setattr__(self, "tags", tuple(self.tags))
+        object.__setattr__(self, "aliases", tuple(self.aliases))
+        object.__setattr__(self, "input_schema",
+                           dict(self.input_schema or {}))
+        if not self.schema_tokens:
+            object.__setattr__(self, "schema_tokens", estimate_tokens({
+                "name": self.name,
+                "description": self.description,
+                "input_schema": self.input_schema,
+            }))
+
+    def to_mcp(self) -> dict:
+        """MCP-shaped dict, for handing the schema to a client."""
+        out = {"name": self.name, "description": self.description,
+               "inputSchema": dict(self.input_schema)}
+        if self.namespace:
+            out["server"] = self.namespace
+        return out
+
+
+@dataclass(frozen=True)
+class ScoredTool:
+    """A shortlisted tool with its ranking score and raw signals."""
+
+    tool: Tool
+    score: float
+    rank: int  # 1-based position in the returned shortlist
+    signals: Mapping[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class RouteTrace:
+    """Audit record for one routing decision."""
+
+    query: str
+    strategy: str
+    catalogue_size: int
+    top_k: int
+    estimated_tokens: int
+    flat_tokens: int
+    latency_ms: float
+    subqueries: Tuple[str, ...] = ()
+    token_budget: Optional[int] = None
+    abstained: bool = False
+    abstain_reason: str = ""
+    expansion: bool = False
+    excluded_ids: Tuple[str, ...] = ()
+    skipped_over_budget: Tuple[str, ...] = ()
+    score_kind: str = "bm25"
+    history_uses: int = 0
+    injected_ids: Tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class RouteResult:
+    """Shortlist plus trace. ``abstained`` means: load nothing,
+    the router found no plausible tool (or none that fits)."""
+
+    tools: Tuple[ScoredTool, ...]
+    trace: RouteTrace
+
+    @property
+    def ids(self) -> Tuple[str, ...]:
+        return tuple(scored.tool.id for scored in self.tools)
+
+    @property
+    def abstained(self) -> bool:
+        return self.trace.abstained
+
+    @property
+    def estimated_tokens(self) -> int:
+        return self.trace.estimated_tokens
+
+    def __len__(self) -> int:
+        return len(self.tools)
+
+    def __iter__(self):
+        return iter(self.tools)
+
+
+@dataclass(frozen=True)
+class UsageHistory:
+    """Successful tool-use history supplied by the caller.
+
+    ``counts``: tool id -> successful uses. ``cooccurrence``:
+    tool id -> {other tool id -> episodes used together}.
+    The router never mutates or persists this; the caller owns
+    collection. History is opt-in because it encodes workload
+    repetitiveness: it helps repetitive workloads and can hurt
+    rare-but-correct tools on novel tasks.
+    """
+
+    counts: Mapping[str, int] = field(default_factory=dict)
+    cooccurrence: Mapping[str, Mapping[str, int]] = field(
+        default_factory=dict)
+
+    def __post_init__(self) -> None:
+        counts: Dict[str, int] = {}
+        for tool_id, count in dict(self.counts).items():
+            if count < 0:
+                raise ValueError(
+                    f"usage count for {tool_id!r} is negative")
+            counts[str(tool_id)] = int(count)
+        cooc: Dict[str, Dict[str, int]] = {}
+        for tool_id, neighbours in dict(self.cooccurrence).items():
+            row: Dict[str, int] = {}
+            for other, count in dict(neighbours).items():
+                if count < 0:
+                    raise ValueError("co-occurrence count negative")
+                if other != tool_id:
+                    row[str(other)] = int(count)
+            cooc[str(tool_id)] = row
+        object.__setattr__(self, "counts", counts)
+        object.__setattr__(self, "cooccurrence", cooc)
+
+    @classmethod
+    def from_episodes(
+            cls, episodes: Iterable[Iterable[str]]) -> "UsageHistory":
+        """Build from past tasks: each episode is the set of tool
+        ids used successfully in one task (deduped per episode)."""
+        counts: Dict[str, int] = {}
+        cooc: Dict[str, Dict[str, int]] = {}
+        for episode in episodes:
+            tools = sorted(set(episode))
+            for tool_id in tools:
+                counts[tool_id] = counts.get(tool_id, 0) + 1
+                cooc.setdefault(tool_id, {})
+            for i, a in enumerate(tools):
+                for b in tools[i + 1:]:
+                    cooc[a][b] = cooc[a].get(b, 0) + 1
+                    cooc[b][a] = cooc[b].get(a, 0) + 1
+        return cls(counts=counts, cooccurrence=cooc)
+
+    @property
+    def total_uses(self) -> int:
+        return sum(self.counts.values())
+
+
+@dataclass(frozen=True)
+class PriorConfig:
+    """Weights for history/entrypoint boosts (all default off).
+
+    Boosts are bounded multiplicative factors applied once,
+    post-merge: ``score *= 1 + min(max_boost, weighted terms)``
+    with each term in [0, 1], so they compose across score kinds
+    (BM25 / cosine / RRF) without strategy-specific constants.
+    """
+
+    prior_weight: float = 0.0
+    cooccurrence_weight: float = 0.0
+    discovery_weight: float = 0.0
+    max_boost: float = 1.0
+    discovery_top_n: int = 20
+    discovery_ids: FrozenSet[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        for name in ("prior_weight", "cooccurrence_weight",
+                     "discovery_weight", "max_boost"):
+            if getattr(self, name) < 0:
+                raise ValueError(f"{name} must be >= 0")
+        if self.discovery_top_n < 1:
+            raise ValueError("discovery_top_n must be >= 1")
+        object.__setattr__(self, "discovery_ids",
+                           frozenset(self.discovery_ids))
+
+    @property
+    def needs_history(self) -> bool:
+        return bool(self.prior_weight or self.cooccurrence_weight)
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.needs_history or self.discovery_weight)

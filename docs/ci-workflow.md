@@ -17,18 +17,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Check founding docs exist
+      - name: Install package and test deps
         run: |
-          test -f README.md
-          test -f docs/REQUIREMENTS.md
-          test -f docs/ARCHITECTURE.md
-          test -f docs/ROADMAP.md
-          test -f LICENSE
-      - name: Dataset integrity tests
-        run: python -m unittest discover -s tests -v
+          python -m pip install --upgrade pip
+          python -m pip install -e . pytest
+      - name: Run tests
+        run: python -m pytest tests -q
 ```
 
-This runs the founding-docs check plus the Phase 1 dataset integrity
-tests (`tests/test_dataset.py`, 4 tests). An earlier version of this
-doc predated Phase 1 and only checked that docs exist — do not use it,
-as CI would never run the dataset tests.
+This runs the full suite (94 tests at the package + Phase D PR:
+dataset integrity, baselines, MCP-Atlas/ToolRet recorded-result
+checks, package router, scaling benchmark, usage prior). The core
+package is stdlib-only, so no model downloads are needed in CI.
+Earlier versions of this doc only checked founding docs / dataset
+tests — do not use them, as CI would never run the package tests.

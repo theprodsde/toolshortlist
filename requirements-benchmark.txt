@@ -1,0 +1,6 @@
+# Optional deps for benchmarks/run_benchmark.py
+# (core metrics/validation are stdlib-only; recorded arms need
+# nothing. numpy: LSA embedding arm at 40/98 + fast BM25
+# verification rerun. matplotlib: PNG/SVG plots, or --no-plots.)
+numpy>=1.26
+matplotlib>=3.6
