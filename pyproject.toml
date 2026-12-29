@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "toolshortlist"
+version = "0.1.0"
+description = "Route an agent query to a budgeted subset of tools (no LLM in the decision path): BM25+aliases fast path, optional embedding/hybrid, iterative expansion, abstention, auditable trace."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Karan Gehlod (TheProdSDE)" }]
+keywords = ["ai-agents", "tool-routing", "mcp", "llm-agents",
+            "token-efficiency", "agent-tools"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+# Optional local embedder. The core package is stdlib-only; any
+# callable texts -> vectors can be injected instead.
+embedding = ["sentence-transformers>=2.2"]
+dev = ["pytest>=7"]
+
+[project.urls]
+Homepage = "https://theprodsde.github.io/projects/toolshortlist/"
+Repository = "https://github.com/theprodsde/toolshortlist"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

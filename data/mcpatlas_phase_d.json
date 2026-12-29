@@ -1,0 +1,79 @@
+{
+ "bar": {
+  "recall@10": 0.35,
+  "completeness@20": 0.15
+ },
+ "pool_tools": 331,
+ "arms": {
+  "bge-base": {
+   "dev": {
+    "recall@10": 0.2502,
+    "recall@20": 0.3175,
+    "completeness@20": 0.0467,
+    "tasks": 150
+   },
+   "test": {
+    "recall@10": 0.2491,
+    "recall@20": 0.3206,
+    "completeness@20": 0.0514,
+    "tasks": 350
+   }
+  },
+  "bge-base+discovery": {
+   "dev": {
+    "recall@10": 0.2775,
+    "recall@20": 0.3448,
+    "completeness@20": 0.0467,
+    "tasks": 150
+   },
+   "test": {
+    "recall@10": 0.2535,
+    "recall@20": 0.3526,
+    "completeness@20": 0.0543,
+    "tasks": 350
+   }
+  },
+  "qwen3-0.6b-q": {
+   "dev": {
+    "recall@10": 0.2863,
+    "recall@20": 0.3742,
+    "completeness@20": 0.0933,
+    "tasks": 150
+   },
+   "test": {
+    "recall@10": 0.2904,
+    "recall@20": 0.3956,
+    "completeness@20": 0.0657,
+    "tasks": 350
+   }
+  },
+  "qwen3-0.6b-q+discovery": {
+   "dev": {
+    "recall@10": 0.3457,
+    "recall@20": 0.4335,
+    "completeness@20": 0.0933,
+    "tasks": 150
+   },
+   "test": {
+    "recall@10": 0.3284,
+    "recall@20": 0.4342,
+    "completeness@20": 0.0714,
+    "tasks": 350
+   }
+  },
+  "qwen3-0.6b-q+discovery+history": {
+   "dev": {
+    "recall@10": 0.4778,
+    "recall@20": 0.6448,
+    "completeness@20": 0.3133,
+    "tasks": 150
+   },
+   "test": {
+    "recall@10": 0.5106,
+    "recall@20": 0.6761,
+    "completeness@20": 0.3257,
+    "tasks": 350
+   }
+  }
+ }
+}
