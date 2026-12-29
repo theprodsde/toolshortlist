@@ -3,6 +3,7 @@
 """Scaling-curve benchmark logic: metrics, deterministic subset,
 recorded-arm adapters, schema validation, fast-BM25 equivalence.
 No network, no raw ToolRet/MCP-Atlas data required."""
+import importlib.util
 import json
 import pathlib
 import sys
@@ -93,6 +94,7 @@ class TestRecordedAdapters(unittest.TestCase):
         self.assertIn("never vendored", scale["notes"])
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy optional benchmark dependency not installed")
 class TestNewlyRunArms(unittest.TestCase):
     def test_github_scales_newly_run_single_tool(self):
         for pool in (40, 98):
@@ -110,6 +112,7 @@ class TestNewlyRunArms(unittest.TestCase):
             self.assertIn("LSA", arms["embedding"]["variant"])
 
 
+@unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy optional benchmark dependency not installed")
 class TestFastBm25(unittest.TestCase):
     def test_fast_bm25_matches_reference_topk(self):
         docs = ["list pull requests in a repo",
