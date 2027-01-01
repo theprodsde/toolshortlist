@@ -10,7 +10,6 @@ permitted-only oracle: routing with a policy must equal routing a
 catalogue that only ever contained the permitted tools.
 """
 import pathlib
-import random
 import re
 import sys
 import unittest
@@ -298,12 +297,16 @@ class TestPolicyPreFilter(unittest.TestCase):
 
 
 class TestDefaultIdentity(unittest.TestCase):
-    """No policy / no ANN: byte-identical ids, scores and trace
-    values to the pre-integration router (golden fixture captured
-    from main before this change; latency excluded). One BM25
-    score differs by 1 ulp from some pre-change runs: term
-    summation order was hash-seed dependent and is now sorted, so
-    the value below is the deterministic one."""
+    """No policy / no ANN: identical ids and trace values to the
+    pre-integration router, scores to 1e-12 (golden fixture
+    captured from main before this change; latency excluded).
+    One BM25 score differs by 1 ulp from some pre-change runs:
+    term summation order was hash-seed dependent and is now
+    sorted, so the value below is the deterministic one. Scores
+    are not asserted bit-exact because float sum() changed in
+    Python 3.12 (Neumaier compensated summation, gh-100425):
+    on 3.10/3.11 the embedding/cold scores below differ by
+    1 ulp, which is summation noise, not a behaviour change."""
 
     GOLDEN = [
         (dict(), "list contents of a directory", dict(top_k=3),
@@ -333,8 +336,10 @@ class TestDefaultIdentity(unittest.TestCase):
                 result = Router(catalogue, **kwargs).route(
                     query, **route_kwargs)
                 self.assertEqual(result.ids, ids)
-                self.assertEqual(
-                    tuple(s.score for s in result.tools), scores)
+                self.assertEqual(len(result.tools), len(scores))
+                for scored, want in zip(result.tools, scores):
+                    self.assertAlmostEqual(scored.score, want,
+                                           delta=1e-12)
                 self.assertEqual(result.trace.catalogue_size, 6)
                 self.assertEqual(result.trace.flat_tokens, 147)
                 self.assertEqual(result.trace.policy_version, 0)
@@ -354,6 +359,34 @@ def clustered_catalogue(n_clusters=12, per=100):
         for ci in range(n_clusters) for j in range(per)])
 
 
+def _noise(seed, count, sigma=0.05):
+    """Deterministic pseudo-normal noise, identical on every
+    Python version and platform.
+
+    random.gauss is not used: the random module only guarantees
+    random() reproducibility across versions, so a fixture built
+    on gauss could silently change shape on an upgrade. This is
+    a splitmix64 integer PRNG (pure integer arithmetic) feeding
+    an Irwin-Hall sum of three uniforms, scaled to standard
+    deviation sigma and bounded at +/-3 sigma.
+    """
+    mask = (1 << 64) - 1
+    state = seed & mask
+    out = []
+    for _ in range(count):
+        total = 0.0
+        for _ in range(3):
+            state = (state + 0x9E3779B97F4A7C15) & mask
+            z = state
+            z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
+            z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+            z ^= z >> 31
+            total += (z >> 11) / float(1 << 53)
+        # Sum of 3 uniforms has sd 0.5; rescale to sigma.
+        out.append((total - 1.5) * 2.0 * sigma)
+    return out
+
+
 def clustered_embed(texts):
     out = []
     for text in texts:
@@ -364,8 +397,8 @@ def clustered_embed(texts):
         vector = [0.0] * 16
         vector[ci] = 1.0
         if item >= 0:
-            rng = random.Random(ci * 10000 + item)
-            vector = [x + rng.gauss(0, 0.05) for x in vector]
+            noise = _noise(ci * 10000 + item, len(vector))
+            vector = [x + n for x, n in zip(vector, noise)]
         out.append(vector)
     return out
 
