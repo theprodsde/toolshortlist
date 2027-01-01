@@ -1,19 +1,124 @@
+# toolshortlist CI — test matrix + lint + type.
+#
+# IMPORTANT (repo object format): this repo uses SHA-256 objects, so
+# actions/checkout MUST be v6 — v4 fails to check out this repo.
+# Do not downgrade checkout in any workflow in this repo.
+#
+# Prerequisites: the ruff/mypy config + dev dependencies from
+# pyproject-additions.toml.txt must land in pyproject.toml first,
+# otherwise the lint/type jobs fail with "command not found".
+# The type (mypy) job may also fail on its first run with real type
+# errors — that is expected; fix the errors (or the config), and only
+# add `type` to branch-protection required checks once it is green.
+#
+# No `paths:` filters here on purpose: required status checks combined
+# with path filters leave PRs stuck "waiting for status" forever.
+
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    # Job id stays `test`. The display/check name expands per matrix leg,
+    # e.g. "test (ubuntu-latest, 3.12)" — those expanded names are what
+    # branch protection must require (see PASTE-INSTRUCTIONS.md).
+    name: test (${{ matrix.os }}, ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      # Show every leg's result, not just the first failure.
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            python-version: "3.10"
+          - os: ubuntu-latest
+            python-version: "3.11"
+          - os: ubuntu-latest
+            python-version: "3.12"
+          - os: ubuntu-latest
+            python-version: "3.13"
+          - os: windows-latest
+            python-version: "3.12"
     steps:
+      # v6 required: SHA-256 object format repo (v4 checkout fails).
       - uses: actions/checkout@v6
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: Install package and test deps
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and dev dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e . pytest
+          python -m pip install -e ".[dev]"
+
       - name: Run tests
-        run: python -m pytest tests -q
+        run: python -m pytest -q
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # v6 required: SHA-256 object format repo (v4 checkout fails).
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # `ruff check` only for now. `ruff format --check` is deliberately
+      # not enforced yet: run `ruff format .` locally in its own PR first,
+      # then add the format check here so the first lint run is not red
+      # purely for pre-existing formatting.
+      - name: Ruff
+        run: ruff check .
+
+  type:
+    name: type
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # v6 required: SHA-256 object format repo (v4 checkout fails).
+      - uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install package and dev dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      # May fail on first run with real type errors — expected.
+      # Fix in code/config; add to required checks only once green.
+      - name: Mypy
+        run: mypy src/toolshortlist
