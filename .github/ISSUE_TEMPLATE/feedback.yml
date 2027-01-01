@@ -1,0 +1,14 @@
+name: Feedback from real use
+description: You ran toolshortlist in an agent — tell us setup, token saving, misses
+labels: [feedback]
+body:
+  - type: textarea
+    id: setup
+    attributes: {label: Your setup, description: "Agent/framework, catalogue size, strategy, token_budget"}
+    validations: {required: true}
+  - type: textarea
+    id: saving
+    attributes: {label: Measured token saving, description: "Flat schema tokens vs shortlist tokens per turn, how you measured"}
+  - type: textarea
+    id: misses
+    attributes: {label: Where it missed, description: Queries where the right tool was absent, and whether expand() recovered}

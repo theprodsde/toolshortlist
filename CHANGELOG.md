@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+- OSS community surface: CONTRIBUTING, SECURITY,
+  CODE_OF_CONDUCT, issue forms (bug/feature/feedback),
+  discussion templates, PR template.
+
 ## 0.1.0 (unreleased, local)
 
 - First package: `src/toolshortlist/` (stdlib-only core,

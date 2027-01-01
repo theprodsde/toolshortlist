@@ -242,6 +242,18 @@ Benchmark scripts live in `scripts/` (see each phase doc for
 reproduction commands and dataset licences/attribution:
 MCP-Atlas CC BY 4.0, ToolRet download-only).
 
+## Community & feedback
+
+Questions, setup help, ideas and real-world token-saving
+reports belong in
+[Discussions](https://github.com/theprodsde/toolshortlist/discussions)
+(Q&A · Ideas · Show and tell). Bugs and feature requests use
+the issue forms; feedback from running it in a real agent is
+especially wanted — catalogue size, flat vs shortlist tokens,
+and where routing missed. See [CONTRIBUTING.md](CONTRIBUTING.md),
+[SECURITY.md](SECURITY.md) and
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).

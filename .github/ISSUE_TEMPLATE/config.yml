@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussions — Q&A, ideas, show and tell
+    url: https://github.com/theprodsde/toolshortlist/discussions
+    about: Questions, setup help, feedback and ideas belong in Discussions
+  - name: Security report
+    url: https://github.com/theprodsde/toolshortlist/security
+    about: Report vulnerabilities privately, not as public issues

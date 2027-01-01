@@ -1,0 +1,7 @@
+title: "[Q&A] "
+labels: [question]
+body:
+  - type: textarea
+    id: question
+    attributes: {label: Question, description: "Include catalogue size, strategy and token_budget if routing-related"}
+    validations: {required: true}

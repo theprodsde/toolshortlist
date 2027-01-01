@@ -1,0 +1,15 @@
+name: Feature request
+description: Propose a routing capability or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes: {label: Problem, description: What setup hurts today, with catalogue size and token cost if known}
+    validations: {required: true}
+  - type: textarea
+    id: proposal
+    attributes: {label: Proposal, description: "Note: no LLM in the decision path is a project invariant"}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Evidence, description: Public dataset, failure cases, or measured token saving that supports it}
