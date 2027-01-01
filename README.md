@@ -19,6 +19,9 @@ R@10 bar is crossed, the C@20 bar is not met cold — read that
 before adopting.
 
 Docs:
+[Adding your tools](docs/adding-tools.md) ·
+[How selection works](docs/how-selection-works.md) ·
+[Run in terminal](docs/run-in-terminal.md) ·
 [Requirements](docs/REQUIREMENTS.md) ·
 [Architecture](docs/ARCHITECTURE.md) ·
 [Roadmap](docs/ROADMAP.md) ·
@@ -204,7 +207,9 @@ plain dicts / `Tool` objects (`Catalogue.from_tools(...)`).
 Examples (all offline): `examples/quickstart.py`,
 `examples/from_github_catalogue.py` (98-tool GitHub MCP catalogue:
 top-5 shortlist ≈1,088 tokens vs ≈18,955 flat for that query),
-`examples/embedding_callable.py` (inject-your-own embedder seam).
+`examples/embedding_callable.py` (inject-your-own embedder seam),
+`examples/add_your_tools.py` (multi-server catalogue, aliases,
+expand, abstain).
 
 ## Measured results (honest numbers)
 
@@ -327,7 +332,8 @@ model in the loop.
 ## Development
 
 ```bash
-python3 -m unittest discover -s tests -v   # stdlib only
+pip install -e ".[dev]"
+python3 -m pytest tests -q
 python3 examples/quickstart.py
 ```
 

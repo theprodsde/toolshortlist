@@ -1,5 +1,13 @@
 # Architecture (proposed, pre-code)
 
+> **Historical design proposal (2026-12-20, pre-code).** The
+> shipped library differs: there is no CLI, registry service, or
+> OpenAI/Anthropic importer, and namespace-first routing lost on
+> public data (namespace is a score feature, not the route). For
+> the implemented design see [how selection works](how-selection-works.md)
+> and [API contracts](api-contracts.md); for evidence see
+> [results.md](results.md).
+
 Status: proposal for review. No code exists yet; interfaces below are
 contracts to agree before implementation. Requirements: REQUIREMENTS.md.
 

@@ -2,11 +2,19 @@
 
 Start here:
 
+- [Adding your tools](adding-tools.md) — from_mcp / from_json /
+  from_tools, fields that route well, errors
+- [How selection works](how-selection-works.md) — ranking,
+  token_budget, expansion, abstention, trace
+- [Run it in the terminal](run-in-terminal.md) — install,
+  examples with expected output, tests (no CLI; it is a library)
 - [Where to use](where-to-use.md) — offers, fit, non-fit
 - [Setup and measured token saving](token-saving.md)
 - [API contracts](api-contracts.md)
 - [Measured results](results.md) — canonical best-by-mode numbers
-- [Requirements](REQUIREMENTS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
+- [Requirements](REQUIREMENTS.md) · [Architecture](ARCHITECTURE.md)
+  · [Roadmap](ROADMAP.md) — design history; Architecture predates
+  the shipped API, see its banner
 - [Dataset card](dataset.md)
 
 Benchmark evidence (public data, losses included):
