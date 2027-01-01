@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import (Any, Dict, FrozenSet, Iterable, Mapping,
-                    Optional, Tuple)
+from typing import Any
 
 
 def estimate_tokens(payload: Any) -> int:
@@ -43,8 +43,8 @@ class Tool:
     description: str = ""
     namespace: str = ""
     input_schema: Mapping[str, Any] = field(default_factory=dict)
-    tags: Tuple[str, ...] = ()
-    aliases: Tuple[str, ...] = ()
+    tags: tuple[str, ...] = ()
+    aliases: tuple[str, ...] = ()
     schema_tokens: int = 0
     # Orientation/entrypoint tool for its namespace (e.g. a
     # list/browse tool an agent calls first). Explicit metadata,
@@ -104,16 +104,16 @@ class RouteTrace:
     estimated_tokens: int
     flat_tokens: int
     latency_ms: float
-    subqueries: Tuple[str, ...] = ()
-    token_budget: Optional[int] = None
+    subqueries: tuple[str, ...] = ()
+    token_budget: int | None = None
     abstained: bool = False
     abstain_reason: str = ""
     expansion: bool = False
-    excluded_ids: Tuple[str, ...] = ()
-    skipped_over_budget: Tuple[str, ...] = ()
+    excluded_ids: tuple[str, ...] = ()
+    skipped_over_budget: tuple[str, ...] = ()
     score_kind: str = "bm25"
     history_uses: int = 0
-    injected_ids: Tuple[str, ...] = ()
+    injected_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -121,11 +121,11 @@ class RouteResult:
     """Shortlist plus trace. ``abstained`` means: load nothing,
     the router found no plausible tool (or none that fits)."""
 
-    tools: Tuple[ScoredTool, ...]
+    tools: tuple[ScoredTool, ...]
     trace: RouteTrace
 
     @property
-    def ids(self) -> Tuple[str, ...]:
+    def ids(self) -> tuple[str, ...]:
         return tuple(scored.tool.id for scored in self.tools)
 
     @property
@@ -160,15 +160,15 @@ class UsageHistory:
         default_factory=dict)
 
     def __post_init__(self) -> None:
-        counts: Dict[str, int] = {}
+        counts: dict[str, int] = {}
         for tool_id, count in dict(self.counts).items():
             if count < 0:
                 raise ValueError(
                     f"usage count for {tool_id!r} is negative")
             counts[str(tool_id)] = int(count)
-        cooc: Dict[str, Dict[str, int]] = {}
+        cooc: dict[str, dict[str, int]] = {}
         for tool_id, neighbours in dict(self.cooccurrence).items():
-            row: Dict[str, int] = {}
+            row: dict[str, int] = {}
             for other, count in dict(neighbours).items():
                 if count < 0:
                     raise ValueError("co-occurrence count negative")
@@ -180,11 +180,11 @@ class UsageHistory:
 
     @classmethod
     def from_episodes(
-            cls, episodes: Iterable[Iterable[str]]) -> "UsageHistory":
+            cls, episodes: Iterable[Iterable[str]]) -> UsageHistory:
         """Build from past tasks: each episode is the set of tool
         ids used successfully in one task (deduped per episode)."""
-        counts: Dict[str, int] = {}
-        cooc: Dict[str, Dict[str, int]] = {}
+        counts: dict[str, int] = {}
+        cooc: dict[str, dict[str, int]] = {}
         for episode in episodes:
             tools = sorted(set(episode))
             for tool_id in tools:
@@ -216,7 +216,7 @@ class PriorConfig:
     discovery_weight: float = 0.0
     max_boost: float = 1.0
     discovery_top_n: int = 20
-    discovery_ids: FrozenSet[str] = frozenset()
+    discovery_ids: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         for name in ("prior_weight", "cooccurrence_weight",
@@ -294,12 +294,12 @@ class ColdConfig:
                 "applies to the tail fill after the MMR head)")
 
     @classmethod
-    def recommended(cls) -> "ColdConfig":
+    def recommended(cls) -> ColdConfig:
         """The dev-tuned candidate configuration."""
         return cls()
 
     @classmethod
-    def candidate_v2(cls) -> "ColdConfig":
+    def candidate_v2(cls) -> ColdConfig:
         """Completeness-focused candidate; DEV-ONLY evidence.
 
         Stronger namespace-MMR (0.05, 2 free) for the head 10,
