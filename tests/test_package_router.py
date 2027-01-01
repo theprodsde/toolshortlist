@@ -13,8 +13,7 @@ import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
                        / "src"))
-from toolshortlist import (  # noqa: E402
-    Catalogue, Router, Tool, estimate_tokens)
+from toolshortlist import Catalogue, Router, Tool, estimate_tokens  # noqa: E402
 
 MCP_TOOLS = [
     {"name": "list_directory", "server": "filesystem",

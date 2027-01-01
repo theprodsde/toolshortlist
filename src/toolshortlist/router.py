@@ -26,14 +26,13 @@ import collections
 import copy
 import math
 import time
-from typing import (Any, Dict, Iterable, List, Mapping, Optional,
-                    Sequence, Tuple, Union)
+from collections.abc import Iterable, Sequence
+from typing import Any
 
 from .bm25 import Bm25Index
 from .catalogue import Catalogue
 from .embedding import Embedder, normalize, validate_vectors
-from .models import (ColdConfig, PriorConfig, RouteResult, RouteTrace,
-                     ScoredTool, UsageHistory)
+from .models import ColdConfig, PriorConfig, RouteResult, RouteTrace, ScoredTool, UsageHistory
 from .text import decompose_query, field_text, index_text, split_name
 
 STRATEGIES = ("auto", "bm25", "embedding", "hybrid")
@@ -42,23 +41,23 @@ STRATEGIES = ("auto", "bm25", "embedding", "hybrid")
 # abstain. Tune per embedder via abstain_threshold.
 DEFAULT_EMBEDDING_ABSTAIN = 0.15
 
-_Candidate = Tuple[int, float, Dict[str, Any]]  # (tool index, score, signals)
+_Candidate = tuple[int, float, dict[str, Any]]  # (tool index, score, signals)
 
 
 class Router:
     def __init__(self, catalogue: Catalogue,
-                 embedder: Optional[Embedder] = None, *,
+                 embedder: Embedder | None = None, *,
                  strategy: str = "auto",
-                 decompose: Optional[bool] = None,
+                 decompose: bool | None = None,
                  namespace_alpha: float = 0.0,
-                 abstain_threshold: Optional[float] = None,
+                 abstain_threshold: float | None = None,
                  rrf_k: int = 60,
                  bm25_weight: float = 1.0,
                  embedding_weight: float = 1.0,
-                 embedding_fields: Tuple[str, ...] = ("index",),
-                 history: Optional[UsageHistory] = None,
-                 prior_config: Optional[PriorConfig] = None,
-                 cold_config: Optional[ColdConfig] = None) -> None:
+                 embedding_fields: tuple[str, ...] = ("index",),
+                 history: UsageHistory | None = None,
+                 prior_config: PriorConfig | None = None,
+                 cold_config: ColdConfig | None = None) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(
                 f"strategy must be one of {STRATEGIES}, got {strategy!r}")
@@ -100,7 +99,7 @@ class Router:
             raise ValueError("embedding_fields must be non-empty")
         # One vector set per field; query cosine is the mean over
         # fields (Phase D multi-field scoring).
-        self._doc_vectors: List[List[List[float]]] = []
+        self._doc_vectors: list[list[list[float]]] = []
         if embedder is not None:
             for field in self.embedding_fields:
                 field_texts = [field_text(t, field)
@@ -113,8 +112,8 @@ class Router:
 
     # -- public API ---------------------------------------------------
     def route(self, query: str, top_k: int = 10, *,
-              token_budget: Optional[int] = None,
-              budget: Optional[int] = None,
+              token_budget: int | None = None,
+              budget: int | None = None,
               exclude: Iterable[str] = (),
               context_ids: Iterable[str] = ()) -> RouteResult:
         """Shortlist tools for ``query``.
@@ -130,10 +129,10 @@ class Router:
                            context_ids=tuple(context_ids))
 
     def expand(self, query: str,
-               loaded: Union[RouteResult, Iterable[str]] = (),
+               loaded: RouteResult | Iterable[str] = (),
                top_k: int = 5, *,
-               token_budget: Optional[int] = None,
-               budget: Optional[int] = None) -> RouteResult:
+               token_budget: int | None = None,
+               budget: int | None = None) -> RouteResult:
         """Next batch for a (sub)task: route again excluding the
         tools already loaded. This is the iterative shape Phase C
         supports — completeness comes from expansion per subtask,
@@ -144,8 +143,7 @@ class Router:
                            context_ids=loaded_ids)
 
     def request_more_tools(self, query: str,
-                           loaded: Union[RouteResult,
-                                         Iterable[str]] = (),
+                           loaded: RouteResult | Iterable[str] = (),
                            top_k: int = 5, **kwargs: Any) -> RouteResult:
         """Escape hatch, named for the agent-facing tool an agent
         calls mid-task when the loaded set is missing something.
@@ -154,14 +152,14 @@ class Router:
 
     # -- internals ----------------------------------------------------
     @staticmethod
-    def _loaded_ids(loaded: Union[RouteResult, Iterable[str]]
-                    ) -> Tuple[str, ...]:
+    def _loaded_ids(loaded: RouteResult | Iterable[str]
+                    ) -> tuple[str, ...]:
         if isinstance(loaded, RouteResult):
             return loaded.ids
         return tuple(loaded)
 
-    def _build_namespace_index(self) -> Optional[Bm25Index]:
-        by_ns: Dict[str, List[str]] = collections.defaultdict(list)
+    def _build_namespace_index(self) -> Bm25Index | None:
+        by_ns: dict[str, list[str]] = collections.defaultdict(list)
         for tool in self.catalogue.tools:
             if tool.namespace:
                 by_ns[tool.namespace].append(tool.name)
@@ -174,10 +172,10 @@ class Router:
         return Bm25Index(docs, tie_keys=self._namespaces)
 
     def _route(self, query: str, top_k: int,
-               token_budget: Optional[int], budget: Optional[int],
-               exclude: Tuple[str, ...],
+               token_budget: int | None, budget: int | None,
+               exclude: tuple[str, ...],
                expansion: bool,
-               context_ids: Tuple[str, ...] = ()) -> RouteResult:
+               context_ids: tuple[str, ...] = ()) -> RouteResult:
         started = time.perf_counter()
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be a non-empty string")
@@ -224,8 +222,8 @@ class Router:
         return RouteResult(tools=tools, trace=trace)
 
     @staticmethod
-    def _resolve_budget(token_budget: Optional[int],
-                        budget: Optional[int]) -> Optional[int]:
+    def _resolve_budget(token_budget: int | None,
+                        budget: int | None) -> int | None:
         if (token_budget is not None and budget is not None
                 and token_budget != budget):
             raise ValueError("pass token_budget or budget, not both")
@@ -234,11 +232,11 @@ class Router:
             raise ValueError(f"token budget must be >= 0, got {limit}")
         return limit
 
-    def _apply_budget(self, candidates: List[_Candidate], top_k: int,
-                      limit: Optional[int]
-                      ) -> Tuple[List[_Candidate], List[str]]:
-        chosen: List[_Candidate] = []
-        skipped: List[str] = []
+    def _apply_budget(self, candidates: list[_Candidate], top_k: int,
+                      limit: int | None
+                      ) -> tuple[list[_Candidate], list[str]]:
+        chosen: list[_Candidate] = []
+        skipped: list[str] = []
         spent = 0
         for cand in candidates:
             if len(chosen) >= top_k:
@@ -251,9 +249,9 @@ class Router:
             spent += cost
         return chosen, skipped
 
-    def _abstention(self, candidates: List[_Candidate],
-                    chosen: List[_Candidate], excluded: set,
-                    limit: Optional[int]) -> Tuple[bool, str]:
+    def _abstention(self, candidates: list[_Candidate],
+                    chosen: list[_Candidate], excluded: set,
+                    limit: int | None) -> tuple[bool, str]:
         if chosen:
             return False, ""
         if candidates:
@@ -268,7 +266,7 @@ class Router:
                       "abstention threshold")
 
     def _rank(self, subqueries: Sequence[str], excluded: set
-              ) -> Tuple[List[_Candidate], str]:
+              ) -> tuple[list[_Candidate], str]:
         per_query = [self._rank_single(q) for q in subqueries]
         if len(per_query) == 1:
             ranked = [(i, s, sig) for i, s, sig in per_query[0]
@@ -279,7 +277,7 @@ class Router:
         # above round-robin quota merge (Phase D); each intent can
         # still surface its best tool because scores are per-tool
         # maxima, not averages over intents.
-        best: Dict[str, _Candidate] = {}
+        best: dict[str, _Candidate] = {}
         for qi, ranked in enumerate(per_query):
             for i, score, signals in ranked:
                 tool_id = self.catalogue.tools[i].id
@@ -293,7 +291,7 @@ class Router:
         return out, "max_subquery_" + self.strategy
 
     def _rank_cold(self, query: str, subqueries: Sequence[str],
-                   excluded: set) -> Tuple[List[_Candidate], str]:
+                   excluded: set) -> tuple[list[_Candidate], str]:
         """Cold candidate pipeline (dev-tuned, configurable):
         clause-max embedding cosine + small min-max BM25 blend on
         the full prompt, additive discovery/search entrypoint
@@ -337,9 +335,9 @@ class Router:
             boost.append(amount)
         final = [blended[i] + boost[i] for i in range(n)]
         # Greedy namespace-MMR for the head, plain order for rest.
-        chosen: List[int] = []
-        penalties: Dict[int, float] = {}
-        counts: Dict[str, int] = collections.Counter()
+        chosen: list[int] = []
+        penalties: dict[int, float] = {}
+        counts: dict[str, int] = collections.Counter()
         remaining = set(live)
         for _ in range(min(cfg.mmr_top_k, len(live))):
             def adjusted(i: int) -> float:
@@ -365,7 +363,7 @@ class Router:
         }) for i in chosen + rest]
         return out, "cold_clause_max_embedding"
 
-    def _rank_single(self, query: str) -> List[_Candidate]:
+    def _rank_single(self, query: str) -> list[_Candidate]:
         if self.strategy == "bm25":
             ranked = [(i, s, {"bm25_score": s})
                       for i, s in self._bm25.rank(query)
@@ -389,11 +387,12 @@ class Router:
                 if self.abstain_threshold is not None
                 else DEFAULT_EMBEDDING_ABSTAIN)
 
-    def _embedding_rank(self, query: str) -> List[Tuple[int, float]]:
+    def _embedding_rank(self, query: str) -> list[tuple[int, float]]:
         embed_query = getattr(self.embedder, "embed_query", None)
         if callable(embed_query):
             raw = [embed_query(query)]
         else:
+            assert self.embedder is not None  # embedding strategy
             raw = validate_vectors(self.embedder([query]), 1, "query")
         qvec = normalize(raw[0])
         if self._doc_vectors and \
@@ -410,7 +409,7 @@ class Router:
         return sorted(scored, key=lambda kv: (
             -kv[1], self.catalogue.tools[kv[0]].id))
 
-    def _hybrid_rank(self, query: str) -> List[_Candidate]:
+    def _hybrid_rank(self, query: str) -> list[_Candidate]:
         """Reciprocal-rank fusion; a tool enters only if at least
         one arm finds it plausible (BM25 match or cosine above the
         floor), so hybrid can still abstain."""
@@ -418,8 +417,8 @@ class Router:
                        if s > self._bm25_floor()]
         emb_ranked = self._embedding_rank(query)
         emb_floor = self._embedding_floor()
-        fused: Dict[int, float] = collections.defaultdict(float)
-        signals: Dict[int, Dict[str, Any]] = collections.defaultdict(dict)
+        fused: dict[int, float] = collections.defaultdict(float)
+        signals: dict[int, dict[str, Any]] = collections.defaultdict(dict)
         for rank, (i, score) in enumerate(bm25_ranked, 1):
             fused[i] += self.bm25_weight / (self.rrf_k + rank)
             signals[i].update(bm25_rank=rank, bm25_score=score)
@@ -434,8 +433,8 @@ class Router:
             key=lambda c: (-c[1], self.catalogue.tools[c[0]].id))
 
     def _apply_namespace_boost(self, query: str,
-                               ranked: List[_Candidate]
-                               ) -> List[_Candidate]:
+                               ranked: list[_Candidate]
+                               ) -> list[_Candidate]:
         """Namespace-as-feature (Phase C lever, alpha=0.3 there):
         score *= 1 + alpha * normalised namespace BM25 score.
         A boost, never a hard filter — namespace-first routing
@@ -457,8 +456,8 @@ class Router:
 
     # -- usage-history prior / discovery entrypoints ----------------
     def with_history(self, history: UsageHistory,
-                     prior_config: Optional[PriorConfig] = None
-                     ) -> "Router":
+                     prior_config: PriorConfig | None = None
+                     ) -> Router:
         """Copy sharing catalogue indexes/embeddings (no re-embed)
         with history boosts configured; original is unaffected."""
         clone = copy.copy(self)
@@ -471,7 +470,7 @@ class Router:
         clone._entrypoints_by_ns = clone._build_entrypoints()
         return clone
 
-    def _build_prior_norm(self) -> Dict[str, float]:
+    def _build_prior_norm(self) -> dict[str, float]:
         if not self.history or not self.history.counts:
             return {}
         top = max(self.history.counts.values())
@@ -479,8 +478,8 @@ class Router:
         return {tid: math.log1p(c) / denom
                 for tid, c in self.history.counts.items()}
 
-    def _build_entrypoints(self) -> Dict[str, List[int]]:
-        by_ns: Dict[str, List[int]] = collections.defaultdict(list)
+    def _build_entrypoints(self) -> dict[str, list[int]]:
+        by_ns: dict[str, list[int]] = collections.defaultdict(list)
         for i, tool in enumerate(self.catalogue.tools):
             if tool.entrypoint or \
                     tool.id in self.prior_config.discovery_ids:
@@ -488,7 +487,7 @@ class Router:
         return dict(by_ns)
 
     def _cooccurrence_term(self, tool_id: str,
-                           context_ids: Tuple[str, ...]) -> float:
+                           context_ids: tuple[str, ...]) -> float:
         """Max cosine co-occurrence with any context (loaded) tool;
         max, not sum, so popular seeds cannot pile up."""
         if not self.history or not context_ids:
@@ -504,10 +503,10 @@ class Router:
                 best = max(best, co / denom)
         return min(1.0, best)
 
-    def _apply_prior_boost(self, candidates: List[_Candidate],
+    def _apply_prior_boost(self, candidates: list[_Candidate],
                            excluded: set,
-                           context_ids: Tuple[str, ...]
-                           ) -> Tuple[List[_Candidate], List[str]]:
+                           context_ids: tuple[str, ...]
+                           ) -> tuple[list[_Candidate], list[str]]:
         cfg = self.prior_config
         if not cfg.enabled or not candidates:
             return candidates, []
@@ -516,7 +515,7 @@ class Router:
         top_ns = {self.catalogue.tools[i].namespace
                   for i, _, _ in candidates[:cfg.discovery_top_n]}
         present = {i for i, _, _ in candidates}
-        injected: List[str] = []
+        injected: list[str] = []
         work = list(candidates)
         if cfg.discovery_weight:
             floor_score = candidates[
@@ -529,7 +528,7 @@ class Router:
                     work.append((i, floor_score,
                                  {"injected": True}))
                     injected.append(tool.id)
-        boosted: List[_Candidate] = []
+        boosted: list[_Candidate] = []
         for i, score, signals in work:
             tool = self.catalogue.tools[i]
             prior = self._prior_norm.get(tool.id, 0.0)

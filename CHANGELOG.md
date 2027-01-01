@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- CI first-run fixes: ruff clean, mypy clean, explicit
+  UTF-8 reads for Windows.
 - Terminal demo in README: animated SVG + asciinema cast
   generated from a real routing run on the 98-tool catalogue
   (mean shortlist ~1,483 vs ~18,955 flat tokens), with

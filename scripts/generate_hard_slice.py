@@ -460,7 +460,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     tools = []
     for name in ("synthetic_catalogue.json", "github_mcp_catalogue.json"):
-        tools += json.loads((ROOT / "data" / name).read_text())["tools"]
+        tools += json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))["tools"]
     queries = build_hard_queries(tools)
     for split, fname in (("dev", "queries_hard_dev.json"),
                          ("heldout", "queries_hard_heldout.json")):

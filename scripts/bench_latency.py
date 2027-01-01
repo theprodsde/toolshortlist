@@ -15,7 +15,6 @@ import sys
 import time
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-import mcpatlas  # noqa: E402
 import nstree  # noqa: E402
 import phasec  # noqa: E402
 import toolret  # noqa: E402
@@ -47,7 +46,7 @@ def bench(fn, prompts, repeats):
 def main():
     tasks, tools, _ = load()
     tool_ids = [t["id"] for t in tools]
-    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tasks}
     prompts = [by_id[i]["prompt"] for i in split["dev"]]
     alias_texts = [f"{phasec.full_tool_text(t)} "

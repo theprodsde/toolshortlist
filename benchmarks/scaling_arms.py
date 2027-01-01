@@ -146,13 +146,13 @@ _VARIANTS = {
 
 def github_scale(root, pool_tools):
     catalogue = json.loads(
-        (root / "data/github_mcp_catalogue.json").read_text())
+        (root / "data/github_mcp_catalogue.json").read_text(encoding="utf-8"))
     all_tools = catalogue["tools"]
     tools = (all_tools if pool_tools == len(all_tools)
              else core.deterministic_subset(all_tools, pool_tools))
     pool_ids = {t["id"] for t in tools}
     queries = [q for q in json.loads(
-        (root / "data/queries_dev.json").read_text())["queries"]
+        (root / "data/queries_dev.json").read_text(encoding="utf-8"))["queries"]
         if len(q["expected_tools"]) == 1
         and q["expected_tools"][0] in pool_ids]
     queries.sort(key=lambda q: q["id"])
@@ -198,12 +198,12 @@ def github_scale(root, pool_tools):
 
 def recorded_mcpatlas_scale(root):
     final = json.loads(
-        (root / "data/mcpatlas_phasec_final.json").read_text())
+        (root / "data/mcpatlas_phasec_final.json").read_text(encoding="utf-8"))
     base = json.loads(
-        (root / "data/mcpatlas_baselines.json").read_text())
+        (root / "data/mcpatlas_baselines.json").read_text(encoding="utf-8"))
     tasks = json.loads(
-        (root / "data/mcpatlas_tasks.json").read_text())["tasks"]
-    split = json.loads((root / "data/mcpatlas_split.json").read_text())
+        (root / "data/mcpatlas_tasks.json").read_text(encoding="utf-8"))["tasks"]
+    split = json.loads((root / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     test = [t for t in tasks if t["id"] in set(split["test"])]
     mapping = [
         ("bm25", "bm25", "BM25 over server+name+description"),
@@ -264,7 +264,7 @@ def recorded_mcpatlas_scale(root):
 
 def recorded_toolret_scale(root):
     data = json.loads(
-        (root / "data/toolret_baselines.json").read_text())
+        (root / "data/toolret_baselines.json").read_text(encoding="utf-8"))
     setting = data["settings"]["query_only"]
     mapping = [
         ("bm25", "bm25", "BM25 over tool documentation"),
@@ -374,8 +374,8 @@ def verify_mcpatlas_bm25(root):
     import mcpatlas
     digest = core.sha256_file(schemas_file)
     recorded = json.loads(
-        (root / "data/mcpatlas_baselines.json").read_text())
-    schemas = json.loads(schemas_file.read_text())
+        (root / "data/mcpatlas_baselines.json").read_text(encoding="utf-8"))
+    schemas = json.loads(schemas_file.read_text(encoding="utf-8"))
     tools = []
     for server, server_tools in sorted(schemas.items()):
         for t in server_tools:
@@ -385,8 +385,8 @@ def verify_mcpatlas_bm25(root):
                           "inputSchema": t.get("inputSchema") or {}})
     tools.sort(key=lambda t: t["id"])
     tasks = json.loads(
-        (root / "data/mcpatlas_tasks.json").read_text())["tasks"]
-    split = json.loads((root / "data/mcpatlas_split.json").read_text())
+        (root / "data/mcpatlas_tasks.json").read_text(encoding="utf-8"))["tasks"]
+    split = json.loads((root / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     test = [t for t in tasks if t["id"] in set(split["test"])]
     bm25 = toolret.Bm25([mcpatlas.tool_text(t) for t in tools])
     ids = [t["id"] for t in tools]
@@ -425,10 +425,10 @@ def verify_toolret_bm25(root):
                    "only, never vendored); run "
                    "scripts/download_toolret.py first")
     tools = [json.loads(line)
-             for line in tools_file.read_text().splitlines()]
+             for line in tools_file.read_text(encoding="utf-8").splitlines()]
     queries = [json.loads(line)
-               for line in queries_file.read_text().splitlines()]
-    split = json.loads((root / "data/toolret_split.json").read_text())
+               for line in queries_file.read_text(encoding="utf-8").splitlines()]
+    split = json.loads((root / "data/toolret_split.json").read_text(encoding="utf-8"))
     test_ids = set(split["test"])
     test = [q for q in queries if q["id"] in test_ids]
     bm25 = FastBm25([t["documentation"] for t in tools])
@@ -444,7 +444,7 @@ def verify_toolret_bm25(root):
          for q in test},
         token_of)
     recorded = json.loads(
-        (root / "data/toolret_baselines.json").read_text())
+        (root / "data/toolret_baselines.json").read_text(encoding="utf-8"))
     rec = recorded["settings"]["query_only"]["bm25"]["test"]
     return _verification(
         "toolret_bm25_44453", "newly_run",

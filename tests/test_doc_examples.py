@@ -18,20 +18,20 @@ def _blocks(text, lang):
 
 def test_python_blocks_parse():
     for doc in DOCS:
-        for block in _blocks(doc.read_text(), "python"):
+        for block in _blocks(doc.read_text(encoding="utf-8"), "python"):
             ast.parse(block, filename=str(doc))
 
 
 def test_mermaid_blocks_have_no_literal_backslash_n():
     for doc in DOCS:
-        for block in _blocks(doc.read_text(), "mermaid"):
+        for block in _blocks(doc.read_text(encoding="utf-8"), "mermaid"):
             assert "\\n" not in block, doc
 
 
 def test_internal_doc_links_resolve():
     for doc in DOCS:
         for target in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)",
-                                 doc.read_text()):
+                                 doc.read_text(encoding="utf-8")):
             if target.startswith(("http://", "https://")):
                 continue
             assert (doc.parent / target).exists(), (doc, target)

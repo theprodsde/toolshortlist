@@ -47,7 +47,7 @@ def main():
     if not template.exists():
         fetch("https://raw.githubusercontent.com/scaleapi/mcp-atlas/"
               f"{REPO_COMMIT}/{TEMPLATE_PATH}", template)
-    servers = sorted(json.loads(template.read_text())["mcpServers"])
+    servers = sorted(json.loads(template.read_text(encoding="utf-8"))["mcpServers"])
     print(f"{len(servers)} servers in pinned template")
 
     import pyarrow.parquet as pq

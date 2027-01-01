@@ -37,8 +37,8 @@ def load():
     if not tasks_file.exists() or not schemas_file.exists():
         raise SystemExit("run download_mcpatlas.py and "
                          "harvest_mcpatlas_schemas.py first")
-    tasks = json.loads(tasks_file.read_text())["tasks"]
-    schemas = json.loads(schemas_file.read_text())
+    tasks = json.loads(tasks_file.read_text(encoding="utf-8"))["tasks"]
+    schemas = json.loads(schemas_file.read_text(encoding="utf-8"))
     tools = []
     for server, server_tools in sorted(schemas.items()):
         for t in server_tools:
@@ -117,7 +117,7 @@ def main():
         "reconstructed_schema_servers": sorted(
             s for s, ts in json.loads(
                 (ROOT / "data" / "mcpatlas" / "schemas.json")
-                .read_text()).items()
+                .read_text(encoding="utf-8")).items()
             if any(t.get("_reconstructed") for t in ts)),
         "embedding_model": EMBED_MODEL,
         "settings": {},

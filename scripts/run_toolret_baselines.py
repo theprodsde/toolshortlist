@@ -34,8 +34,8 @@ def load():
     data = ROOT / "data" / "toolret"
     if not (data / "queries.jsonl").exists():
         raise SystemExit("run scripts/download_toolret.py first")
-    queries = [json.loads(l) for l in open(data / "queries.jsonl")]
-    tools = [json.loads(l) for l in open(data / "tools.jsonl")]
+    queries = [json.loads(line) for line in open(data / "queries.jsonl")]
+    tools = [json.loads(line) for line in open(data / "tools.jsonl")]
     for q in queries:
         q["gold"] = set(toolret.parse_labels(q["labels"]))
     return queries, tools

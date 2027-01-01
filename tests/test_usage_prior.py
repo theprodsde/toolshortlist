@@ -3,8 +3,7 @@
 """Usage-history prior, co-occurrence, discovery-entrypoint boost."""
 import pytest
 
-from toolshortlist import (Catalogue, PriorConfig, Router, Tool,
-                           UsageHistory)
+from toolshortlist import Catalogue, PriorConfig, Router, Tool, UsageHistory
 
 
 def catalogue():

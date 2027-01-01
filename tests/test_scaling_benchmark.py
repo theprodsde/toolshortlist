@@ -156,7 +156,7 @@ class TestSchemaValidation(unittest.TestCase):
         path = ROOT / "benchmarks/results/scaling_results.json"
         if not path.exists():
             self.skipTest("results not generated yet")
-        core.validate_results(json.loads(path.read_text()))
+        core.validate_results(json.loads(path.read_text(encoding="utf-8")))
 
 
 if __name__ == "__main__":

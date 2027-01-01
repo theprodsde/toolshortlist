@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 
 def load(p):
-    return json.loads((ROOT / p).read_text())
+    return json.loads((ROOT / p).read_text(encoding="utf-8"))
 
 
 def tokens(text):

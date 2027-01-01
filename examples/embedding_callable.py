@@ -23,8 +23,9 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]
                        / "src"))
 
-from toolshortlist import Catalogue, Router  # noqa: E402
 from quickstart import TOOLS  # noqa: E402  (same directory)
+
+from toolshortlist import Catalogue, Router  # noqa: E402
 
 
 def hashing_embedder(texts, dims=256):

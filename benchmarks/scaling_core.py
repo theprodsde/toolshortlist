@@ -106,7 +106,7 @@ def pareto_frontier(points):
 
 def _read_first(path, prefix):
     try:
-        for line in pathlib.Path(path).read_text().splitlines():
+        for line in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
             if line.startswith(prefix):
                 return line.split(":", 1)[1].strip()
     except OSError:
