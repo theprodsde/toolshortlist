@@ -136,7 +136,8 @@ def main():
     pos = 0
     for subs in old_subs:
         for q in subs:
-            vec_of[q] = old_vecs[pos]; pos += 1
+            vec_of[q] = old_vecs[pos]
+            pos += 1
     for name in ("cold-clause-variants.npz", "cold-test-clauses.npz"):
         saved = np.load(CACHE / name, allow_pickle=True)
         vec_of.update(dict(zip(saved["texts"].tolist(), saved["vecs"])))
