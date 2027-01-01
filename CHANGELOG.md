@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Permission pre-filter + MCP gateway: `toolshortlist.policy`
+  (deny-by-default, deny-overrides-allow, tenant/principal/group/
+  namespace/tag/tool selectors, hashed-query audit) and
+  `toolshortlist.gateway` (`find_tool` partitions by policy before
+  ranking, `call_tool` re-decides at call time, unknown and
+  forbidden indistinguishable). 20 tests. Docs:
+  `docs/permissions-gateway.md`.
+
 - Docs: `docs/background.md` — market research (Claude/OpenAI/
   Gemini tool search), TC/SC/token tables at 1k-200k tools,
   honest verdict vs the market, wedge direction and dated
