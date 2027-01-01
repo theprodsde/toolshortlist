@@ -136,6 +136,18 @@ class RouteTrace:
     ann_used: bool = False
     ann_fallback: bool = False
     ann_fallback_reason: str = ""
+    # Cross-encoder rerank (E3). ``rerank_used`` is True only
+    # when a reranker actually rescored the head;
+    # ``rerank_candidates`` is how many permitted tools it saw.
+    # A reranker failure falls back to the retrieval order and
+    # is recorded, never silent.
+    rerank_used: bool = False
+    rerank_candidates: int = 0
+    rerank_fallback: bool = False
+    rerank_fallback_reason: str = ""
+    # Embedding fields actually indexed (E4 multi-vector);
+    # ("index",) is the single-vector default.
+    embedding_fields: tuple[str, ...] = ("index",)
 
 
 @dataclass(frozen=True)
@@ -341,3 +353,86 @@ class ColdConfig:
                    namespace_mmr_free=2,
                    mmr_head_k=10,
                    namespace_cap=5)
+
+
+@dataclass(frozen=True)
+class RerankConfig:
+    """Cross-encoder rerank of the retrieved head (E3).
+
+    ``depth`` bounds how many top candidates are rescored
+    (per clause, max-aggregated); ``weight`` is the additive
+    blend on min-max-normalised rerank scores, in the same
+    units as the retrieval score it stacks on. Defaults are
+    the dev-measured starting point, not a promotion: rerank
+    only runs when a reranker callable is injected, and the
+    dev evidence (docs/benchmarks/completeness-e3-e4.md)
+    decides whether it belongs in a candidate.
+    """
+
+    depth: int = 100
+    weight: float = 0.1
+
+    def __post_init__(self) -> None:
+        if self.depth < 1:
+            raise ValueError("rerank depth must be >= 1")
+        if self.weight < 0:
+            raise ValueError("rerank weight must be >= 0")
+
+
+# Fields a tool can be embedded as separate vectors (E4).
+MULTI_VECTOR_FIELDS = ("name", "description", "params", "index")
+
+
+@dataclass(frozen=True)
+class MultiVectorConfig:
+    """Multi-vector tool representation (E4).
+
+    Each field is embedded separately; a clause's cosine for a
+    tool combines the per-field cosines by ``combine``:
+    ``"max"`` (best field wins -- a parameter match is not
+    diluted by a weak description) or ``"weighted_mean"``
+    (``weights`` per field, normalised). Index size and query
+    scoring cost multiply by the field count; that cost is
+    measured in the benchmark doc, not assumed. Off by
+    default: without this config the router embeds the single
+    ``"index"`` field exactly as before.
+    """
+
+    fields: tuple[str, ...] = ("name", "description", "params")
+    combine: str = "max"
+    weights: tuple[float, ...] = ()
+
+    def __post_init__(self) -> None:
+        fields = tuple(self.fields)
+        if not fields:
+            raise ValueError("multi-vector fields must be non-empty")
+        unknown = [f for f in fields
+                   if f not in MULTI_VECTOR_FIELDS]
+        if unknown:
+            raise ValueError(
+                f"unknown multi-vector fields {unknown}; "
+                f"allowed {MULTI_VECTOR_FIELDS}")
+        if len(set(fields)) != len(fields):
+            raise ValueError("multi-vector fields must be unique")
+        if self.combine not in ("max", "weighted_mean"):
+            raise ValueError(
+                "combine must be 'max' or 'weighted_mean', "
+                f"got {self.combine!r}")
+        weights = tuple(float(w) for w in self.weights)
+        if weights:
+            if len(weights) != len(fields):
+                raise ValueError(
+                    "weights must match fields in length")
+            if any(w < 0 for w in weights) or not sum(weights):
+                raise ValueError(
+                    "weights must be >= 0 with positive sum")
+        object.__setattr__(self, "fields", fields)
+        object.__setattr__(self, "weights", weights)
+
+    @property
+    def normalised_weights(self) -> tuple[float, ...]:
+        if not self.weights:
+            return tuple(1.0 / len(self.fields)
+                         for _ in self.fields)
+        total = sum(self.weights)
+        return tuple(w / total for w in self.weights)

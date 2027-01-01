@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- E3/E4 completeness lanes implemented as optional default-off
+  seams + dev measurement record
+  (`docs/benchmarks/completeness-e3-e4.md`, raw JSON
+  `benchmarks/completeness_e34/results.json`, 10 fixture tests
+  in `tests/test_rerank_multivector.py`). **Neither promotes**
+  on MCP-Atlas dev n=150 (frozen test never scored):
+  cross-encoder rerank (ms-marco-MiniLM-L-6-v2, depth 50/100)
+  best ΔC@20 = 0 tasks vs candidate_v2 23/150, two negative
+  folds, rerank latency p50 1.36s/2.62s per task; multi-vector
+  name/description/params fields best ΔC@20 = -3 tasks,
+  deep-miss rate 0.2885 vs 0.2399 baseline. Code:
+  `toolshortlist.rerank` (`Reranker` protocol,
+  `FastEmbedCrossEncoder`, `toolshortlist[rerank]` extra),
+  `RerankConfig`/`MultiVectorConfig`, `params` embedding
+  field, router integration (cold pipeline reranks before
+  namespace-MMR/cap; policy pre-filter still first, reranker
+  only sees permitted texts; reranker failure falls back to
+  retrieval order, recorded in trace). `recommended()`
+  unchanged, no headline change, lanes closed as measured.
+
 - Benchmarks: head-to-head vs Anthropic-style BM25 tool search
   (`docs/benchmarks/head-to-head-anthropic-bm25.md`, harness +
   raw JSON under `benchmarks/head_to_head/`, 7 fixture tests in
