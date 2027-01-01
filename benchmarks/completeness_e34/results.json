@@ -1,0 +1,1263 @@
+{
+ "dataset": "MCP-Atlas dev only n=150, 331 tools; frozen test never scored",
+ "baselines": {
+  "recommended": {
+   "r10": 0.3785,
+   "r20": 0.5176,
+   "c20": 0.12,
+   "complete": 18
+  },
+  "candidate_v2": {
+   "r10": 0.3917,
+   "r20": 0.5184,
+   "c20": 0.1533,
+   "complete": 23
+  }
+ },
+ "promotion_bar": "C@20 +>=3 tasks over candidate_v2, R@10 drop <=0.01, <=1 negative fold; E3 latency, E4 deep-miss fall",
+ "e3_cross_encoder": {
+  "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+  "load_s": 0.8480679988861084,
+  "baselines": {
+   "recommended": [
+    0.378484126984127,
+    0.5176031746031746,
+    0.12,
+    18
+   ],
+   "candidate_v2": [
+    0.3917063492063492,
+    0.5183809523809525,
+    0.15333333333333332,
+    23
+   ]
+  },
+  "sanity_raw_order": [
+   {
+    "label": "entry raw order",
+    "r10": 0.364,
+    "r20": 0.5024,
+    "c20_complete": 18
+   },
+   {
+    "label": "rerank raw prompt top50",
+    "r10": 0.2365,
+    "r20": 0.3569,
+    "c20_complete": 5
+   },
+   {
+    "label": "rerank raw prompt top100",
+    "r10": 0.1846,
+    "r20": 0.3066,
+    "c20_complete": 4
+   }
+  ],
+  "latency_per_task": {
+   "prompt": {
+    "50": {
+     "n": 150,
+     "p50_ms": 1357.1,
+     "p99_ms": 5274.3,
+     "p99_9_ms": 11428.6,
+     "max_ms": 12309.5,
+     "mean_ms": 1530.9
+    },
+    "100": {
+     "n": 150,
+     "p50_ms": 2624.2,
+     "p99_ms": 9265.7,
+     "p99_9_ms": 20859.4,
+     "max_ms": 22709.5,
+     "mean_ms": 2976.4
+    }
+   }
+  },
+  "deep_miss": {
+   "50": {
+    "gold_beyond_depth": 226,
+    "tasks_all_gold_in_depth": 39
+   },
+   "100": {
+    "gold_beyond_depth": 148,
+    "tasks_all_gold_in_depth": 68
+   }
+  },
+  "best_by_selection": {
+   "v2": {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.1,
+    "selection": "v2",
+    "r10": 0.3926,
+    "r20": 0.5305,
+    "c20": 0.1533,
+    "complete": 23,
+    "delta_tasks_vs_v2": 0,
+    "r10_delta_vs_v2": 0.0009,
+    "fold_delta_tasks": [
+     1,
+     1,
+     0,
+     -1,
+     -1
+    ]
+   },
+   "rec": {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.05,
+    "selection": "rec",
+    "r10": 0.3785,
+    "r20": 0.5218,
+    "c20": 0.1133,
+    "complete": 17,
+    "delta_tasks_vs_v2": -6,
+    "r10_delta_vs_v2": -0.0132,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     -3,
+     -3
+    ]
+   }
+  },
+  "rows": [
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.05,
+    "selection": "v2",
+    "r10": 0.3853,
+    "r20": 0.5337,
+    "c20": 0.1467,
+    "complete": 22,
+    "delta_tasks_vs_v2": -1,
+    "r10_delta_vs_v2": -0.0064,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     0,
+     -1
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.05,
+    "selection": "rec",
+    "r10": 0.3768,
+    "r20": 0.5197,
+    "c20": 0.1133,
+    "complete": 17,
+    "delta_tasks_vs_v2": -6,
+    "r10_delta_vs_v2": -0.0149,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     -3,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.1,
+    "selection": "v2",
+    "r10": 0.3909,
+    "r20": 0.5288,
+    "c20": 0.1533,
+    "complete": 23,
+    "delta_tasks_vs_v2": 0,
+    "r10_delta_vs_v2": -0.0008,
+    "fold_delta_tasks": [
+     0,
+     1,
+     0,
+     0,
+     -1
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.1,
+    "selection": "rec",
+    "r10": 0.3757,
+    "r20": 0.5215,
+    "c20": 0.1133,
+    "complete": 17,
+    "delta_tasks_vs_v2": -6,
+    "r10_delta_vs_v2": -0.016,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     0,
+     -2,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.2,
+    "selection": "v2",
+    "r10": 0.3838,
+    "r20": 0.508,
+    "c20": 0.12,
+    "complete": 18,
+    "delta_tasks_vs_v2": -5,
+    "r10_delta_vs_v2": -0.008,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     0,
+     -1,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.2,
+    "selection": "rec",
+    "r10": 0.3657,
+    "r20": 0.5049,
+    "c20": 0.1,
+    "complete": 15,
+    "delta_tasks_vs_v2": -8,
+    "r10_delta_vs_v2": -0.026,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -3,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.3,
+    "selection": "v2",
+    "r10": 0.3485,
+    "r20": 0.4867,
+    "c20": 0.1,
+    "complete": 15,
+    "delta_tasks_vs_v2": -8,
+    "r10_delta_vs_v2": -0.0432,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -3,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.3,
+    "selection": "rec",
+    "r10": 0.346,
+    "r20": 0.49,
+    "c20": 0.0933,
+    "complete": 14,
+    "delta_tasks_vs_v2": -9,
+    "r10_delta_vs_v2": -0.0457,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -3,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.5,
+    "selection": "v2",
+    "r10": 0.3204,
+    "r20": 0.4624,
+    "c20": 0.0867,
+    "complete": 13,
+    "delta_tasks_vs_v2": -10,
+    "r10_delta_vs_v2": -0.0713,
+    "fold_delta_tasks": [
+     -1,
+     -1,
+     -1,
+     -3,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": 0.5,
+    "selection": "rec",
+    "r10": 0.3299,
+    "r20": 0.4541,
+    "c20": 0.08,
+    "complete": 12,
+    "delta_tasks_vs_v2": -11,
+    "r10_delta_vs_v2": -0.0618,
+    "fold_delta_tasks": [
+     -1,
+     -1,
+     -1,
+     -4,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": "pure",
+    "selection": "v2",
+    "r10": 0.226,
+    "r20": 0.3649,
+    "c20": 0.0533,
+    "complete": 8,
+    "delta_tasks_vs_v2": -15,
+    "r10_delta_vs_v2": -0.1657,
+    "fold_delta_tasks": [
+     -2,
+     -3,
+     -3,
+     -3,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 50,
+    "w": "pure",
+    "selection": "rec",
+    "r10": 0.2337,
+    "r20": 0.3587,
+    "c20": 0.0467,
+    "complete": 7,
+    "delta_tasks_vs_v2": -16,
+    "r10_delta_vs_v2": -0.158,
+    "fold_delta_tasks": [
+     -1,
+     -5,
+     -2,
+     -4,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.05,
+    "selection": "v2",
+    "r10": 0.387,
+    "r20": 0.534,
+    "c20": 0.1467,
+    "complete": 22,
+    "delta_tasks_vs_v2": -1,
+    "r10_delta_vs_v2": -0.0047,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     0,
+     -1
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.05,
+    "selection": "rec",
+    "r10": 0.3785,
+    "r20": 0.5218,
+    "c20": 0.1133,
+    "complete": 17,
+    "delta_tasks_vs_v2": -6,
+    "r10_delta_vs_v2": -0.0132,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     -3,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.1,
+    "selection": "v2",
+    "r10": 0.3926,
+    "r20": 0.5305,
+    "c20": 0.1533,
+    "complete": 23,
+    "delta_tasks_vs_v2": 0,
+    "r10_delta_vs_v2": 0.0009,
+    "fold_delta_tasks": [
+     1,
+     1,
+     0,
+     -1,
+     -1
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.1,
+    "selection": "rec",
+    "r10": 0.3754,
+    "r20": 0.5245,
+    "c20": 0.1133,
+    "complete": 17,
+    "delta_tasks_vs_v2": -6,
+    "r10_delta_vs_v2": -0.0163,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     0,
+     -2,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.2,
+    "selection": "v2",
+    "r10": 0.3768,
+    "r20": 0.5147,
+    "c20": 0.1333,
+    "complete": 20,
+    "delta_tasks_vs_v2": -3,
+    "r10_delta_vs_v2": -0.015,
+    "fold_delta_tasks": [
+     1,
+     -1,
+     0,
+     -2,
+     -1
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.2,
+    "selection": "rec",
+    "r10": 0.3643,
+    "r20": 0.5118,
+    "c20": 0.1,
+    "complete": 15,
+    "delta_tasks_vs_v2": -8,
+    "r10_delta_vs_v2": -0.0274,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -3,
+     -3
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.3,
+    "selection": "v2",
+    "r10": 0.3355,
+    "r20": 0.4767,
+    "c20": 0.1,
+    "complete": 15,
+    "delta_tasks_vs_v2": -8,
+    "r10_delta_vs_v2": -0.0562,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -4,
+     -2
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.3,
+    "selection": "rec",
+    "r10": 0.3451,
+    "r20": 0.4836,
+    "c20": 0.0933,
+    "complete": 14,
+    "delta_tasks_vs_v2": -9,
+    "r10_delta_vs_v2": -0.0466,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -3,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.5,
+    "selection": "v2",
+    "r10": 0.3139,
+    "r20": 0.4281,
+    "c20": 0.0733,
+    "complete": 11,
+    "delta_tasks_vs_v2": -12,
+    "r10_delta_vs_v2": -0.0778,
+    "fold_delta_tasks": [
+     -1,
+     -1,
+     -1,
+     -4,
+     -5
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": 0.5,
+    "selection": "rec",
+    "r10": 0.3222,
+    "r20": 0.4311,
+    "c20": 0.0733,
+    "complete": 11,
+    "delta_tasks_vs_v2": -12,
+    "r10_delta_vs_v2": -0.0695,
+    "fold_delta_tasks": [
+     -1,
+     -1,
+     -2,
+     -4,
+     -4
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": "pure",
+    "selection": "v2",
+    "r10": 0.1903,
+    "r20": 0.278,
+    "c20": 0.0133,
+    "complete": 2,
+    "delta_tasks_vs_v2": -21,
+    "r10_delta_vs_v2": -0.2014,
+    "fold_delta_tasks": [
+     -2,
+     -5,
+     -3,
+     -4,
+     -7
+    ]
+   },
+   {
+    "model": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mode": "prompt",
+    "depth": 100,
+    "w": "pure",
+    "selection": "rec",
+    "r10": 0.1867,
+    "r20": 0.2983,
+    "c20": 0.0267,
+    "complete": 4,
+    "delta_tasks_vs_v2": -19,
+    "r10_delta_vs_v2": -0.205,
+    "fold_delta_tasks": [
+     -1,
+     -5,
+     -3,
+     -4,
+     -6
+    ]
+   }
+  ]
+ },
+ "e4_multi_vector": {
+  "model": "Qwen/Qwen3-Embedding-0.6B-Q",
+  "dev_n": 150,
+  "tools": 331,
+  "desc_fallback": 13,
+  "params_fallback": 70,
+  "embed_seconds_993_texts": 910.6,
+  "mean_clauses_per_task": 4.9,
+  "results": [
+   {
+    "combo": "index alone (baseline)",
+    "selection": "candidate_v2",
+    "r10": 0.3917,
+    "r20": 0.5184,
+    "c20": 0.1533,
+    "complete": 23,
+    "gold_instances": 617,
+    "deep_miss_count": 148,
+    "deep_miss_rate": 0.2399,
+    "tasks_with_deep_miss": 82,
+    "median_gold_rank": 21.0,
+    "mean_gold_rank": 60.36,
+    "delta_tasks_vs_v2": 0,
+    "fold_delta_tasks": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "r10_delta_vs_v2": 0.0
+   },
+   {
+    "combo": "index alone (baseline)",
+    "selection": "recommended",
+    "r10": 0.3785,
+    "r20": 0.5176,
+    "c20": 0.12,
+    "complete": 18,
+    "gold_instances": 617,
+    "deep_miss_count": 148,
+    "deep_miss_rate": 0.2399,
+    "tasks_with_deep_miss": 82,
+    "median_gold_rank": 20.0,
+    "mean_gold_rank": 60.56
+   },
+   {
+    "combo": "name alone",
+    "selection": "candidate_v2",
+    "r10": 0.2716,
+    "r20": 0.372,
+    "c20": 0.06,
+    "complete": 9,
+    "gold_instances": 617,
+    "deep_miss_count": 229,
+    "deep_miss_rate": 0.3712,
+    "tasks_with_deep_miss": 98,
+    "median_gold_rank": 53.0,
+    "mean_gold_rank": 104.71,
+    "delta_tasks_vs_v2": -14,
+    "fold_delta_tasks": [
+     0,
+     -3,
+     -1,
+     -4,
+     -6
+    ],
+    "r10_delta_vs_v2": -0.1201
+   },
+   {
+    "combo": "name alone",
+    "selection": "recommended",
+    "r10": 0.2725,
+    "r20": 0.3749,
+    "c20": 0.06,
+    "complete": 9,
+    "gold_instances": 617,
+    "deep_miss_count": 229,
+    "deep_miss_rate": 0.3712,
+    "tasks_with_deep_miss": 98,
+    "median_gold_rank": 53.0,
+    "mean_gold_rank": 104.71
+   },
+   {
+    "combo": "desc alone",
+    "selection": "candidate_v2",
+    "r10": 0.306,
+    "r20": 0.3908,
+    "c20": 0.06,
+    "complete": 9,
+    "gold_instances": 617,
+    "deep_miss_count": 253,
+    "deep_miss_rate": 0.41,
+    "tasks_with_deep_miss": 109,
+    "median_gold_rank": 53.0,
+    "mean_gold_rank": 93.26,
+    "delta_tasks_vs_v2": -14,
+    "fold_delta_tasks": [
+     0,
+     -5,
+     -3,
+     -2,
+     -4
+    ],
+    "r10_delta_vs_v2": -0.0858
+   },
+   {
+    "combo": "desc alone",
+    "selection": "recommended",
+    "r10": 0.306,
+    "r20": 0.3825,
+    "c20": 0.0533,
+    "complete": 8,
+    "gold_instances": 617,
+    "deep_miss_count": 253,
+    "deep_miss_rate": 0.41,
+    "tasks_with_deep_miss": 109,
+    "median_gold_rank": 53.0,
+    "mean_gold_rank": 93.25
+   },
+   {
+    "combo": "params alone",
+    "selection": "candidate_v2",
+    "r10": 0.2771,
+    "r20": 0.3698,
+    "c20": 0.0533,
+    "complete": 8,
+    "gold_instances": 617,
+    "deep_miss_count": 225,
+    "deep_miss_rate": 0.3647,
+    "tasks_with_deep_miss": 107,
+    "median_gold_rank": 49.0,
+    "mean_gold_rank": 96.83,
+    "delta_tasks_vs_v2": -15,
+    "fold_delta_tasks": [
+     -1,
+     -2,
+     -3,
+     -4,
+     -5
+    ],
+    "r10_delta_vs_v2": -0.1146
+   },
+   {
+    "combo": "params alone",
+    "selection": "recommended",
+    "r10": 0.2707,
+    "r20": 0.3687,
+    "c20": 0.04,
+    "complete": 6,
+    "gold_instances": 617,
+    "deep_miss_count": 225,
+    "deep_miss_rate": 0.3647,
+    "tasks_with_deep_miss": 107,
+    "median_gold_rank": 49.0,
+    "mean_gold_rank": 96.8
+   },
+   {
+    "combo": "field max (n/d/p)",
+    "selection": "candidate_v2",
+    "r10": 0.3133,
+    "r20": 0.4299,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 211,
+    "deep_miss_rate": 0.342,
+    "tasks_with_deep_miss": 95,
+    "median_gold_rank": 34.0,
+    "mean_gold_rank": 92.08,
+    "delta_tasks_vs_v2": -8,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -1,
+     -3,
+     -3
+    ],
+    "r10_delta_vs_v2": -0.0785
+   },
+   {
+    "combo": "field max (n/d/p)",
+    "selection": "recommended",
+    "r10": 0.3129,
+    "r20": 0.4373,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 211,
+    "deep_miss_rate": 0.342,
+    "tasks_with_deep_miss": 95,
+    "median_gold_rank": 34.0,
+    "mean_gold_rank": 92.17
+   },
+   {
+    "combo": "field mean (n/d/p)",
+    "selection": "candidate_v2",
+    "r10": 0.2943,
+    "r20": 0.4115,
+    "c20": 0.08,
+    "complete": 12,
+    "gold_instances": 617,
+    "deep_miss_count": 225,
+    "deep_miss_rate": 0.3647,
+    "tasks_with_deep_miss": 99,
+    "median_gold_rank": 37.0,
+    "mean_gold_rank": 95.51,
+    "delta_tasks_vs_v2": -11,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -2,
+     -3,
+     -5
+    ],
+    "r10_delta_vs_v2": -0.0974
+   },
+   {
+    "combo": "field mean (n/d/p)",
+    "selection": "recommended",
+    "r10": 0.2956,
+    "r20": 0.4095,
+    "c20": 0.08,
+    "complete": 12,
+    "gold_instances": 617,
+    "deep_miss_count": 225,
+    "deep_miss_rate": 0.3647,
+    "tasks_with_deep_miss": 99,
+    "median_gold_rank": 37.0,
+    "mean_gold_rank": 95.56
+   },
+   {
+    "combo": "max4 (n/d/p/index)",
+    "selection": "candidate_v2",
+    "r10": 0.3362,
+    "r20": 0.4647,
+    "c20": 0.1267,
+    "complete": 19,
+    "gold_instances": 617,
+    "deep_miss_count": 173,
+    "deep_miss_rate": 0.2804,
+    "tasks_with_deep_miss": 83,
+    "median_gold_rank": 27.0,
+    "mean_gold_rank": 70.43,
+    "delta_tasks_vs_v2": -4,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     0,
+     -3,
+     0
+    ],
+    "r10_delta_vs_v2": -0.0556
+   },
+   {
+    "combo": "max4 (n/d/p/index)",
+    "selection": "recommended",
+    "r10": 0.3338,
+    "r20": 0.4639,
+    "c20": 0.1133,
+    "complete": 17,
+    "gold_instances": 617,
+    "deep_miss_count": 173,
+    "deep_miss_rate": 0.2804,
+    "tasks_with_deep_miss": 83,
+    "median_gold_rank": 27.0,
+    "mean_gold_rank": 70.62
+   },
+   {
+    "combo": "mean4 (n/d/p/index)",
+    "selection": "candidate_v2",
+    "r10": 0.3159,
+    "r20": 0.4447,
+    "c20": 0.0933,
+    "complete": 14,
+    "gold_instances": 617,
+    "deep_miss_count": 198,
+    "deep_miss_rate": 0.3209,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 31.0,
+    "mean_gold_rank": 86.4,
+    "delta_tasks_vs_v2": -9,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -2,
+     -3,
+     -3
+    ],
+    "r10_delta_vs_v2": -0.0758
+   },
+   {
+    "combo": "mean4 (n/d/p/index)",
+    "selection": "recommended",
+    "r10": 0.3135,
+    "r20": 0.4489,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 198,
+    "deep_miss_rate": 0.3209,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 32.0,
+    "mean_gold_rank": 86.42
+   },
+   {
+    "combo": "w desc-heavy .15/.45/.15/.25",
+    "selection": "candidate_v2",
+    "r10": 0.3219,
+    "r20": 0.4275,
+    "c20": 0.08,
+    "complete": 12,
+    "gold_instances": 617,
+    "deep_miss_count": 198,
+    "deep_miss_rate": 0.3209,
+    "tasks_with_deep_miss": 92,
+    "median_gold_rank": 34.0,
+    "mean_gold_rank": 84.7,
+    "delta_tasks_vs_v2": -11,
+    "fold_delta_tasks": [
+     -1,
+     -3,
+     -2,
+     -3,
+     -2
+    ],
+    "r10_delta_vs_v2": -0.0698
+   },
+   {
+    "combo": "w desc-heavy .15/.45/.15/.25",
+    "selection": "recommended",
+    "r10": 0.3216,
+    "r20": 0.4301,
+    "c20": 0.0867,
+    "complete": 13,
+    "gold_instances": 617,
+    "deep_miss_count": 198,
+    "deep_miss_rate": 0.3209,
+    "tasks_with_deep_miss": 92,
+    "median_gold_rank": 33.0,
+    "mean_gold_rank": 84.7
+   },
+   {
+    "combo": "w name-heavy .40/.25/.10/.25",
+    "selection": "candidate_v2",
+    "r10": 0.3094,
+    "r20": 0.4389,
+    "c20": 0.0867,
+    "complete": 13,
+    "gold_instances": 617,
+    "deep_miss_count": 204,
+    "deep_miss_rate": 0.3306,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 31.0,
+    "mean_gold_rank": 88.79,
+    "delta_tasks_vs_v2": -10,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -2,
+     -3,
+     -4
+    ],
+    "r10_delta_vs_v2": -0.0823
+   },
+   {
+    "combo": "w name-heavy .40/.25/.10/.25",
+    "selection": "recommended",
+    "r10": 0.3122,
+    "r20": 0.4463,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 204,
+    "deep_miss_rate": 0.3306,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 31.0,
+    "mean_gold_rank": 88.8
+   },
+   {
+    "combo": "w params-heavy .15/.30/.30/.25",
+    "selection": "candidate_v2",
+    "r10": 0.326,
+    "r20": 0.4483,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 190,
+    "deep_miss_rate": 0.3079,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 30.0,
+    "mean_gold_rank": 83.76,
+    "delta_tasks_vs_v2": -8,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -2,
+     -2,
+     -3
+    ],
+    "r10_delta_vs_v2": -0.0657
+   },
+   {
+    "combo": "w params-heavy .15/.30/.30/.25",
+    "selection": "recommended",
+    "r10": 0.3256,
+    "r20": 0.4427,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 190,
+    "deep_miss_rate": 0.3079,
+    "tasks_with_deep_miss": 89,
+    "median_gold_rank": 30.0,
+    "mean_gold_rank": 83.82
+   },
+   {
+    "combo": "w index-heavy .10/.20/.10/.60",
+    "selection": "candidate_v2",
+    "r10": 0.3427,
+    "r20": 0.4698,
+    "c20": 0.1133,
+    "complete": 17,
+    "gold_instances": 617,
+    "deep_miss_count": 172,
+    "deep_miss_rate": 0.2788,
+    "tasks_with_deep_miss": 85,
+    "median_gold_rank": 25.0,
+    "mean_gold_rank": 74.41,
+    "delta_tasks_vs_v2": -6,
+    "fold_delta_tasks": [
+     0,
+     -2,
+     -1,
+     -2,
+     -1
+    ],
+    "r10_delta_vs_v2": -0.049
+   },
+   {
+    "combo": "w index-heavy .10/.20/.10/.60",
+    "selection": "recommended",
+    "r10": 0.3395,
+    "r20": 0.4839,
+    "c20": 0.1067,
+    "complete": 16,
+    "gold_instances": 617,
+    "deep_miss_count": 172,
+    "deep_miss_rate": 0.2788,
+    "tasks_with_deep_miss": 85,
+    "median_gold_rank": 26.0,
+    "mean_gold_rank": 74.4
+   },
+   {
+    "combo": "w balanced .20/.30/.20/.30",
+    "selection": "candidate_v2",
+    "r10": 0.3209,
+    "r20": 0.4427,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 188,
+    "deep_miss_rate": 0.3047,
+    "tasks_with_deep_miss": 86,
+    "median_gold_rank": 30.0,
+    "mean_gold_rank": 84.69,
+    "delta_tasks_vs_v2": -8,
+    "fold_delta_tasks": [
+     1,
+     -2,
+     -2,
+     -2,
+     -3
+    ],
+    "r10_delta_vs_v2": -0.0708
+   },
+   {
+    "combo": "w balanced .20/.30/.20/.30",
+    "selection": "recommended",
+    "r10": 0.3247,
+    "r20": 0.4473,
+    "c20": 0.1,
+    "complete": 15,
+    "gold_instances": 617,
+    "deep_miss_count": 188,
+    "deep_miss_rate": 0.3047,
+    "tasks_with_deep_miss": 86,
+    "median_gold_rank": 30.0,
+    "mean_gold_rank": 84.67
+   },
+   {
+    "combo": "w no-index desc .20/.60/.20/0",
+    "selection": "candidate_v2",
+    "r10": 0.2986,
+    "r20": 0.4016,
+    "c20": 0.0733,
+    "complete": 11,
+    "gold_instances": 617,
+    "deep_miss_count": 228,
+    "deep_miss_rate": 0.3695,
+    "tasks_with_deep_miss": 102,
+    "median_gold_rank": 45.0,
+    "mean_gold_rank": 92.68,
+    "delta_tasks_vs_v2": -12,
+    "fold_delta_tasks": [
+     0,
+     -4,
+     -2,
+     -2,
+     -4
+    ],
+    "r10_delta_vs_v2": -0.0931
+   },
+   {
+    "combo": "w no-index desc .20/.60/.20/0",
+    "selection": "recommended",
+    "r10": 0.3039,
+    "r20": 0.3985,
+    "c20": 0.0733,
+    "complete": 11,
+    "gold_instances": 617,
+    "deep_miss_count": 228,
+    "deep_miss_rate": 0.3695,
+    "tasks_with_deep_miss": 102,
+    "median_gold_rank": 45.0,
+    "mean_gold_rank": 92.71
+   },
+   {
+    "combo": "index+max(fields) a=0.25",
+    "selection": "candidate_v2",
+    "r10": 0.3639,
+    "r20": 0.5025,
+    "c20": 0.12,
+    "complete": 18,
+    "gold_instances": 617,
+    "deep_miss_count": 166,
+    "deep_miss_rate": 0.269,
+    "tasks_with_deep_miss": 83,
+    "median_gold_rank": 24.0,
+    "mean_gold_rank": 68.5,
+    "delta_tasks_vs_v2": -5,
+    "fold_delta_tasks": [
+     0,
+     -1,
+     -1,
+     -1,
+     -2
+    ],
+    "r10_delta_vs_v2": -0.0278
+   },
+   {
+    "combo": "index+max(fields) a=0.25",
+    "selection": "recommended",
+    "r10": 0.3648,
+    "r20": 0.4967,
+    "c20": 0.1133,
+    "complete": 17,
+    "gold_instances": 617,
+    "deep_miss_count": 166,
+    "deep_miss_rate": 0.269,
+    "tasks_with_deep_miss": 83,
+    "median_gold_rank": 25.0,
+    "mean_gold_rank": 68.64
+   },
+   {
+    "combo": "index+max(fields) a=0.50",
+    "selection": "candidate_v2",
+    "r10": 0.3382,
+    "r20": 0.4919,
+    "c20": 0.1333,
+    "complete": 20,
+    "gold_instances": 617,
+    "deep_miss_count": 178,
+    "deep_miss_rate": 0.2885,
+    "tasks_with_deep_miss": 85,
+    "median_gold_rank": 25.0,
+    "mean_gold_rank": 75.91,
+    "delta_tasks_vs_v2": -3,
+    "fold_delta_tasks": [
+     1,
+     0,
+     -1,
+     -1,
+     -2
+    ],
+    "r10_delta_vs_v2": -0.0535
+   },
+   {
+    "combo": "index+max(fields) a=0.50",
+    "selection": "recommended",
+    "r10": 0.3425,
+    "r20": 0.4836,
+    "c20": 0.1267,
+    "complete": 19,
+    "gold_instances": 617,
+    "deep_miss_count": 178,
+    "deep_miss_rate": 0.2885,
+    "tasks_with_deep_miss": 85,
+    "median_gold_rank": 26.0,
+    "mean_gold_rank": 76.04
+   }
+  ],
+  "verdict": {
+   "best_combo": "index+max(fields) a=0.50",
+   "c20_delta_tasks": -3,
+   "bar_c20_plus3": false,
+   "r10_delta": -0.0535,
+   "bar_r10_drop_le_0.01": false,
+   "fold_delta_tasks": [
+    1,
+    0,
+    -1,
+    -1,
+    -2
+   ],
+   "negative_folds": 3,
+   "bar_at_most_one_negative_fold": false,
+   "deep_miss_rate_best": 0.2885,
+   "deep_miss_rate_baseline_v2": 0.2399,
+   "bar_deep_miss_falls": false,
+   "promote": false
+  },
+  "index_size": {
+   "dim": 1024,
+   "tools": 331,
+   "bytes_per_vector_set_float32": 1355776,
+   "index_only_MB": 1.356,
+   "fields_only_3x_MB": 4.067,
+   "fields_plus_index_4x_MB": 5.423,
+   "multiplier_fields_only": 3,
+   "multiplier_with_index": 4,
+   "float16_with_index_MB": 2.712
+  },
+  "query_scoring_timing": {
+   "1 matrix (index)": {
+    "shape": "331x1024",
+    "ms_per_query_4clauses": 2.7985
+   },
+   "3 matrices (fields)": {
+    "shape": "331x1024 + 331x1024 + 331x1024",
+    "ms_per_query_4clauses": 4.0479
+   },
+   "4 matrices (fields+index)": {
+    "shape": "331x1024 + 331x1024 + 331x1024 + 331x1024",
+    "ms_per_query_4clauses": 6.6014
+   },
+   "4 stacked as one (1324x1024)": {
+    "shape": "1324x1024",
+    "ms_per_query_4clauses": 5.3549
+   }
+  }
+ },
+ "verdict": "Neither promotes. Optional seams ship default-off; recommended() unchanged."
+}

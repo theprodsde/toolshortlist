@@ -51,8 +51,18 @@ from typing import Any, Protocol
 from .bm25 import K1, B, Bm25Index
 from .catalogue import Catalogue
 from .embedding import Embedder, normalize, validate_vectors
-from .models import ColdConfig, PriorConfig, RouteResult, RouteTrace, ScoredTool, UsageHistory
+from .models import (
+    ColdConfig,
+    MultiVectorConfig,
+    PriorConfig,
+    RerankConfig,
+    RouteResult,
+    RouteTrace,
+    ScoredTool,
+    UsageHistory,
+)
 from .policy import PolicyEngine, Principal
+from .rerank import Reranker, minmax, validate_rerank_scores
 from .text import decompose_query, field_text, index_text, split_name, tokenize
 
 logger = logging.getLogger(__name__)
@@ -107,6 +117,10 @@ class _Scope:
     ann_used: bool = False
     ann_fallback: bool = False
     ann_fallback_reason: str = ""
+    rerank_used: bool = False
+    rerank_candidates: int = 0
+    rerank_fallback: bool = False
+    rerank_fallback_reason: str = ""
 
 
 class Router:
@@ -126,7 +140,11 @@ class Router:
                  policy: PolicyEngine | None = None,
                  ann_index_factory: Callable[[], AnnBackend]
                  | None = None,
-                 ann_candidate_k: int | None = None) -> None:
+                 ann_candidate_k: int | None = None,
+                 reranker: Reranker | None = None,
+                 rerank_config: RerankConfig | None = None,
+                 multi_vector_config: MultiVectorConfig
+                 | None = None) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(
                 f"strategy must be one of {STRATEGIES}, got {strategy!r}")
@@ -153,6 +171,24 @@ class Router:
                 "cold_config requires an embedder (its stages are "
                 "calibrated on embedding cosine scores)")
         self.policy = policy
+        self.reranker = reranker
+        if rerank_config is not None and reranker is None:
+            raise ValueError(
+                "rerank_config requires a reranker callable; "
+                "config alone would silently not rerank")
+        if reranker is not None and not callable(reranker):
+            raise TypeError("reranker must be callable")
+        self.rerank_config = rerank_config or RerankConfig()
+        self.multi_vector_config = multi_vector_config
+        if multi_vector_config is not None:
+            if embedder is None:
+                raise ValueError(
+                    "multi_vector_config requires an embedder")
+            if tuple(embedding_fields) != ("index",):
+                raise ValueError(
+                    "pass fields via multi_vector_config or "
+                    "embedding_fields, not both")
+            embedding_fields = multi_vector_config.fields
         self.ann_candidate_k = ann_candidate_k
         self._validate_ann_config(ann_index_factory, embedder)
         self._ann_index_factory = ann_index_factory
@@ -384,6 +420,9 @@ class Router:
             else:
                 candidates, score_kind = self._rank(
                     subqueries, excluded, scope)
+        if self.reranker is not None and candidates:
+            candidates = self._apply_rerank(
+                subqueries, candidates, scope)
         candidates, injected = self._apply_prior_boost(
             candidates, excluded, context, scope)
         chosen, skipped = self._apply_budget(candidates, top_k, limit)
@@ -426,7 +465,12 @@ class Router:
                            else len(scope.allowed)),
             ann_used=scope.ann_used,
             ann_fallback=scope.ann_fallback,
-            ann_fallback_reason=scope.ann_fallback_reason)
+            ann_fallback_reason=scope.ann_fallback_reason,
+            rerank_used=scope.rerank_used,
+            rerank_candidates=scope.rerank_candidates,
+            rerank_fallback=scope.rerank_fallback,
+            rerank_fallback_reason=scope.rerank_fallback_reason,
+            embedding_fields=tuple(self.embedding_fields))
         return RouteResult(tools=tools, trace=trace)
 
     def _make_scope(self, principal: Principal | None, top_k: int,
@@ -627,6 +671,10 @@ class Router:
                     amount = cfg.search_boost
             boost.append(amount)
         final = [blended[i] + boost[i] for i in range(n)]
+        rerank_signals: dict[int, dict[str, float]] = {}
+        if self.reranker is not None:
+            final, rerank_signals = self._rerank_scores(
+                subqueries, final, live, scope)
         # Greedy namespace-MMR for the head, plain order for rest.
         # With mmr_head_k set, MMR orders only the head; the tail
         # fills by final score subject to namespace_cap (see
@@ -676,6 +724,7 @@ class Router:
             "namespace_shortlist_count": (
                 counts[self.catalogue.tools[i].namespace]
                 if i in chosen_set else 0),
+            **rerank_signals.get(i, {}),
         }) for i in chosen + rest]
         return out, "cold_clause_max_embedding"
 
@@ -829,9 +878,102 @@ class Router:
         for i in pool:
             cosines = [sum(q * d for q, d in zip(qvec, field[i]))
                        for field in self._doc_vectors]
-            scored.append((i, sum(cosines) / len(cosines)))
+            scored.append((i, self._combine_cosines(cosines)))
         return sorted(scored, key=lambda kv: (
             -kv[1], self.catalogue.tools[kv[0]].id))
+
+    def _combine_cosines(self, cosines: Sequence[float]) -> float:
+        """Per-field cosine combination (E4). Without a
+        multi-vector config this is the historical mean over
+        ``embedding_fields``; with one, max or weighted mean
+        per the config."""
+        cfg = self.multi_vector_config
+        if cfg is None:
+            return sum(cosines) / len(cosines)
+        if cfg.combine == "max":
+            return max(cosines)
+        return sum(w * c for w, c in
+                   zip(cfg.normalised_weights, cosines))
+
+    def _rerank_head(self, subqueries: Sequence[str],
+                     head: Sequence[int], scope: _Scope
+                     ) -> dict[int, float] | None:
+        """Cross-encoder scores for ``head`` tool indices,
+        max-aggregated over clauses. ``None`` on reranker
+        failure (fallback recorded on scope; retrieval order
+        then serves unchanged). Only permitted tools are ever
+        in ``head`` -- callers build it from ranked candidates
+        or the cold live set, both post-policy."""
+        assert self.reranker is not None
+        texts = [index_text(self.catalogue.tools[i]) for i in head]
+        try:
+            best: dict[int, float] = {}
+            for sub in subqueries:
+                scores = validate_rerank_scores(
+                    self.reranker(sub, texts), len(texts))
+                for i, score in zip(head, scores):
+                    if i not in best or score > best[i]:
+                        best[i] = score
+        except Exception as exc:  # fallback is the contract
+            scope.rerank_fallback = True
+            scope.rerank_fallback_reason = type(exc).__name__
+            logger.warning(
+                "reranker failed (%s); keeping retrieval order",
+                scope.rerank_fallback_reason)
+            return None
+        scope.rerank_used = True
+        scope.rerank_candidates = len(head)
+        return best
+
+    def _rerank_scores(self, subqueries: Sequence[str],
+                       final: list[float], live: list[int],
+                       scope: _Scope
+                       ) -> tuple[list[float],
+                                  dict[int, dict[str, float]]]:
+        """Blend rerank into cold ``final`` scores in place of
+        the head: top-``depth`` by final score get
+        ``+ weight * minmax(rerank)``; the tail is untouched,
+        so a reranker cannot promote a tool retrieval ranked
+        below the depth (that ceiling is measured, E3)."""
+        cfg = self.rerank_config
+        head = sorted(live, key=lambda i: (
+            -final[i], self.catalogue.tools[i].id))[:cfg.depth]
+        raw = self._rerank_head(subqueries, head, scope)
+        if raw is None:
+            return final, {}
+        normalised = minmax([raw[i] for i in head])
+        signals: dict[int, dict[str, float]] = {}
+        out = list(final)
+        for i, norm in zip(head, normalised):
+            out[i] = final[i] + cfg.weight * norm
+            signals[i] = {"rerank_score": raw[i],
+                          "rerank_blend": cfg.weight * norm}
+        return out, signals
+
+    def _apply_rerank(self, subqueries: Sequence[str],
+                      candidates: list[_Candidate],
+                      scope: _Scope) -> list[_Candidate]:
+        """Non-cold rerank: rescore the top-``depth`` ranked
+        candidates, blend, re-sort the head; tail order and
+        scores are preserved after it."""
+        if self.cold_config is not None:
+            return candidates  # cold path reranks pre-MMR
+        cfg = self.rerank_config
+        head = candidates[:cfg.depth]
+        raw = self._rerank_head(
+            subqueries, [i for i, _, _ in head], scope)
+        if raw is None:
+            return candidates
+        normalised = minmax([raw[i] for i, _, _ in head])
+        rescored = [
+            (i, score + cfg.weight * norm,
+             {**signals, "rerank_score": raw[i],
+              "rerank_blend": cfg.weight * norm})
+            for (i, score, signals), norm
+            in zip(head, normalised)]
+        rescored.sort(key=lambda c: (
+            -c[1], self.catalogue.tools[c[0]].id))
+        return rescored + candidates[cfg.depth:]
 
     def _hybrid_rank(self, query: str,
                      scope: _Scope) -> list[_Candidate]:

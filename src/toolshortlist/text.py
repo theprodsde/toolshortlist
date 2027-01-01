@@ -81,6 +81,15 @@ def field_text(tool: Tool, field: str) -> str:
                 f"{' '.join(split_name(tool.name))}").strip()
     if field == "description":
         return tool.description or " ".join(split_name(tool.name))
+    if field == "params":
+        # Parameter names + descriptions only: the field that
+        # matches a clause naming the data it has ("with a
+        # repository and issue number") even when the tool
+        # description never says it that way. Tools without
+        # parameters fall back to their name so the vector is
+        # never empty text.
+        return (" ".join(_schema_param_text(tool))
+                or " ".join(split_name(tool.name)))
     if field == "index":
         return index_text(tool)
     raise ValueError(f"unknown embedding field {field!r}")

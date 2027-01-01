@@ -25,6 +25,8 @@ dependencies = []
 # Optional local embedder. The core package is stdlib-only; any
 # callable texts -> vectors can be injected instead.
 embedding = ["sentence-transformers>=2.2"]
+# Optional cross-encoder reranker (E3); core stays stdlib-only.
+rerank = ["fastembed>=0.3"]
 dev = ["pytest>=7", "ruff>=0.8", "mypy>=1.11"]
 
 [project.urls]
@@ -67,5 +69,5 @@ show_error_codes = true
 pretty = true
 
 [[tool.mypy.overrides]]
-module = ["sentence_transformers.*", "numpy.*", "hnswlib"]
+module = ["sentence_transformers.*", "fastembed.*"]
 ignore_missing_imports = true

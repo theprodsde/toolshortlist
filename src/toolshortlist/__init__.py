@@ -18,7 +18,9 @@ from .catalogue import Catalogue
 from .embedding import Embedder, SentenceTransformerEmbedder
 from .models import (
                      ColdConfig,
+                     MultiVectorConfig,
                      PriorConfig,
+                     RerankConfig,
                      RouteResult,
                      RouteTrace,
                      ScoredTool,
@@ -27,6 +29,7 @@ from .models import (
                      estimate_tokens,
 )
 from .policy import Effect, PolicyEngine, PolicyRule, Principal
+from .rerank import FastEmbedCrossEncoder, Reranker
 from .router import Router
 from .text import decompose_query
 
@@ -35,6 +38,10 @@ __version__ = "0.1.0"
 __all__ = [
     "Catalogue",
     "ColdConfig",
+    "MultiVectorConfig",
+    "RerankConfig",
+    "Reranker",
+    "FastEmbedCrossEncoder",
     "Effect",
     "PolicyEngine",
     "PolicyRule",

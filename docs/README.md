@@ -37,6 +37,10 @@ Benchmark evidence (public data, losses included):
   recommended() unchanged, bar not met
 - [Completeness E1/E2 record](benchmarks/completeness-e1-e2.md)
   — dev ablation, neither lane clears the +3 bar, lanes closed
+- [Completeness E3/E4 record](benchmarks/completeness-e3-e4.md)
+  — dev cross-encoder rerank (Δ0 tasks, seconds/task) and
+  multi-vector fields (Δ-3, deep-miss rises): neither promotes,
+  seams ship default-off, lanes closed as measured
 - [Head-to-head vs Anthropic-style BM25](benchmarks/head-to-head-anthropic-bm25.md)
   — dev n=150, reimplementation not the Anthropic product;
   core BM25 ties/loses, cold embedding wins at ~250x latency
