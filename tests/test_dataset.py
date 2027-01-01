@@ -1,8 +1,11 @@
 # Copyright 2026 Karan Gehlod / TheProdSDE
 # SPDX-License-Identifier: Apache-2.0
-import json, pathlib, unittest
+import json
+import pathlib
+import unittest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-def load(p): return json.loads((ROOT/p).read_text())
+def load(p): return json.loads((ROOT/p).read_text(encoding="utf-8"))
 class Dataset(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -30,6 +30,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "src"))
 import numpy as np  # noqa: E402
 import phasec  # noqa: E402
 from run_mcpatlas_baselines import load  # noqa: E402
+
 from toolshortlist import Catalogue  # noqa: E402
 from toolshortlist.text import index_text  # noqa: E402
 
@@ -127,7 +128,7 @@ def history_scores(base, train_tasks, ids, seed_top=10):
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     tasks, tools, snapshot_sha = load()
-    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tasks}
     dev = [by_id[i] for i in split["dev"]]
     test = [by_id[i] for i in split["test"]]
@@ -189,7 +190,7 @@ def main():
         print(label, f"{time.time() - started:.0f}s", flush=True)
     out = ROOT / "data" / "mcpatlas_phase_d.json"
     if out.exists():
-        prior = json.loads(out.read_text())
+        prior = json.loads(out.read_text(encoding="utf-8"))
         prior["arms"].update(results["arms"])
         results = prior
     out.write_text(json.dumps(results, indent=1))

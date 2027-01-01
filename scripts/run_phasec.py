@@ -113,7 +113,7 @@ def main():
     tool_ids = [t["id"] for t in tools]
     servers_of = {t["id"]: t["server"] for t in tools}
     tool_tokens = {t["id"]: mcpatlas.schema_tokens(t) for t in tools}
-    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tasks}
     dev = [by_id[i] for i in split["dev"]]
     test = [by_id[i] for i in split["test"]]

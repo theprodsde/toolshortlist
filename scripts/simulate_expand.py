@@ -46,6 +46,7 @@ import numpy as np  # noqa: E402
 import phasec  # noqa: E402
 from run_mcpatlas_baselines import load  # noqa: E402
 from run_phase_d import CACHE, DISC_BOOST, DISC_TOP_N, MODELS  # noqa: E402
+
 from toolshortlist import Catalogue  # noqa: E402
 from toolshortlist.text import index_text  # noqa: E402
 
@@ -228,7 +229,7 @@ def paired_bootstrap_ci(rows_a, rows_b, metric="complete",
 def main():
     global IDS
     tasks_all, tools, _ = load()
-    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tasks_all}
     dev_raw = [by_id[i] for i in split["dev"]]
     test_raw = [by_id[i] for i in split["test"]]

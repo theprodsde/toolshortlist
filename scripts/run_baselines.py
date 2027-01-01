@@ -467,12 +467,12 @@ def main():
                         format="%(levelname)s %(message)s")
     tools = []
     for name in ("synthetic_catalogue.json", "github_mcp_catalogue.json"):
-        tools += json.loads((ROOT / "data" / name).read_text())["tools"]
+        tools += json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))["tools"]
     query_sets = {}
     for set_name, fname in (("dev", "queries_dev.json"),
                             ("hard_dev", "queries_hard_dev.json")):
         query_sets[set_name] = json.loads(
-            (ROOT / "data" / fname).read_text())["queries"]
+            (ROOT / "data" / fname).read_text(encoding="utf-8"))["queries"]
     combined = query_sets["dev"] + query_sets["hard_dev"]
     query_sets["dev_plus_hard_dev"] = combined
     results = run_evaluation(tools, query_sets,
@@ -484,7 +484,7 @@ def main():
     (ROOT / "data" / "baselines_dev.json").write_text(
         json.dumps(results, indent=1, sort_keys=True) + "\n")
     report_path = ROOT / "docs" / "phase2-baselines.md"
-    existing = report_path.read_text() if report_path.exists() else ""
+    existing = report_path.read_text(encoding="utf-8") if report_path.exists() else ""
     report_path.write_text(
         merge_interpretation(render_markdown(results), existing))
     for set_name, strategies in results["sets"].items():

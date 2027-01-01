@@ -10,7 +10,14 @@ schema_tokens = ceil(len(utf8(json(name+description+input_schema)))/4),
 a documented estimator applied identically to both catalogues; it is
 NOT a model tokenizer count (see docs/dataset.md).
 """
-import argparse, hashlib, json, math, pathlib, random, re, sys
+import argparse
+import hashlib
+import json
+import math
+import pathlib
+import random
+import re
+import sys
 
 SEED = 20261220
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -103,7 +110,7 @@ def synthetic_tools():
     return capped
 
 def github_tools(readme_path, commit):
-    text = pathlib.Path(readme_path).read_text()
+    text = pathlib.Path(readme_path).read_text(encoding="utf-8")
     section = text.split("<!-- START AUTOMATED TOOLS -->")[1].split("<!-- END AUTOMATED TOOLS -->")[0]
     toolset = None
     tools, current = [], None
@@ -211,7 +218,8 @@ def main():
     args = ap.parse_args()
     syn, gh = synthetic_tools(), github_tools(args.github_readme, args.github_commit)
     dev, held = build_queries(syn, gh)
-    data = ROOT / "data"; data.mkdir(exist_ok=True)
+    data = ROOT / "data"
+    data.mkdir(exist_ok=True)
     docs = {
         "synthetic_catalogue.json": catalogue_doc(syn, source="synthetic",
             seed=SEED, generated_by="scripts/generate_dataset.py",

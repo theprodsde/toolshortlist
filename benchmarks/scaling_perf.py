@@ -66,11 +66,11 @@ def measure_arm(name, rank, prompts, index_bytes, extra_tokens,
 
 def newly_run_latency(root):
     catalogue = json.loads(
-        (root / "data/github_mcp_catalogue.json").read_text())
+        (root / "data/github_mcp_catalogue.json").read_text(encoding="utf-8"))
     tools = catalogue["tools"]
     pool_ids = {t["id"] for t in tools}
     prompts = [q["text"] for q in json.loads(
-        (root / "data/queries_dev.json").read_text())["queries"]
+        (root / "data/queries_dev.json").read_text(encoding="utf-8"))["queries"]
         if len(q["expected_tools"]) == 1
         and q["expected_tools"][0] in pool_ids]
     prompts.sort()
@@ -83,7 +83,7 @@ def newly_run_latency(root):
 
 def recorded_latency(root):
     data = json.loads(
-        (root / "data/mcpatlas_phasec_latency.json").read_text())
+        (root / "data/mcpatlas_phasec_latency.json").read_text(encoding="utf-8"))
     entries = []
     for name, rec in data.items():
         entries.append({

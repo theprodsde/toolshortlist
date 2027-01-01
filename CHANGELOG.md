@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+- CI first-run fixes: ruff clean, mypy clean, explicit
+  UTF-8 reads for Windows.
+- Terminal demo in README: animated SVG + asciinema cast
+  generated from a real routing run on the 98-tool catalogue
+  (mean shortlist ~1,483 vs ~18,955 flat tokens), with
+  `docs/assets/generate_terminal_demo.py` to regenerate.
+
 - Measured-results clarity: canonical `docs/results.md` with
   best-by-mode tables (core BM25+aliases R@10 0.167/C@20 0.020
   vs embedding cold 0.3746/0.1057, MCP-Atlas test n=350;

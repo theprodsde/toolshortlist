@@ -114,9 +114,9 @@ def main():
     template = OUT / "mcp_server_template.json"
     if not template.exists():
         raise SystemExit("run scripts/download_mcpatlas.py first")
-    servers = json.loads(template.read_text())["mcpServers"]
+    servers = json.loads(template.read_text(encoding="utf-8"))["mcpServers"]
     dest = OUT / "schemas.json"
-    results = json.loads(dest.read_text()) if dest.exists() else {}
+    results = json.loads(dest.read_text(encoding="utf-8")) if dest.exists() else {}
     failures = {}
     for name, cfg in servers.items():
         if results.get(name):

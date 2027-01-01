@@ -24,6 +24,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "src"))
 import numpy as np  # noqa: E402
 import phasec  # noqa: E402
 from run_mcpatlas_baselines import load  # noqa: E402
+
 from toolshortlist import Catalogue, ColdConfig, Router, Tool  # noqa
 from toolshortlist.text import decompose_query, index_text  # noqa
 
@@ -39,7 +40,7 @@ def main():
         raise SystemExit(f"{OUT.name} exists; test already "
                          "confirmed once, refusing to re-run")
     tasks, tools, _ = load()
-    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+    split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
     by_id = {t["id"]: t for t in tasks}
     dev = [by_id[i] for i in split["dev"]]
     test = [by_id[i] for i in split["test"]]

@@ -46,6 +46,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "src"))
 import numpy as np  # noqa: E402
 import phasec  # noqa: E402
 from run_mcpatlas_baselines import load  # noqa: E402
+
 from toolshortlist import Catalogue  # noqa: E402
 from toolshortlist.bm25 import Bm25Index  # noqa: E402
 from toolshortlist.text import index_text  # noqa: E402
@@ -59,7 +60,7 @@ class DevData:
 
     def __init__(self):
         tasks, self.tools, _ = load()
-        split = json.loads((ROOT / "data/mcpatlas_split.json").read_text())
+        split = json.loads((ROOT / "data/mcpatlas_split.json").read_text(encoding="utf-8"))
         by_id = {t["id"]: t for t in tasks}
         self.dev = [by_id[i] for i in split["dev"]]  # dev only
         self.ids = [t["id"] for t in self.tools]
@@ -321,9 +322,9 @@ def sweeps(data, base, frozen, bm25_minmax):
     for top_n in (20, 40):
         entry = entrypoint_boost(data, hybrid, 0.10, 0.05, top_n)
         show(data, f"entry disc.10/search.05 top{top_n}", entry)
-        show(data, f"  + MMR lam.015 (free=0)",
+        show(data, "  + MMR lam.015 (free=0)",
              orders=namespace_mmr(data, entry, 0.015, free_per_namespace=0))
-        show(data, f"  + MMR lam.01 (free=1)",
+        show(data, "  + MMR lam.01 (free=1)",
              orders=namespace_mmr(data, entry, 0.01, free_per_namespace=1))
 
 

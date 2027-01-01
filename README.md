@@ -55,6 +55,19 @@ flowchart LR
     G --> C
 ```
 
+## Terminal demo
+
+![Animated terminal demo: routing three queries against the bundled 98-tool catalogue, each shortlist about 92% fewer schema tokens than flat loading](docs/assets/terminal-demo.svg)
+
+Real run on the bundled 98-tool catalogue (not a mock-up):
+`python3 examples/token_savings.py` routes each query within a
+1,500-token budget — mean shortlist ~1,483 tokens vs ~18,955 flat.
+The saving counts only if the needed tool is shortlisted; expand
+with `request_more_tools()` mid-task and measure recall on your own
+queries. Replay the recording with
+`asciinema play docs/assets/terminal-demo.cast`, or regenerate both
+assets with `python3 docs/assets/generate_terminal_demo.py`.
+
 ## Where this is used / where it is not
 
 Use it when:

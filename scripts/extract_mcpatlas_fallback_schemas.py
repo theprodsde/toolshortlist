@@ -225,7 +225,7 @@ def parse_slack_readme(text):
 
 def main():
     dest = OUT / "schemas.json"
-    results = json.loads(dest.read_text()) if dest.exists() else {}
+    results = json.loads(dest.read_text(encoding="utf-8")) if dest.exists() else {}
     extracted = {
         "github": parse_server_tool_ts(
             github_files(GITHUB_REPO, GITHUB_SHA, [
