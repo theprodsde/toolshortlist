@@ -2,6 +2,22 @@
 
 ## [Unreleased]
 
+- Router integration: `Router(policy=...)` + per-call `principal`
+  permission pre-filter before scoring in every strategy (BM25
+  IDF, namespace boost, prior/discovery and ANN masking all
+  permitted-only; zero-leak trace with `policy_version` /
+  `allowed_count`; empty permission abstains like no match;
+  revocation immediate). `ann_index_factory` ANN candidate
+  generation for embedding/hybrid with exact re-scoring,
+  `allowed_ids` masking and trace-recorded brute-force fallback
+  (cold+ANN rejected until benchmarked). `Gateway(router=...)`
+  ranks through the integrated router under the same policy
+  engine. Default no-policy/no-ANN behaviour unchanged (golden
+  fixture; BM25 term summation now sorted so scores are
+  hash-seed deterministic, 1-ulp change possible vs some prior
+  runs). 24 integration tests. Docs: permissions-gateway and
+  ann-serving integration sections.
+
 - ANN serving: `toolshortlist.ann_index` int8-quantized index
   with IVF coarse-cluster pruning, permission `allowed_ids`
   masking, optional lazy hnswlib adapter; synthetic clustered

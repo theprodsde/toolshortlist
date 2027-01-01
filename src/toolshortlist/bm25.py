@@ -45,7 +45,10 @@ class Bm25Index:
         out: dict[int, float] = collections.defaultdict(float)
         if not self.avg_len:
             return {}
-        for term in set(tokenize(query)):
+        # Sorted, not set order: float summation order must not
+        # depend on hash randomisation, or scores (and near-tie
+        # rankings) differ between processes for the same query.
+        for term in sorted(set(tokenize(query))):
             idf = self.idf.get(term)
             if idf is None:
                 continue

@@ -95,7 +95,18 @@ class ScoredTool:
 
 @dataclass(frozen=True)
 class RouteTrace:
-    """Audit record for one routing decision."""
+    """Audit record for one routing decision.
+
+    When a permission policy is active, every count and id in the
+    trace describes the *permitted* universe only:
+    ``catalogue_size``/``flat_tokens`` cover permitted tools,
+    ``excluded_ids``/``skipped_over_budget``/``injected_ids`` never
+    name a forbidden tool, and ``allowed_count``/``policy_version``
+    record the pre-filter that ran. A forbidden tool's existence
+    must not be inferable from the trace. Without a policy,
+    ``policy_version`` is 0 and ``allowed_count`` is ``None``
+    (unrestricted), and counts cover the whole catalogue as before.
+    """
 
     query: str
     strategy: str
@@ -114,6 +125,17 @@ class RouteTrace:
     score_kind: str = "bm25"
     history_uses: int = 0
     injected_ids: tuple[str, ...] = ()
+    # Permission pre-filter (0 / None = no policy configured).
+    policy_version: int = 0
+    allowed_count: int | None = None
+    # ANN candidate generation for the embedding arm. ``ann_used``
+    # is False on the exact brute-force path (including small
+    # permitted pools, where exact scan is deliberate);
+    # ``ann_fallback`` records that an ANN backend was configured
+    # but failed and brute force served the query instead.
+    ann_used: bool = False
+    ann_fallback: bool = False
+    ann_fallback_reason: str = ""
 
 
 @dataclass(frozen=True)

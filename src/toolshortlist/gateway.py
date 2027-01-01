@@ -13,9 +13,10 @@ them is:
   is delegated to an injected executor callable; the gateway itself
   never imports, resolves, or runs a tool entrypoint.
 
-Provider-neutral and LLM-free by construction: ranking is an injected
-callable (in production, toolshortlist's ``Router`` restricted to the
-permitted subset -- see README.md), and the default ranker here is a
+Provider-neutral and LLM-free by construction: ranking is either an
+injected callable over the permitted subset, or a policy-carrying
+toolshortlist ``Router`` (``Gateway(router=...)``) which pre-filters
+by the same policy before scoring. The default ranker here is a
 small lexical scorer so the module is usable and testable standalone.
 
 The ``Principal`` always comes from the authenticated transport
@@ -47,6 +48,7 @@ __all__ = [
     "FindToolResult",
     "Gateway",
     "Ranker",
+    "RouterLike",
     "ToolRecord",
     "ToolSchema",
     "ToolUnavailableError",
@@ -91,14 +93,33 @@ class ToolRecord:
 class Ranker(Protocol):
     """Ranks *permitted* tools for a query. Must not see forbidden ones.
 
-    In production this wraps ``Router.route`` over the permitted subset
-    (README.md shows the exact hook). The gateway re-filters whatever
-    the ranker returns, so a buggy ranker still cannot leak a schema.
+    The gateway re-filters whatever the ranker returns, so a buggy
+    ranker still cannot leak a schema. For toolshortlist's own
+    ``Router`` prefer ``Gateway(router=...)`` instead: the router
+    then receives the principal and pre-filters before scoring,
+    rather than ranking a permitted subset handed to it.
     """
 
     def __call__(
         self, query: str, permitted_tools: tuple[Any, ...], top_k: int
     ) -> Sequence[Any]: ...
+
+
+class RouterLike(Protocol):
+    """Structural subset of ``toolshortlist.Router`` the gateway needs.
+
+    The router must carry the *same* ``PolicyEngine`` instance as
+    the gateway: two divergent policies would make the audit
+    record's permitted count disagree with the set actually ranked,
+    so the gateway fails loud instead of intersecting silently.
+    """
+
+    policy: PolicyEngine | None
+    catalogue: Any
+
+    def route(self, query: str, top_k: int = ..., *,
+              token_budget: int | None = ...,
+              principal: Principal | None = ...) -> Any: ...
 
 
 class Executor(Protocol):
@@ -240,13 +261,26 @@ class Gateway:
         policy: PolicyEngine | Callable[[], PolicyEngine],
         executor: Executor,
         ranker: Ranker | None = None,
+        router: RouterLike | None = None,
         audit_sink: AuditSink | None = None,
         query_salt: bytes | str | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
+        if ranker is not None and router is not None:
+            raise ValueError("pass ranker or router, not both")
+        if router is not None:
+            if not callable(getattr(router, "route", None)):
+                raise TypeError("router must provide route(...)")
+            if getattr(router, "policy", None) is None:
+                raise ValueError(
+                    "router must carry a policy (Router(policy=...)) "
+                    "so find_tool pre-filters before scoring; a "
+                    "policy-free router would score forbidden tools "
+                    "and rely on the gateway re-filter alone")
         self._tools_source = tools
         self._policy_source = policy
         self._executor = executor
+        self._router = router
         self._ranker: Ranker = ranker if ranker is not None else lexical_ranker
         self._audit_sink: AuditSink = (
             audit_sink if audit_sink is not None else NullAuditSink()
@@ -317,7 +351,14 @@ class Gateway:
         permitted, denied = policy.partition(principal, catalogue)
         permitted_by_id = {tool.id: tool for tool in permitted}
 
-        ranked = self._ranker(query, permitted, top_k)
+        ranked: Sequence[Any]
+        audit_policy_version = policy.version
+        if self._router is not None:
+            ranked, audit_policy_version = self._rank_with_router(
+                principal, query, top_k, token_budget, policy,
+                catalogue)
+        else:
+            ranked = self._ranker(query, permitted, top_k)
 
         # Defensive re-filter: even a compromised/buggy ranker cannot
         # smuggle a forbidden schema past this point.
@@ -347,7 +388,7 @@ class Gateway:
                 principal_id=principal.principal_id,
                 tenant_id=principal.tenant_id,
                 outcome="allowed",
-                policy_version=policy.version,
+                policy_version=audit_policy_version,
                 query_hash=hash_query(query, salt=self._query_salt),
                 query_length=len(query),
                 candidate_count=len(catalogue),
@@ -360,6 +401,40 @@ class Gateway:
             tools=tuple(ToolSchema.from_tool(tool) for tool in selected),
             trace_id=trace_id,
         )
+
+    def _rank_with_router(
+        self,
+        principal: Principal,
+        query: str,
+        top_k: int,
+        token_budget: int | None,
+        policy: PolicyEngine,
+        catalogue: tuple[Any, ...],
+    ) -> tuple[list[Any], int]:
+        """Rank via the integrated Router: same policy instance,
+        same catalogue ids, principal passed through so the
+        pre-filter runs inside the router before scoring. The
+        gateway's defensive re-filter still applies afterwards."""
+        router = self._router
+        assert router is not None
+        if router.policy is not policy:
+            raise ValueError(
+                "router policy is not the gateway's current policy "
+                "engine; rebuild the gateway/router pair so the "
+                "audited permitted set is the set actually ranked")
+        router_ids = {tool.id for tool in router.catalogue.tools}
+        if router_ids != {tool.id for tool in catalogue}:
+            raise ValueError(
+                "router catalogue ids differ from the gateway "
+                "catalogue snapshot; rebuild the router for the "
+                "current catalogue instead of ranking a stale one")
+        result = router.route(
+            query, top_k=top_k, token_budget=token_budget,
+            principal=principal)
+        # Audit the version that actually ranked, which the
+        # router decided atomically for this call.
+        return ([scored.tool for scored in result.tools],
+                result.trace.policy_version)
 
     def call_tool(
         self,

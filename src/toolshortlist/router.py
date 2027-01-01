@@ -19,21 +19,43 @@ product shape is iterative: :meth:`Router.expand` /
 :meth:`Router.request_more_tools` load the next batch per subtask,
 and abstention says "nothing plausible" instead of forcing a
 wrong tool into context.
+
+Two optional serving hooks compose with every strategy:
+
+- ``policy`` + per-call ``principal``: a deny-by-default permission
+  pre-filter (:mod:`toolshortlist.policy`) evaluated fresh on every
+  call, *before* any scoring. Forbidden tools are never scored,
+  ranked, injected, or named/counted in the trace; an empty
+  permitted set abstains exactly like a query with no match.
+  Without a policy the router is unrestricted (local/benchmark
+  use); with one, a missing principal fails closed.
+- ``ann_index_factory``: ANN candidate generation for the embedding
+  arm (e.g. :class:`toolshortlist.ann_index.Int8VectorIndex`), with
+  ``allowed_ids`` masking composing with the policy pre-filter.
+  Candidates are re-scored with exact float cosines, so scores keep
+  their meaning and only recall is approximate. Any backend
+  failure falls back to the exact brute-force scan and is recorded
+  in the trace (``ann_fallback``), never silently.
 """
 from __future__ import annotations
 
 import collections
 import copy
+import dataclasses
+import logging
 import math
 import time
-from collections.abc import Iterable, Sequence
-from typing import Any
+from collections.abc import Callable, Iterable, Sequence
+from typing import Any, Protocol
 
-from .bm25 import Bm25Index
+from .bm25 import K1, B, Bm25Index
 from .catalogue import Catalogue
 from .embedding import Embedder, normalize, validate_vectors
 from .models import ColdConfig, PriorConfig, RouteResult, RouteTrace, ScoredTool, UsageHistory
-from .text import decompose_query, field_text, index_text, split_name
+from .policy import PolicyEngine, Principal
+from .text import decompose_query, field_text, index_text, split_name, tokenize
+
+logger = logging.getLogger(__name__)
 
 STRATEGIES = ("auto", "bm25", "embedding", "hybrid")
 # Cosine floor for "plausible" with a real embedder; unrelated text
@@ -42,6 +64,49 @@ STRATEGIES = ("auto", "bm25", "embedding", "hybrid")
 DEFAULT_EMBEDDING_ABSTAIN = 0.15
 
 _Candidate = tuple[int, float, dict[str, Any]]  # (tool index, score, signals)
+
+
+class AnnBackend(Protocol):
+    """ANN candidate generator for the embedding arm.
+
+    ``Int8VectorIndex`` and ``HnswlibIndex`` from
+    :mod:`toolshortlist.ann_index` satisfy this structurally. The
+    router builds one fresh backend per embedding field from its
+    own document vectors (so the index can never disagree with the
+    router about what was embedded) and passes the policy's
+    permitted ids as ``allowed_ids`` on every search. Returned ids
+    are re-checked against the permitted set and re-scored exactly;
+    a backend therefore cannot leak a forbidden tool or distort a
+    score, only miss a candidate (recall).
+    """
+
+    def build(self, ids: Sequence[str],
+              vectors: Sequence[Sequence[float]]) -> Any:
+        ...
+
+    def search(self, query: Sequence[float], k: int = ...,
+               allowed_ids: Iterable[str] | None = ...
+               ) -> Sequence[tuple[str, float]]:
+        ...
+
+
+@dataclasses.dataclass
+class _Scope:
+    """Per-call permitted universe + ANN bookkeeping.
+
+    ``allowed=None`` is the unrestricted default and takes the
+    exact pre-policy code paths. Otherwise ``allowed`` holds the
+    permitted tool indices decided fresh for this call, and every
+    scoring stage restricts itself to them before ranking.
+    """
+
+    allowed: frozenset[int] | None
+    allowed_ids: frozenset[str] | None
+    policy_version: int = 0
+    fetch_k: int = 0
+    ann_used: bool = False
+    ann_fallback: bool = False
+    ann_fallback_reason: str = ""
 
 
 class Router:
@@ -57,7 +122,11 @@ class Router:
                  embedding_fields: tuple[str, ...] = ("index",),
                  history: UsageHistory | None = None,
                  prior_config: PriorConfig | None = None,
-                 cold_config: ColdConfig | None = None) -> None:
+                 cold_config: ColdConfig | None = None,
+                 policy: PolicyEngine | None = None,
+                 ann_index_factory: Callable[[], AnnBackend]
+                 | None = None,
+                 ann_candidate_k: int | None = None) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(
                 f"strategy must be one of {STRATEGIES}, got {strategy!r}")
@@ -83,6 +152,10 @@ class Router:
             raise ValueError(
                 "cold_config requires an embedder (its stages are "
                 "calibrated on embedding cosine scores)")
+        self.policy = policy
+        self.ann_candidate_k = ann_candidate_k
+        self._validate_ann_config(ann_index_factory, embedder)
+        self._ann_index_factory = ann_index_factory
         self.history = history
         self.prior_config = prior_config or PriorConfig()
         if self.prior_config.needs_history and history is None:
@@ -90,6 +163,8 @@ class Router:
                 "prior/cooccurrence weights require a UsageHistory")
         self._prior_norm = self._build_prior_norm()
         self._entrypoints_by_ns = self._build_entrypoints()
+        self._index_of_id = {tool.id: i for i, tool in
+                             enumerate(catalogue.tools)}
 
         texts = [index_text(t) for t in catalogue.tools]
         self._bm25 = Bm25Index(texts, tie_keys=catalogue.ids)
@@ -109,13 +184,87 @@ class Router:
                     "catalogue")
                 self._doc_vectors.append(
                     [normalize(v) for v in vectors])
+        self._ann_indexes: list[AnnBackend] = []
+        self._ann_build_error = ""
+        if ann_index_factory is not None:
+            self._build_ann_indexes(ann_index_factory)
+        # Single-entry cache for the permitted-only namespace
+        # index, keyed by (policy_version, allowed indices).
+        self._ns_cache_key: tuple[int, frozenset[int]] | None = None
+        self._ns_cache_value: tuple[Bm25Index | None,
+                                    list[str]] = (None, [])
+
+    def _validate_ann_config(
+            self, factory: Callable[[], AnnBackend] | None,
+            embedder: Embedder | None) -> None:
+        """Reject ANN config that would be silently unused or that
+        would change a measured ranking path. Runtime backend
+        failures are different: those fall back to brute force."""
+        if self.ann_candidate_k is not None and \
+                self.ann_candidate_k < 1:
+            raise ValueError("ann_candidate_k must be >= 1")
+        if factory is None:
+            if self.ann_candidate_k is not None:
+                raise ValueError(
+                    "ann_candidate_k requires ann_index_factory")
+            return
+        if not callable(factory):
+            raise TypeError("ann_index_factory must be callable")
+        if embedder is None or self.strategy == "bm25":
+            raise ValueError(
+                "ann_index_factory requires an embedder and an "
+                "embedding/hybrid strategy (it accelerates the "
+                "embedding arm; the BM25 arm never calls it)")
+        if self.cold_config is not None:
+            raise ValueError(
+                "ann_index_factory cannot combine with cold_config: "
+                "the cold pipeline scores the full permitted set "
+                "(clause-max + blend + namespace-MMR) and ANN "
+                "candidate truncation would change its measured "
+                "behaviour unvalidated; use strategy='embedding' "
+                "or 'hybrid' with ANN, or cold_config without it")
+
+    def _build_ann_indexes(
+            self, factory: Callable[[], AnnBackend]) -> None:
+        """Build one backend per embedding field from the router's
+        own vectors. A build failure (e.g. hnswlib not installed, a
+        zero embedding the int8 index rejects) disables ANN and
+        records the reason for the trace; routing stays exact."""
+        indexes: list[AnnBackend] = []
+        for field_vectors in self._doc_vectors:
+            index = factory()
+            if not callable(getattr(index, "build", None)) or \
+                    not callable(getattr(index, "search", None)):
+                raise TypeError(
+                    "ann_index_factory must return an object with "
+                    "build(ids, vectors) and search(query, k, "
+                    "allowed_ids) methods")
+            if any(index is built for built in indexes):
+                raise ValueError(
+                    "ann_index_factory must return a fresh index "
+                    "per call (one per embedding field); reusing "
+                    "one object would overwrite the previous field")
+            indexes.append(index)
+        try:
+            for index, field_vectors in zip(indexes,
+                                            self._doc_vectors):
+                index.build(self.catalogue.ids, field_vectors)
+        except Exception as exc:  # fallback is the contract
+            self._ann_build_error = type(exc).__name__
+            logger.warning(
+                "ANN index build failed (%s); falling back to "
+                "exact brute-force embedding scan",
+                self._ann_build_error)
+            return
+        self._ann_indexes = indexes
 
     # -- public API ---------------------------------------------------
     def route(self, query: str, top_k: int = 10, *,
               token_budget: int | None = None,
               budget: int | None = None,
               exclude: Iterable[str] = (),
-              context_ids: Iterable[str] = ()) -> RouteResult:
+              context_ids: Iterable[str] = (),
+              principal: Principal | None = None) -> RouteResult:
         """Shortlist tools for ``query``.
 
         ``top_k`` caps the count; ``token_budget`` (alias
@@ -123,24 +272,35 @@ class Router:
         candidates are skipped in favour of smaller ones that fit,
         and recorded in the trace. Abstains when nothing plausible
         matches or nothing fits.
+
+        When the router has a ``policy``, ``principal`` is required
+        (from the authenticated transport session, never from model
+        arguments) and the permitted set is decided fresh before
+        any scoring. Passing a principal to a policy-free router
+        raises instead of silently routing unrestricted.
         """
         return self._route(query, top_k, token_budget, budget,
                            tuple(exclude), expansion=False,
-                           context_ids=tuple(context_ids))
+                           context_ids=tuple(context_ids),
+                           principal=principal)
 
     def expand(self, query: str,
                loaded: RouteResult | Iterable[str] = (),
                top_k: int = 5, *,
                token_budget: int | None = None,
-               budget: int | None = None) -> RouteResult:
+               budget: int | None = None,
+               principal: Principal | None = None) -> RouteResult:
         """Next batch for a (sub)task: route again excluding the
         tools already loaded. This is the iterative shape Phase C
         supports — completeness comes from expansion per subtask,
-        not from one large shortlist."""
+        not from one large shortlist. Policy is re-decided fresh,
+        so a tool revoked since the first route is dropped from
+        the loaded/context ids without being named in the trace."""
         loaded_ids = self._loaded_ids(loaded)
         return self._route(query, top_k, token_budget, budget,
                            loaded_ids, expansion=True,
-                           context_ids=loaded_ids)
+                           context_ids=loaded_ids,
+                           principal=principal)
 
     def request_more_tools(self, query: str,
                            loaded: RouteResult | Iterable[str] = (),
@@ -159,67 +319,185 @@ class Router:
         return tuple(loaded)
 
     def _build_namespace_index(self) -> Bm25Index | None:
+        index, namespaces = self._namespace_index_for(
+            self.catalogue.tools)
+        self._namespaces = namespaces
+        return index
+
+    @staticmethod
+    def _namespace_index_for(tools: Sequence[Any]
+                             ) -> tuple[Bm25Index | None, list[str]]:
         by_ns: dict[str, list[str]] = collections.defaultdict(list)
-        for tool in self.catalogue.tools:
+        for tool in tools:
             if tool.namespace:
                 by_ns[tool.namespace].append(tool.name)
         if not by_ns:
-            return None
-        self._namespaces = sorted(by_ns)
+            return None, []
+        namespaces = sorted(by_ns)
         docs = [" ".join(split_name(ns)) + " " + " ".join(
             " ".join(split_name(n)) for n in by_ns[ns])
-            for ns in self._namespaces]
-        return Bm25Index(docs, tie_keys=self._namespaces)
+            for ns in namespaces]
+        return Bm25Index(docs, tie_keys=namespaces), namespaces
 
     def _route(self, query: str, top_k: int,
                token_budget: int | None, budget: int | None,
                exclude: tuple[str, ...],
                expansion: bool,
-               context_ids: tuple[str, ...] = ()) -> RouteResult:
+               context_ids: tuple[str, ...] = (),
+               principal: Principal | None = None) -> RouteResult:
         started = time.perf_counter()
         if not isinstance(query, str) or not query.strip():
             raise ValueError("query must be a non-empty string")
         if not isinstance(top_k, int) or top_k < 1:
             raise ValueError(f"top_k must be >= 1, got {top_k!r}")
         limit = self._resolve_budget(token_budget, budget)
-        excluded = set(exclude)
+        # Permission pre-filter first, before any scoring: the
+        # scope is the only universe later stages may touch.
+        scope = self._make_scope(principal, top_k, set(exclude))
+        if scope.allowed_ids is None:
+            excluded = set(exclude)
+            context = context_ids
+        else:
+            # Forbidden/unknown ids the caller passes back in are
+            # dropped, never echoed in the trace.
+            excluded = set(exclude) & scope.allowed_ids
+            context = tuple(i for i in context_ids
+                            if i in scope.allowed_ids)
 
+        candidates: list[_Candidate]
         if self.cold_config is not None:
             cfg = self.cold_config
             subqueries = decompose_query(
                 query, max_queries=cfg.max_subqueries,
                 min_clause_words=cfg.min_clause_words,
                 split_commas=cfg.split_commas)
-            candidates, score_kind = self._rank_cold(
-                query, subqueries, excluded)
+            if scope.allowed is not None and not scope.allowed:
+                candidates, score_kind = [], "cold_clause_max_embedding"
+            else:
+                candidates, score_kind = self._rank_cold(
+                    query, subqueries, excluded, scope)
         else:
             subqueries = (decompose_query(query) if self.decompose
                           else [query])
-            candidates, score_kind = self._rank(subqueries, excluded)
+            if scope.allowed is not None and not scope.allowed:
+                candidates, score_kind = [], self.strategy
+            else:
+                candidates, score_kind = self._rank(
+                    subqueries, excluded, scope)
         candidates, injected = self._apply_prior_boost(
-            candidates, excluded, context_ids)
+            candidates, excluded, context, scope)
         chosen, skipped = self._apply_budget(candidates, top_k, limit)
         abstained, reason = self._abstention(
-            candidates, chosen, excluded, limit)
+            candidates, chosen, excluded, limit, scope)
         tools = tuple(
             ScoredTool(tool=self.catalogue.tools[i], score=score,
                        rank=rank, signals=signals)
             for rank, (i, score, signals) in enumerate(chosen, 1))
         estimated = sum(s.tool.schema_tokens for s in tools)
+        if scope.allowed is None:
+            catalogue_size = len(self.catalogue)
+            flat_tokens = self.catalogue.flat_tokens
+            history_uses = (self.history.total_uses
+                            if self.history else 0)
+        else:
+            # Trace counts describe the permitted universe only.
+            catalogue_size = len(scope.allowed)
+            flat_tokens = sum(
+                self.catalogue.tools[i].schema_tokens
+                for i in scope.allowed)
+            history_uses = (
+                sum(self.history.counts.get(tid, 0)
+                    for tid in scope.allowed_ids or ())
+                if self.history else 0)
         trace = RouteTrace(
             query=query, strategy=self.strategy,
-            catalogue_size=len(self.catalogue), top_k=top_k,
+            catalogue_size=catalogue_size, top_k=top_k,
             estimated_tokens=estimated,
-            flat_tokens=self.catalogue.flat_tokens,
+            flat_tokens=flat_tokens,
             latency_ms=(time.perf_counter() - started) * 1000,
             subqueries=tuple(subqueries), token_budget=limit,
             abstained=abstained, abstain_reason=reason,
             expansion=expansion, excluded_ids=tuple(sorted(excluded)),
             skipped_over_budget=tuple(skipped), score_kind=score_kind,
-            history_uses=(self.history.total_uses
-                          if self.history else 0),
-            injected_ids=tuple(injected))
+            history_uses=history_uses,
+            injected_ids=tuple(injected),
+            policy_version=scope.policy_version,
+            allowed_count=(None if scope.allowed is None
+                           else len(scope.allowed)),
+            ann_used=scope.ann_used,
+            ann_fallback=scope.ann_fallback,
+            ann_fallback_reason=scope.ann_fallback_reason)
         return RouteResult(tools=tools, trace=trace)
+
+    def _make_scope(self, principal: Principal | None, top_k: int,
+                    exclude: set[str]) -> _Scope:
+        """Decide the permitted universe for one call, fail closed.
+
+        Policy is evaluated fresh here (revocation between calls
+        bites immediately) and every decision must carry the same
+        policy version, so a mutation mid-partition cannot produce
+        a mixed-version permitted set; a few retries, then fail
+        closed rather than rank under an inconsistent policy.
+        """
+        fetch_k = self._ann_fetch_k(top_k, exclude, None)
+        if self.policy is None:
+            if principal is not None:
+                raise ValueError(
+                    "principal supplied but this Router has no "
+                    "policy; refusing to route unrestricted under "
+                    "a principal (pass policy=... to Router)")
+            scope = _Scope(allowed=None, allowed_ids=None,
+                           fetch_k=fetch_k)
+        else:
+            if principal is None:
+                raise ValueError(
+                    "principal is required when Router policy is "
+                    "set (fail closed: a missing principal must "
+                    "never mean unrestricted)")
+            if not isinstance(principal, Principal):
+                raise TypeError(
+                    "principal must be a policy.Principal built by "
+                    "the authenticated transport layer")
+            allowed: frozenset[int] | None = None
+            version = 0
+            for _ in range(3):
+                decisions = [self.policy.decide(principal, tool)
+                             for tool in self.catalogue.tools]
+                versions = {d.policy_version for d in decisions}
+                if len(versions) == 1:
+                    version = versions.pop()
+                    allowed = frozenset(
+                        i for i, d in enumerate(decisions)
+                        if d.allowed)
+                    break
+            if allowed is None:
+                raise RuntimeError(
+                    "policy changed repeatedly during routing; "
+                    "retry the call")
+            allowed_ids = frozenset(
+                self.catalogue.tools[i].id for i in allowed)
+            scope = _Scope(
+                allowed=allowed, allowed_ids=allowed_ids,
+                policy_version=version,
+                fetch_k=self._ann_fetch_k(top_k, exclude,
+                                          allowed_ids))
+        if self._ann_build_error:
+            scope.ann_fallback = True
+            scope.ann_fallback_reason = self._ann_build_error
+        return scope
+
+    def _ann_fetch_k(self, top_k: int, exclude: set[str],
+                     allowed_ids: frozenset[str] | None) -> int:
+        """ANN candidates fetched per subquery/field. The default
+        is a generous multiple of ``top_k``; excluded permitted
+        tools are added back so expansion cannot starve the
+        shortlist. An explicit ``ann_candidate_k`` is respected
+        as the base (set it above ``top_k``)."""
+        base = (self.ann_candidate_k if self.ann_candidate_k
+                is not None else max(100, 10 * top_k))
+        pool_ids = (allowed_ids if allowed_ids is not None
+                    else set(self.catalogue.ids))
+        return base + len(exclude & pool_ids)
 
     @staticmethod
     def _resolve_budget(token_budget: int | None,
@@ -251,7 +529,8 @@ class Router:
 
     def _abstention(self, candidates: list[_Candidate],
                     chosen: list[_Candidate], excluded: set,
-                    limit: int | None) -> tuple[bool, str]:
+                    limit: int | None,
+                    scope: _Scope) -> tuple[bool, str]:
         if chosen:
             return False, ""
         if candidates:
@@ -259,15 +538,24 @@ class Router:
                            for i, _, _ in candidates)
             return True, (f"no tool fits within token budget {limit} "
                           f"(smallest candidate is {smallest} tokens)")
-        if excluded and len(excluded) >= len(self.catalogue):
+        if scope.allowed is not None:
+            # Empty permitted set is indistinguishable from a
+            # query with no match: naming the policy outcome would
+            # leak that forbidden tools exist.
+            if scope.allowed and excluded and \
+                    len(excluded) >= len(scope.allowed):
+                return True, ("no tool remaining: every catalogue "
+                              "tool is already loaded")
+        elif excluded and len(excluded) >= len(self.catalogue):
             return True, ("no tool remaining: every catalogue tool "
                           "is already loaded")
         return True, ("no tool matched the query above the "
                       "abstention threshold")
 
-    def _rank(self, subqueries: Sequence[str], excluded: set
-              ) -> tuple[list[_Candidate], str]:
-        per_query = [self._rank_single(q) for q in subqueries]
+    def _rank(self, subqueries: Sequence[str], excluded: set,
+              scope: _Scope) -> tuple[list[_Candidate], str]:
+        per_query = [self._rank_single(q, scope)
+                     for q in subqueries]
         if len(per_query) == 1:
             ranked = [(i, s, sig) for i, s, sig in per_query[0]
                       if self.catalogue.tools[i].id not in excluded]
@@ -291,7 +579,8 @@ class Router:
         return out, "max_subquery_" + self.strategy
 
     def _rank_cold(self, query: str, subqueries: Sequence[str],
-                   excluded: set) -> tuple[list[_Candidate], str]:
+                   excluded: set,
+                   scope: _Scope) -> tuple[list[_Candidate], str]:
         """Cold candidate pipeline (dev-tuned, configurable):
         clause-max embedding cosine + small min-max BM25 blend on
         the full prompt, additive discovery/search entrypoint
@@ -300,23 +589,27 @@ class Router:
         cfg = self.cold_config
         assert cfg is not None
         n = len(self.catalogue.tools)
+        live = [i for i in range(n)
+                if (scope.allowed is None or i in scope.allowed)
+                and self.catalogue.tools[i].id not in excluded]
+        if not live:
+            return [], "cold_clause_max_embedding"
         base = [-1e9] * n
         best_sub = [0] * n
         for qi, sub in enumerate(subqueries):
-            for i, cosine in self._embedding_rank(sub):
+            for i, cosine in self._embedding_rank(sub, scope):
                 if cosine > base[i]:
                     base[i] = cosine
                     best_sub[i] = qi
-        if max(base, default=0.0) <= self._embedding_floor():
+        if max(base[i] for i in live) <= self._embedding_floor():
             return [], "cold_clause_max_embedding"
-        raw_bm25 = self._bm25.scores(query)
+        raw_bm25 = self._bm25_scores(query, scope)
         bm25 = [raw_bm25.get(i, 0.0) for i in range(n)]
-        lo, hi = min(bm25), max(bm25)
+        lo = min(bm25[i] for i in live)
+        hi = max(bm25[i] for i in live)
         blend = [cfg.bm25_blend_weight * (v - lo) / (hi - lo)
                  if hi > lo else 0.0 for v in bm25]
         blended = [base[i] + blend[i] for i in range(n)]
-        live = [i for i in range(n)
-                if self.catalogue.tools[i].id not in excluded]
         order = sorted(live, key=lambda i: (
             -blended[i], self.catalogue.tools[i].id))
         top_ns = {self.catalogue.tools[i].namespace
@@ -386,20 +679,61 @@ class Router:
         }) for i in chosen + rest]
         return out, "cold_clause_max_embedding"
 
-    def _rank_single(self, query: str) -> list[_Candidate]:
+    def _rank_single(self, query: str,
+                     scope: _Scope) -> list[_Candidate]:
         if self.strategy == "bm25":
             ranked = [(i, s, {"bm25_score": s})
-                      for i, s in self._bm25.rank(query)
+                      for i, s in self._bm25_rank(query, scope)
                       if s > self._bm25_floor()]
         elif self.strategy == "embedding":
             ranked = [(i, s, {"embedding_cosine": s})
-                      for i, s in self._embedding_rank(query)
+                      for i, s in self._embedding_rank(query, scope)
                       if s > self._embedding_floor()]
         else:
-            ranked = self._hybrid_rank(query)
+            ranked = self._hybrid_rank(query, scope)
         if self.namespace_alpha:
-            ranked = self._apply_namespace_boost(query, ranked)
+            ranked = self._apply_namespace_boost(
+                query, ranked, scope)
         return ranked
+
+    def _bm25_rank(self, query: str,
+                   scope: _Scope) -> list[tuple[int, float]]:
+        if scope.allowed is None:
+            return self._bm25.rank(query)
+        scored = self._bm25_scores(query, scope)
+        return sorted(scored.items(), key=lambda kv: (
+            -kv[1], self.catalogue.tools[kv[0]].id))
+
+    def _bm25_scores(self, query: str,
+                     scope: _Scope) -> dict[int, float]:
+        """BM25 scores. With a policy, corpus statistics (N, df,
+        average length) are computed over the permitted set only,
+        so forbidden documents cannot influence permitted scores
+        through IDF either — the pre-filter is before scoring, not
+        merely before truncation."""
+        if scope.allowed is None:
+            return self._bm25.scores(query)
+        allowed = scope.allowed
+        if not allowed:
+            return {}
+        avg_len = (sum(self._bm25.doc_len[i] for i in allowed)
+                   / len(allowed))
+        if not avg_len:
+            return {}
+        out: dict[int, float] = collections.defaultdict(float)
+        for term in sorted(set(tokenize(query))):
+            postings = [(i, freq)
+                        for i, freq in self._bm25.postings.get(term, ())
+                        if i in allowed]
+            if not postings:
+                continue
+            df = len(postings)
+            idf = math.log(1 + (len(allowed) - df + 0.5) / (df + 0.5))
+            for i, freq in postings:
+                norm = K1 * (1 - B + B * self._bm25.doc_len[i]
+                             / avg_len)
+                out[i] += idf * freq * (K1 + 1) / (freq + norm)
+        return dict(out)
 
     def _bm25_floor(self) -> float:
         return (self.abstain_threshold
@@ -410,7 +744,18 @@ class Router:
                 if self.abstain_threshold is not None
                 else DEFAULT_EMBEDDING_ABSTAIN)
 
-    def _embedding_rank(self, query: str) -> list[tuple[int, float]]:
+    def _embedding_rank(self, query: str,
+                        scope: _Scope) -> list[tuple[int, float]]:
+        """Cosine ranking over the permitted pool only.
+
+        Exact brute force by default. With ANN backends built and
+        a pool larger than the candidate fetch, ANN generates
+        candidates (masked by ``allowed_ids``) and exact float
+        cosines re-score them, so only recall is approximate. A
+        backend failure, or a backend returning no usable
+        candidate, falls back to brute force for the rest of the
+        call and is recorded on the scope/trace.
+        """
         assert self.embedder is not None  # caller gates on embedder
         embed_query = getattr(self.embedder, "embed_query", None)
         if callable(embed_query):
@@ -423,22 +768,80 @@ class Router:
             raise ValueError(
                 f"embedder query dimension {len(qvec)} != catalogue "
                 f"dimension {len(self._doc_vectors[0][0])}")
-        n_tools = len(self.catalogue.tools)
+        if scope.allowed is None:
+            pool = list(range(len(self.catalogue.tools)))
+        else:
+            pool = sorted(scope.allowed)
+        if self._ann_indexes and not scope.ann_fallback and \
+                len(pool) > scope.fetch_k:
+            candidates = self._ann_candidates(qvec, scope)
+            if candidates is not None:
+                scope.ann_used = True
+                return self._exact_cosine_rank(qvec, candidates)
+        return self._exact_cosine_rank(qvec, pool)
+
+    def _ann_candidates(self, qvec: list[float],
+                        scope: _Scope) -> list[int] | None:
+        """Union of per-field ANN candidates, defensively
+        re-filtered to the permitted set. ``None`` means the
+        backend failed and the caller must brute-force."""
+        # Masking is a no-op when the policy permits everything;
+        # passing None avoids an O(allowed) scan inside the index.
+        allowed_ids = scope.allowed_ids
+        if scope.allowed is not None and \
+                len(scope.allowed) == len(self.catalogue):
+            allowed_ids = None
+        candidates: set[int] = set()
+        try:
+            for index in self._ann_indexes:
+                results = index.search(
+                    qvec, k=scope.fetch_k,
+                    allowed_ids=allowed_ids)
+                for tool_id, _score in results:
+                    i = self._index_of_id.get(tool_id)
+                    if i is None:
+                        continue  # unknown id: cannot leak, drop
+                    if scope.allowed is not None and \
+                            i not in scope.allowed:
+                        continue  # forbidden id from a buggy backend
+                    candidates.add(i)
+        except Exception as exc:  # fallback is the contract
+            scope.ann_fallback = True
+            scope.ann_fallback_reason = type(exc).__name__
+            logger.warning(
+                "ANN search failed (%s); falling back to exact "
+                "brute-force embedding scan for this call",
+                scope.ann_fallback_reason)
+            return None
+        if not candidates:
+            scope.ann_fallback = True
+            scope.ann_fallback_reason = "empty_ann_result"
+            logger.warning(
+                "ANN search returned no usable candidates; "
+                "falling back to exact brute-force scan")
+            return None
+        return sorted(candidates)
+
+    def _exact_cosine_rank(self, qvec: list[float],
+                           pool: Sequence[int]
+                           ) -> list[tuple[int, float]]:
         scored = []
-        for i in range(n_tools):
+        for i in pool:
             cosines = [sum(q * d for q, d in zip(qvec, field[i]))
                        for field in self._doc_vectors]
             scored.append((i, sum(cosines) / len(cosines)))
         return sorted(scored, key=lambda kv: (
             -kv[1], self.catalogue.tools[kv[0]].id))
 
-    def _hybrid_rank(self, query: str) -> list[_Candidate]:
+    def _hybrid_rank(self, query: str,
+                     scope: _Scope) -> list[_Candidate]:
         """Reciprocal-rank fusion; a tool enters only if at least
         one arm finds it plausible (BM25 match or cosine above the
         floor), so hybrid can still abstain."""
-        bm25_ranked = [(i, s) for i, s in self._bm25.rank(query)
+        bm25_ranked = [(i, s)
+                       for i, s in self._bm25_rank(query, scope)
                        if s > self._bm25_floor()]
-        emb_ranked = self._embedding_rank(query)
+        emb_ranked = self._embedding_rank(query, scope)
         emb_floor = self._embedding_floor()
         fused: dict[int, float] = collections.defaultdict(float)
         signals: dict[int, dict[str, Any]] = collections.defaultdict(dict)
@@ -456,17 +859,27 @@ class Router:
             key=lambda c: (-c[1], self.catalogue.tools[c[0]].id))
 
     def _apply_namespace_boost(self, query: str,
-                               ranked: list[_Candidate]
-                               ) -> list[_Candidate]:
+                               ranked: list[_Candidate],
+                               scope: _Scope) -> list[_Candidate]:
         """Namespace-as-feature (Phase C lever, alpha=0.3 there):
         score *= 1 + alpha * normalised namespace BM25 score.
         A boost, never a hard filter — namespace-first routing
-        lost on public data."""
-        if self._namespace_index is None or not ranked:
+        lost on public data. With a policy the namespace index is
+        rebuilt from permitted tools only (cached per policy
+        version + permitted set), so forbidden tool names cannot
+        shape the boost."""
+        if not ranked:
             return ranked
-        raw = self._namespace_index.scores(query)
+        if scope.allowed is None:
+            index, namespaces = (self._namespace_index,
+                                 self._namespaces)
+        else:
+            index, namespaces = self._permitted_namespace_index(scope)
+        if index is None:
+            return ranked
+        raw = index.scores(query)
         top = max(raw.values(), default=0.0) or 1.0
-        ns_score = {self._namespaces[i]: s / top
+        ns_score = {namespaces[i]: s / top
                     for i, s in raw.items()}
         boosted = []
         for i, score, signals in ranked:
@@ -476,6 +889,17 @@ class Router:
                 **signals, "namespace_score": ns_score.get(ns, 0.0)}))
         return sorted(boosted, key=lambda c: (
             -c[1], self.catalogue.tools[c[0]].id))
+
+    def _permitted_namespace_index(
+            self, scope: _Scope) -> tuple[Bm25Index | None, list[str]]:
+        assert scope.allowed is not None
+        key = (scope.policy_version, scope.allowed)
+        if self._ns_cache_key != key:
+            tools = [self.catalogue.tools[i]
+                     for i in sorted(scope.allowed)]
+            self._ns_cache_value = self._namespace_index_for(tools)
+            self._ns_cache_key = key
+        return self._ns_cache_value
 
     # -- usage-history prior / discovery entrypoints ----------------
     def with_history(self, history: UsageHistory,
@@ -528,8 +952,13 @@ class Router:
 
     def _apply_prior_boost(self, candidates: list[_Candidate],
                            excluded: set,
-                           context_ids: tuple[str, ...]
+                           context_ids: tuple[str, ...],
+                           scope: _Scope
                            ) -> tuple[list[_Candidate], list[str]]:
+        # Candidates/context are already permitted-only; injection
+        # and the prior normalisation denominator are restricted
+        # here too, so a forbidden tool's history cannot move a
+        # permitted tool's score or enter via discovery.
         cfg = self.prior_config
         if not cfg.enabled or not candidates:
             return candidates, []
@@ -548,13 +977,17 @@ class Router:
                     tool = self.catalogue.tools[i]
                     if i in present or tool.id in excluded:
                         continue
+                    if scope.allowed is not None and \
+                            i not in scope.allowed:
+                        continue
                     work.append((i, floor_score,
                                  {"injected": True}))
                     injected.append(tool.id)
+        prior_norm = self._prior_norm_for(scope)
         boosted: list[_Candidate] = []
         for i, score, signals in work:
             tool = self.catalogue.tools[i]
-            prior = self._prior_norm.get(tool.id, 0.0)
+            prior = prior_norm.get(tool.id, 0.0)
             cooc = self._cooccurrence_term(tool.id, context_ids)
             discovery = 1.0 if (
                 cfg.discovery_weight and
@@ -576,3 +1009,15 @@ class Router:
         boosted.sort(key=lambda c: (
             -c[1], self.catalogue.tools[c[0]].id))
         return boosted, injected
+
+    def _prior_norm_for(self, scope: _Scope) -> dict[str, float]:
+        if scope.allowed_ids is None or not self.history:
+            return self._prior_norm
+        counts = {tid: self.history.counts[tid]
+                  for tid in scope.allowed_ids
+                  if tid in self.history.counts}
+        if not counts:
+            return {}
+        denom = math.log1p(max(counts.values())) or 1.0
+        return {tid: math.log1p(c) / denom
+                for tid, c in counts.items()}

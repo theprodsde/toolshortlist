@@ -14,6 +14,8 @@ behind a lazy-import adapter.
 - `benchmarks/bench_ann.py` — synthetic benchmark (clustered default,
   `--distribution random` for the adversarial isotropic case).
 - `tests/test_ann_index.py` — 18 tests
+- `src/toolshortlist/router.py` — `ann_index_factory` integration: candidate generation + exact re-scoring + brute-force fallback
+- `tests/test_router_integration.py` — ANN recall vs exact, `allowed_ids` masking with policy, fallback, forged-backend leak test
 - `benchmarks/bench_*.json` — raw results of the runs quoted below.
 
 ## API
@@ -99,29 +101,68 @@ Recall@10 is vs exact float search. p99.9 over 300 queries is near-max.
   recall 0.976), conditional on real embeddings having usable cluster
   structure at a tuned nprobe.
 
-## Integration sketch into the Router embedding arm
+## Router integration (implemented)
 
-1. **Build once per catalog snapshot** (offline / on catalog change):
-   embed tool name+description+schema text with the chosen encoder,
-   `Int8VectorIndex(seed=...).build(tool_ids, vectors)`, persist ids +
-   quantized matrix + scales + centroids + offsets (e.g. `np.savez`);
-   swap snapshots atomically so queries never see a half-built index.
-   Rebuild cost at 200k is ~26s here — fine for snapshot cadence, not
-   per-request. Incremental add/remove is not supported; that is the
-   hnswlib adapter's job if catalog churn demands it.
-2. **Per clause**: embed the clause once (the expensive step), then
-   `index.search(clause_vec, k=candidate_budget, allowed_ids=permitted)`
-   where `permitted` comes from the caller's permission set — the
-   pre-filter means the completeness router only ever ranks tools the
-   caller may actually invoke. Merge per-clause candidate lists
-   (dedupe by tool id, keep max score) before the BM25/alias arm union
-   and final budget cut.
-3. **Recall guardrail**: ship with `nprobe` tuned on real tool
-   embeddings to a stated recall@k floor vs `search_exact`; log sampled
-   IVF-vs-exact recall in production and widen nprobe automatically if
-   it drops (adaptive expansion already covers the permission case).
-4. **Fallbacks**: catalog ≤ ~2k tools → exact scan is already sub-ms to
-   ~1ms, IVF auto-disables (nlist=1). No NumPy → pure-Python path stays
-   correct for small catalogs only. hnswlib installed → adapter swaps in
-   behind the same build/search surface if graph search beats IVF on
-   real embeddings (it stores float32, so memory grows back).
+```python
+from toolshortlist import Router
+from toolshortlist.ann_index import Int8VectorIndex
+
+router = Router(
+    catalogue, embedder=embedder, strategy="embedding",  # or "hybrid"
+    policy=policy,  # optional; composes with allowed_ids masking
+    ann_index_factory=lambda: Int8VectorIndex(nlist=224, nprobe=14),
+    ann_candidate_k=200,  # optional; default max(100, 10 * top_k)
+)
+result = router.route(query, top_k=10, principal=principal)
+result.trace.ann_used       # True when ANN generated candidates
+result.trace.ann_fallback   # True when brute force served instead
+```
+
+How it works:
+
+1. **The router builds the index** — one fresh backend per
+   embedding field, from its own document vectors, so the index
+   can never disagree with the router about what was embedded.
+   The factory must return a new object per call
+   (`Int8VectorIndex` and `HnswlibIndex` both satisfy the
+   `AnnBackend` protocol structurally). Rebuild the router on
+   catalogue change; there is no incremental update.
+2. **ANN generates candidates, exact cosines rank them.** Per
+   subquery and field the backend returns `ann_candidate_k`
+   candidates (plus the count of excluded permitted tools, so
+   expansion cannot starve the shortlist), masked by the policy's
+   permitted ids as `allowed_ids`. Candidates are re-checked
+   against the permitted set and re-scored with exact float
+   cosines (mean over fields), so scores, abstention floor and
+   hybrid RRF inputs keep their exact meaning — only recall is
+   approximate. A buggy/forged backend returning forbidden or
+   unknown ids cannot leak: they are dropped before scoring.
+3. **Brute-force fallback, never silent.** No factory = exact
+   scan (the default). A build failure (hnswlib missing, a zero
+   embedding the int8 index rejects), a search failure, or an
+   empty candidate set falls back to the exact scan for that
+   call, logs a warning, and sets `trace.ann_fallback` +
+   `ann_fallback_reason` (exception type only). Small permitted
+   pools (≤ candidate fetch) deliberately use the exact scan:
+   `ann_used=False, ann_fallback=False`.
+4. **Rejected combinations fail loud at construction** instead of
+   being silently ignored: ANN without an embedder, ANN with
+   `strategy="bm25"`, `ann_candidate_k` without a factory, and
+   ANN with `cold_config` — the cold pipeline scores the full
+   permitted set (clause-max + BM25 blend + namespace-MMR) and
+   candidate truncation would change its measured behaviour
+   unvalidated. Use `embedding`/`hybrid` with ANN, or cold
+   without it, until a cold+ANN variant is benchmarked.
+5. **Recall guardrail still applies.** The integration test
+   measures recall@10 vs the exact router on a clustered fixture
+   (1.0 at candidate_k=40 on 1,200 tools; ≥0.9 asserted) — that
+   is a fixture check, not a serving claim. Tune `nprobe` /
+   `ann_candidate_k` on real tool embeddings to a stated recall
+   floor vs exact, per the caveats above; isotropic embeddings
+   collapse IVF recall regardless of the router wiring.
+6. **Costs to budget.** Policy evaluation is O(tools × rules)
+   per call and `allowed_ids` masking is O(allowed) inside the
+   index (skipped when the policy permits everything); neither
+   is cached yet. The encoder remains the end-to-end bottleneck
+   (see caveats) — ANN fixes search, not encoding.
+
