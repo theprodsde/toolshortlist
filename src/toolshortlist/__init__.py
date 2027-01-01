@@ -7,6 +7,12 @@ inject an embedder callable (or install ``toolshortlist[embedding]``)
 for embedding/hybrid ranking. Iterative expansion and abstention
 are first-class, because one-shot shortlisting does not deliver
 multi-tool completeness (see README for the measured numbers).
+
+Serving hooks: pass ``policy=PolicyEngine(...)`` to ``Router`` and a
+``Principal`` per call for deny-by-default permission pre-filtering
+before scoring; pass ``ann_index_factory`` for ANN candidate
+generation with exact re-scoring and brute-force fallback. The MCP
+gateway (``toolshortlist.gateway.Gateway``) accepts the same router.
 """
 from .catalogue import Catalogue
 from .embedding import Embedder, SentenceTransformerEmbedder
@@ -20,6 +26,7 @@ from .models import (
                      UsageHistory,
                      estimate_tokens,
 )
+from .policy import Effect, PolicyEngine, PolicyRule, Principal
 from .router import Router
 from .text import decompose_query
 
@@ -28,6 +35,10 @@ __version__ = "0.1.0"
 __all__ = [
     "Catalogue",
     "ColdConfig",
+    "Effect",
+    "PolicyEngine",
+    "PolicyRule",
+    "Principal",
     "PriorConfig",
     "UsageHistory",
     "Embedder",

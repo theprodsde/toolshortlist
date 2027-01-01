@@ -66,12 +66,19 @@ class ToolLike(Protocol):
 
     The real ``Tool`` (id, name, description, namespace, input_schema,
     tags, aliases, schema_tokens, entrypoint, entrypoint_kind) satisfies
-    this without modification.
+    this without modification. Members are read-only properties so the
+    frozen ``Tool`` dataclass satisfies the protocol statically, not
+    just at runtime.
     """
 
-    id: str
-    namespace: str
-    tags: Collection[str]
+    @property
+    def id(self) -> str: ...
+
+    @property
+    def namespace(self) -> str: ...
+
+    @property
+    def tags(self) -> Collection[str]: ...
 
 
 @dataclass(frozen=True, slots=True)

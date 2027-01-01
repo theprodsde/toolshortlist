@@ -14,6 +14,8 @@ budget; see "Performance" below.
 | `src/toolshortlist/policy.py` | `Principal`, `PolicyRule`, `PolicyEngine` (deny-by-default, deny-overrides-allow), `AuditRecord`/`AuditSink`, `hash_query` |
 | `src/toolshortlist/gateway.py` | `Gateway.find_tool` / `Gateway.call_tool`, `ToolRecord` (mirror of `Tool`), default lexical ranker, MCP tool descriptors |
 | `tests/test_policy_gateway.py` | Tenant isolation, deny-overrides, pre-filter-before-ranking, call-time revocation, audit privacy, executor delegation |
+| `src/toolshortlist/router.py` | `Router(policy=...)` pre-filter before scoring in every strategy; permitted-only trace counts |
+| `tests/test_router_integration.py` | Zero-leak trace, filter-before-scoring rank flip, permitted-only oracle, revocation, gateway+router |
 
 Run: `python -m pytest tests/test_policy_gateway.py -q`
 
@@ -49,128 +51,80 @@ tool id) matches; empty selector = wildcard for that dimension, so an
 all-empty allow rule is an explicit allow-everything. Tag selectors
 are any-of, the safe direction for deny rules.
 
-## Integration into Router (exact hook points)
+## Router integration (implemented)
 
-Existing API assumed: `Tool(id, name, description, namespace,
-input_schema, tags, aliases, schema_tokens, entrypoint,
-entrypoint_kind)`, `Catalogue`, `Router.route(query, top_k,
-token_budget, exclude, context_ids) -> RouteResult(tools:
-tuple[ScoredTool], trace: RouteTrace)`, `expand` / `request_more_tools`.
-`Tool` already satisfies `policy.ToolLike` structurally — no changes
-to `Tool` or `Catalogue` are needed.
-
-1. **`Router.__init__`** — add optional `policy: PolicyEngine | None`
-   and `audit_sink: AuditSink | None`. Keep `None` meaning "no
-   permission layer" only for local/benchmark use; a serving
-   deployment must pass a policy. (Alternative, preferred if Router
-   stays pure: keep Router untouched and let `Gateway` own policy —
-   see step 6. Pick one owner; do not split the check across both.)
-
-2. **`Router.route(...)` signature** — add `principal: Principal |
-   None = None`. Fail closed: if `self._policy is not None and
-   principal is None: raise ValueError`. A missing principal must
-   never silently mean "unrestricted".
-
-3. **`Router.route(...)` first step, before scoring / candidate
-   generation** — partition, then rank the permitted half only:
+`Router` owns the pre-filter; `Gateway` is the MCP front door and
+can delegate ranking to that same router. One policy engine, one
+owner of the decision per layer, no split check:
 
 ```python
-permitted, denied = self._policy.partition(principal, catalogue.tools)
-permitted_ids = {t.id for t in permitted}
-# existing scoring loop iterates `permitted`, not `catalogue.tools`;
-# `exclude` is intersected with permitted_ids, and any id in
-# `context_ids` outside permitted_ids is dropped before use.
+from toolshortlist import (Catalogue, Effect, PolicyEngine,
+                           PolicyRule, Principal, Router)
+from toolshortlist.gateway import Gateway
+
+policy = PolicyEngine([
+    PolicyRule("allow-readers", Effect.ALLOW,
+               tenant_ids=frozenset({"tenant-1"}),
+               groups=frozenset({"readers"}),
+               namespaces=frozenset({"filesystem", "github"})),
+])
+router = Router(catalogue, policy=policy)
+principal = Principal("user-1", "tenant-1", frozenset({"readers"}))
+
+result = router.route("list open pull requests", top_k=5,
+                      token_budget=1500, principal=principal)
+more = router.expand("create an issue", loaded=result,
+                     principal=principal)
+
+gateway = Gateway(tools=catalogue.tools, policy=policy,
+                  executor=executor_registry.call, router=router,
+                  audit_sink=durable_sink, query_salt=secret)
+found = gateway.find_tool(principal, "list open pull requests")
 ```
 
-   If candidate generation uses an index over the full catalogue, mask
-   to `permitted_ids` **before** top-k truncation — truncating first
-   and filtering after reintroduces both the leak and the completeness
-   bug. The index itself may cover all tools (it is operator-side);
-   only the candidate set handed to scoring/truncation is masked.
+Semantics, all enforced by `tests/test_router_integration.py`:
 
-4. **`RouteTrace`** — add fields, all operator-facing, none returned
-   to the model: `policy_version: int`, `candidate_count: int`,
-   `permitted_count: int`, `denied_tool_ids: tuple[str, ...]`,
-   `query_hash: str` (via `hash_query(query, salt=...)`; stop putting
-   raw query text in traces if it is there today). `RouteResult.tools`
-   stays exactly as-is — permitted `ScoredTool`s only.
-
-5. **`expand` / `request_more_tools`** — same partition-then-rank path
-   as `route`, re-decided fresh (policy may have changed since the
-   original route). Ids the caller passes back in are re-checked
-   against the permitted set and silently dropped if forbidden;
-   never confirm whether a dropped id exists.
-
-6. **Call path (outside Router)** — Router routes; it does not
-   execute. Wire `Gateway` as the MCP front door:
-
-```python
-gateway = Gateway(
-    tools=lambda: catalogue.tools,          # fresh snapshot per call
-    policy=lambda: current_policy_engine(),  # revocation takes effect
-    executor=executor_registry.call,         # resolves entrypoint_kind
-    ranker=lambda q, permitted, k: [         # Router over permitted set
-        s.tool for s in router.route(
-            q, top_k=k, principal=principal,
-            exclude=all_ids - {t.id for t in permitted},
-        ).tools
-    ],
-    audit_sink=durable_sink,
-    query_salt=secret_from_vault,
-)
-```
-
-   Note the ranker adapter above uses `exclude` to restrict Router to
-   the permitted subset — workable today with zero Router changes, but
-   it makes Router score-then-exclude internally, so prefer hook 3
-   (partition inside `route`, before candidate generation) for the
-   real integration and keep the adapter only as a migration step.
-   Either way the gateway's defensive re-filter guarantees no forbidden
-   schema reaches the model even if the ranker misbehaves.
-
-7. **MCP server** — advertise `mcp_tool_descriptors()`; build
-   `Principal` from the authenticated session (API key / OAuth claims
-   → tenant + groups) in the transport handler, then call
-   `gateway.find_tool(principal, ...)` / `gateway.call_tool(...)`
-   with model-supplied `query`/`tool_id`/`arguments` only.
-
-### Integration diff sketch (illustrative, not applied)
-
-```diff
- class Router:
--    def __init__(self, catalogue, ...):
-+    def __init__(self, catalogue, ..., policy=None, audit_sink=None):
-+        self._policy = policy
-+        self._audit_sink = audit_sink
-
--    def route(self, query, top_k=..., token_budget=..., exclude=(), context_ids=()):
-+    def route(self, query, top_k=..., token_budget=..., exclude=(),
-+              context_ids=(), principal=None):
-+        if self._policy is not None:
-+            if principal is None:
-+                raise ValueError("principal required when policy is set")
-+            permitted, denied = self._policy.partition(
-+                principal, self._catalogue.tools)
-+        else:
-+            permitted, denied = self._catalogue.tools, ()
-+        permitted_ids = {t.id for t in permitted}
-+        context_ids = tuple(i for i in context_ids if i in permitted_ids)
--        scored = self._score(query, self._catalogue.tools, ...)
-+        scored = self._score(query, permitted, ...)   # rank permitted only
-         ...
-         trace = RouteTrace(
-             ...,
-+            policy_version=self._policy.version if self._policy else 0,
-+            candidate_count=len(self._catalogue.tools),
-+            permitted_count=len(permitted),
-+            denied_tool_ids=tuple(t.id for t in denied),
-+            query_hash=hash_query(query, salt=self._query_salt),
-         )
-```
+- **Fail closed.** Policy set + no `principal` raises; principal
+  supplied to a policy-free router raises instead of silently
+  routing unrestricted. No policy at all remains the
+  local/benchmark mode.
+- **Pre-filter before scoring, every strategy** (BM25, embedding,
+  hybrid, cold): the permitted set is decided fresh per call, and
+  scoring restricts to it before ranking/truncation. BM25 corpus
+  statistics (N, df, average length), the namespace-boost index,
+  prior normalisation, discovery injection and ANN `allowed_ids`
+  masking are all permitted-only, so a forbidden tool cannot move
+  a permitted tool's score either. Routing with a policy equals
+  routing a catalogue that only contained the permitted tools
+  (the permitted-only oracle test), for every strategy.
+- **Zero-leak trace.** `RouteTrace.policy_version` and
+  `allowed_count` record the pre-filter; `catalogue_size` and
+  `flat_tokens` then describe the permitted universe, and
+  `excluded_ids` / `skipped_over_budget` / `injected_ids` never
+  name a forbidden tool (ids the caller passes back in that are
+  forbidden or unknown are dropped, not echoed). An empty
+  permitted set abstains with the same reason as a query with no
+  match. The trace still contains the raw query text (pre-existing
+  field): it is operator/caller-facing audit, never return it to
+  the model — `Gateway.find_tool` does not.
+- **Revocation is immediate.** Policy is re-decided on every
+  `route`/`expand`/`find_tool`, and `call_tool` re-decides again.
+  Decisions within one call must all carry the same policy
+  version; a mutation mid-partition retries (bounded), then fails
+  closed rather than ranking under a mixed-version policy.
+- **Gateway + router contract.** `Gateway(router=...)` requires
+  the router to carry a policy, the *same* `PolicyEngine`
+  instance the gateway currently resolves, and a catalogue with
+  the same tool ids as the gateway snapshot; divergence fails
+  loud at `find_tool` instead of ranking a stale/divergent set.
+  The gateway still partitions first and defensively re-filters
+  the router's output, and audits the policy version the router
+  actually ranked under. `ranker=` remains for custom rankers
+  over the permitted subset; pass one or the other, not both.
 
 ## Performance (the 50k / p99 ≤ 200 ms kill criterion)
 
-`partition` is O(tools × rules). At 50k tools with a handful of rules
+Policy evaluation is O(tools × rules) per `route`/`find_tool` (gateway + router each evaluate; no permitted-set cache yet). At 50k tools with a handful of rules
 that is fine in Python only if it stays a tight loop — measure it as
 part of the serving benchmark, do not assume. If it shows up in p99,
 cache the permitted-id set keyed by `(tenant_id, principal_id,
