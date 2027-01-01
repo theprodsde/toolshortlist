@@ -10,6 +10,7 @@ Start here:
   examples with expected output, tests (no CLI; it is a library)
 - [Background and market](background.md) — why tool selection, how Claude/OpenAI/Gemini do it, TC/SC at 1k-200k, honest verdict, wedge + kill criteria
 - [Permissions and gateway](permissions-gateway.md) — deny-by-default pre-filter before ranking, audit, find_tool/call_tool
+- [ANN serving](ann-serving.md) — int8-quantized index, IVF pruning, measured 1k-200k scaling
 - [Where to use](where-to-use.md) — offers, fit, non-fit
 - [Setup and measured token saving](token-saving.md)
 - [API contracts](api-contracts.md)

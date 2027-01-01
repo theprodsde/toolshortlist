@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- ANN serving: `toolshortlist.ann_index` int8-quantized index
+  with IVF coarse-cluster pruning, permission `allowed_ids`
+  masking, optional lazy hnswlib adapter; synthetic clustered
+  p99 1.89 ms at 50k / 7.55 ms at 200k (recall@10 0.98/0.98 vs
+  exact), isotropic-random caveat published in
+  `docs/ann-serving.md`. Benchmark script + raw JSON under
+  `benchmarks/`. 18 tests.
+
 - Permission pre-filter + MCP gateway: `toolshortlist.policy`
   (deny-by-default, deny-overrides-allow, tenant/principal/group/
   namespace/tag/tool selectors, hashed-query audit) and
