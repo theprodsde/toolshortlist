@@ -2,6 +2,34 @@
 
 ## [Unreleased]
 
+- Completeness fix lanes implemented as optional default-off
+  seams + dev measurement record
+  (`docs/benchmarks/completeness-learned-expansion.md`, raw JSON
+  under `benchmarks/completeness_learned_expansion/`, 14 fixture
+  tests in `tests/test_learned_expansion.py`). MCP-Atlas **dev
+  only, n=150**, frozen test never scored, baselines reproduced
+  exactly (candidate_v2 23/150 complete). Learned linear ranker
+  (pointwise/pairwise over router signals incl. per-field sims,
+  z-blend with entry): nested-CV deployable 25/150, R@10
+  0.3824, deep misses 148->71 -- **one task short of the +3
+  bar**; core features without field sims gain nothing (23/150
+  nested); no weights bundled, callers train on their own
+  labels. Query expansion PRF/RM3 + Qwen/bge ensemble: **does
+  not promote** (best 24/150 post-hoc, ensemble 18/150, drift
+  with weight). Usage-history co-occurrence tail (smoothed
+  conditional on MMR head picks): 31/150 at beta=0.2, 41/150
+  at beta=0.4 in honest 5-fold CV proxy, with popularity-prior
+  control at 34/150 and template-repetition caveats -- history
+  mode only, never a cold claim, exact fallback with no
+  history. Code: `toolshortlist.learned` (`LinearRanker`,
+  training utilities), `toolshortlist.expansion` (Rocchio/RM3),
+  `QueryExpansionConfig`/`CooccurrenceTailConfig`,
+  `UsageHistory.episodes`, router integration in fixed order
+  expansion -> learned -> rerank -> MMR head -> tail, policy
+  pre-filter still first (feedback/features/history restricted
+  to permitted tools), trace flags for each stage.
+  `recommended()` unchanged, no headline change.
+
 - E3/E4 completeness lanes implemented as optional default-off
   seams + dev measurement record
   (`docs/benchmarks/completeness-e3-e4.md`, raw JSON

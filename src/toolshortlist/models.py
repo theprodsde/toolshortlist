@@ -148,6 +148,14 @@ class RouteTrace:
     # Embedding fields actually indexed (E4 multi-vector);
     # ("index",) is the single-vector default.
     embedding_fields: tuple[str, ...] = ("index",)
+    # Learned linear ranker / query expansion / co-occurrence
+    # tail (all opt-in, default off; see learned.py, expansion.py
+    # and CooccurrenceTailConfig). Counts describe permitted
+    # tools only, like every other trace field under a policy.
+    learned_used: bool = False
+    expansion_used: bool = False
+    expansion_feedback: int = 0
+    cooccurrence_tail_used: bool = False
 
 
 @dataclass(frozen=True)
@@ -192,8 +200,15 @@ class UsageHistory:
     counts: Mapping[str, int] = field(default_factory=dict)
     cooccurrence: Mapping[str, Mapping[str, int]] = field(
         default_factory=dict)
+    # Number of episodes the counts came from, when known
+    # (from_episodes sets it). The co-occurrence tail's smoothed
+    # conditional needs it for the prior; 0 = unknown, estimated
+    # as the largest single-tool count (a lower bound).
+    episodes: int = 0
 
     def __post_init__(self) -> None:
+        if self.episodes < 0:
+            raise ValueError("episodes must be >= 0")
         counts: dict[str, int] = {}
         for tool_id, count in dict(self.counts).items():
             if count < 0:
@@ -219,7 +234,9 @@ class UsageHistory:
         ids used successfully in one task (deduped per episode)."""
         counts: dict[str, int] = {}
         cooc: dict[str, dict[str, int]] = {}
+        n_episodes = 0
         for episode in episodes:
+            n_episodes += 1
             tools = sorted(set(episode))
             for tool_id in tools:
                 counts[tool_id] = counts.get(tool_id, 0) + 1
@@ -228,11 +245,19 @@ class UsageHistory:
                 for b in tools[i + 1:]:
                     cooc[a][b] = cooc[a].get(b, 0) + 1
                     cooc[b][a] = cooc[b].get(a, 0) + 1
-        return cls(counts=counts, cooccurrence=cooc)
+        return cls(counts=counts, cooccurrence=cooc,
+                   episodes=n_episodes)
 
     @property
     def total_uses(self) -> int:
         return sum(self.counts.values())
+
+    @property
+    def episode_count(self) -> int:
+        """Episodes behind the counts (estimated if unknown)."""
+        if self.episodes:
+            return self.episodes
+        return max(self.counts.values(), default=0)
 
 
 @dataclass(frozen=True)
@@ -436,3 +461,78 @@ class MultiVectorConfig:
                          for _ in self.fields)
         total = sum(self.weights)
         return tuple(w / total for w in self.weights)
+
+
+@dataclass(frozen=True)
+class QueryExpansionConfig:
+    """Pseudo-relevance feedback expansion of the cold pipeline.
+
+    ``prf_weight`` is the Rocchio feedback weight (0 = off);
+    feedback is the top ``feedback_k`` entry-ranked tools, with
+    entrypoint (discovery/search) tools excluded when
+    ``exclude_entrypoints`` so boosted orientation tools do not
+    dominate the centroid -- that was the only dev variant above
+    baseline (24/150 complete at k=5, weight 0.2, still below the
+    26/150 promotion bar; see expansion.py). ``rm3_weight`` > 0
+    additionally expands the BM25 blend query with RM3 terms from
+    the same feedback set (dev: no completeness change at the
+    pipeline blend). Off unless passed to ``Router`` with a
+    ``cold_config``; expansion needs clause vectors, so it does
+    not apply to the BM25-only fast path.
+    """
+
+    feedback_k: int = 5
+    prf_weight: float = 0.2
+    exclude_entrypoints: bool = True
+    rm3_weight: float = 0.0
+    rm3_terms: int = 10
+
+    def __post_init__(self) -> None:
+        if self.feedback_k < 1:
+            raise ValueError("feedback_k must be >= 1")
+        if not 0.0 <= self.prf_weight <= 1.0:
+            raise ValueError("prf_weight must be in [0, 1]")
+        if self.rm3_weight < 0:
+            raise ValueError("rm3_weight must be >= 0")
+        if self.rm3_terms < 1:
+            raise ValueError("rm3_terms must be >= 1")
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.prf_weight or self.rm3_weight)
+
+
+@dataclass(frozen=True)
+class CooccurrenceTailConfig:
+    """Usage-history co-occurrence boost for the shortlist tail.
+
+    After the namespace-MMR head is chosen, each tail candidate
+    gets ``beta * max_i P(candidate | head_i)`` added to its
+    score, with the smoothed conditional
+    ``P(j|i) = (co_ij + smoothing * prior_j) / (count_i +
+    smoothing)`` and ``prior_j = count_j / episodes`` from the
+    caller's :class:`UsageHistory`. Head order (and therefore
+    R@10) is untouched; only tail fill changes.
+
+    This is a *history* mode, never a cold claim: it needs real
+    successful-use episodes. On MCP-Atlas dev with honest
+    5-fold CV (co-occurrence built from train-fold gold only, a
+    proxy for usage logs) beta=0.2 / smoothing=5 scored 31/150
+    complete vs candidate_v2 23/150 and beta=0.4 scored 41/150,
+    but roughly half the gain was a popularity prior (gold tools
+    are a small reused subset) and dev templates repeat heavily,
+    so production gain will be smaller and workload-dependent.
+    With no history, or a tool absent from history, the boost
+    degrades to the smoothed prior / zero -- cold start falls
+    back to the unboosted tail. See
+    docs/benchmarks/completeness-learned-expansion.md.
+    """
+
+    beta: float = 0.2
+    smoothing: float = 5.0
+
+    def __post_init__(self) -> None:
+        if self.beta < 0:
+            raise ValueError("beta must be >= 0")
+        if self.smoothing < 0:
+            raise ValueError("smoothing must be >= 0")

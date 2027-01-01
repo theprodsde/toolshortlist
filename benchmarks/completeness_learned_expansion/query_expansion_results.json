@@ -1,0 +1,2535 @@
+{
+ "meta": {
+  "n_dev": 150,
+  "n_tools": 331,
+  "n_dev_old_clauses": 557,
+  "entry_reconstruction_max_abs_err": 1.3567588212914927e-06,
+  "promotion_bar": "C@20>=26/150, R@10>=0.3817, neg_folds<=1"
+ },
+ "baselines": {
+  "recommended": {
+   "r10": 0.3785,
+   "r20": 0.5176,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5581,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "candidate_v2": {
+   "r10": 0.3917,
+   "r20": 0.5184,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  }
+ },
+ "prf_alpha0_sanity": {
+  "r10": 0.3917,
+  "r20": 0.5184,
+  "c20": 0.1533,
+  "complete": 23,
+  "deep_miss_gt100_final_order": 148,
+  "gold_total": 617,
+  "per_type_r20": {
+   "discovery": 0.6796,
+   "search": 0.5504,
+   "action": 0.344
+  },
+  "per_type_gold_n": {
+   "discovery": 206,
+   "search": 129,
+   "action": 282
+  },
+  "fold_delta_complete_vs_candidate_v2": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "neg_folds": 0,
+  "deep_miss_gt100_entry_order": 148,
+  "promotes": false
+ },
+ "prf_grid": {
+  "clause_shared|k=3|alpha=0.1": {
+   "r10": 0.3889,
+   "r20": 0.5095,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 144,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5349,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 144,
+   "promotes": false
+  },
+  "clause_shared|k=3|alpha=0.2": {
+   "r10": 0.379,
+   "r20": 0.5058,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5426,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "clause_shared|k=3|alpha=0.3": {
+   "r10": 0.3699,
+   "r20": 0.4955,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6553,
+    "search": 0.5349,
+    "action": 0.3262
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -1,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "clause_shared|k=3|alpha=0.5": {
+   "r10": 0.349,
+   "r20": 0.4813,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6359,
+    "search": 0.5659,
+    "action": 0.3014
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -2,
+    -1,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "clause_shared|k=5|alpha=0.1": {
+   "r10": 0.3917,
+   "r20": 0.5097,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5426,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "clause_shared|k=5|alpha=0.2": {
+   "r10": 0.3822,
+   "r20": 0.5066,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5504,
+    "action": 0.3298
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    0,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "clause_shared|k=5|alpha=0.3": {
+   "r10": 0.3783,
+   "r20": 0.5035,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6553,
+    "search": 0.5426,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    1,
+    -1,
+    -1
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "clause_shared|k=5|alpha=0.5": {
+   "r10": 0.3665,
+   "r20": 0.4814,
+   "c20": 0.1133,
+   "complete": 17,
+   "deep_miss_gt100_final_order": 152,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6505,
+    "search": 0.5504,
+    "action": 0.2943
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    -3
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 152,
+   "promotes": false
+  },
+  "clause_shared|k=10|alpha=0.1": {
+   "r10": 0.3868,
+   "r20": 0.5128,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5349,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "clause_shared|k=10|alpha=0.2": {
+   "r10": 0.3798,
+   "r20": 0.5007,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 153,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.665,
+    "search": 0.5349,
+    "action": 0.3298
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    0,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 153,
+   "promotes": false
+  },
+  "clause_shared|k=10|alpha=0.3": {
+   "r10": 0.3787,
+   "r20": 0.507,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6699,
+    "search": 0.5504,
+    "action": 0.3298
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    1,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "clause_shared|k=10|alpha=0.5": {
+   "r10": 0.3649,
+   "r20": 0.4815,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6262,
+    "search": 0.5659,
+    "action": 0.2979
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    1,
+    0,
+    0,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "prompt_only|k=3|alpha=0.1": {
+   "r10": 0.3967,
+   "r20": 0.5203,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5581,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    -2,
+    0
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "prompt_only|k=3|alpha=0.2": {
+   "r10": 0.383,
+   "r20": 0.5186,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5581,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "prompt_only|k=3|alpha=0.3": {
+   "r10": 0.3722,
+   "r20": 0.5027,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6699,
+    "search": 0.5426,
+    "action": 0.3227
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "prompt_only|k=3|alpha=0.5": {
+   "r10": 0.349,
+   "r20": 0.4684,
+   "c20": 0.1,
+   "complete": 15,
+   "deep_miss_gt100_final_order": 155,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5922,
+    "search": 0.5349,
+    "action": 0.3085
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -3,
+    -3,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 155,
+   "promotes": false
+  },
+  "prompt_only|k=5|alpha=0.1": {
+   "r10": 0.3973,
+   "r20": 0.5219,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 149,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6942,
+    "search": 0.5426,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    -2,
+    0
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 149,
+   "promotes": false
+  },
+  "prompt_only|k=5|alpha=0.2": {
+   "r10": 0.3864,
+   "r20": 0.5136,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5581,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "prompt_only|k=5|alpha=0.3": {
+   "r10": 0.3738,
+   "r20": 0.4918,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 154,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6456,
+    "search": 0.5426,
+    "action": 0.3156
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 154,
+   "promotes": false
+  },
+  "prompt_only|k=5|alpha=0.5": {
+   "r10": 0.3557,
+   "r20": 0.4632,
+   "c20": 0.1133,
+   "complete": 17,
+   "deep_miss_gt100_final_order": 154,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5971,
+    "search": 0.5039,
+    "action": 0.3014
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -2,
+    -2,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 154,
+   "promotes": false
+  },
+  "prompt_only|k=10|alpha=0.1": {
+   "r10": 0.3973,
+   "r20": 0.5187,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6893,
+    "search": 0.5581,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    0,
+    -2,
+    0
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "prompt_only|k=10|alpha=0.2": {
+   "r10": 0.3835,
+   "r20": 0.5147,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.665,
+    "search": 0.5814,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "prompt_only|k=10|alpha=0.3": {
+   "r10": 0.3753,
+   "r20": 0.4996,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 152,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6456,
+    "search": 0.5504,
+    "action": 0.3262
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 152,
+   "promotes": false
+  },
+  "prompt_only|k=10|alpha=0.5": {
+   "r10": 0.3498,
+   "r20": 0.475,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5874,
+    "search": 0.5504,
+    "action": 0.3156
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    -1,
+    0,
+    -1,
+    -1
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=3|alpha=0.1": {
+   "r10": 0.3843,
+   "r20": 0.5117,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 153,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6699,
+    "search": 0.5271,
+    "action": 0.3511
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 153,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=3|alpha=0.2": {
+   "r10": 0.3866,
+   "r20": 0.5099,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 152,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6699,
+    "search": 0.5271,
+    "action": 0.3546
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    1,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 152,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=3|alpha=0.3": {
+   "r10": 0.3744,
+   "r20": 0.5017,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6505,
+    "search": 0.5116,
+    "action": 0.3582
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    1,
+    -1,
+    -1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=3|alpha=0.5": {
+   "r10": 0.3656,
+   "r20": 0.4864,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 166,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5971,
+    "search": 0.5039,
+    "action": 0.3546
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    2,
+    1,
+    -2,
+    -1
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 166,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=5|alpha=0.1": {
+   "r10": 0.3878,
+   "r20": 0.5115,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5194,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=5|alpha=0.2": {
+   "r10": 0.384,
+   "r20": 0.5215,
+   "c20": 0.16,
+   "complete": 24,
+   "deep_miss_gt100_final_order": 154,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5271,
+    "action": 0.3688
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    1,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 154,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=5|alpha=0.3": {
+   "r10": 0.371,
+   "r20": 0.5095,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 152,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6602,
+    "search": 0.5194,
+    "action": 0.3582
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    1,
+    -1,
+    -1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 152,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=5|alpha=0.5": {
+   "r10": 0.3562,
+   "r20": 0.4908,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 160,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6019,
+    "search": 0.5116,
+    "action": 0.3617
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -2,
+    0,
+    2,
+    -2,
+    -1
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 160,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=10|alpha=0.1": {
+   "r10": 0.3892,
+   "r20": 0.5164,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5349,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=10|alpha=0.2": {
+   "r10": 0.3793,
+   "r20": 0.5207,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5271,
+    "action": 0.3688
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    1,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=10|alpha=0.3": {
+   "r10": 0.3703,
+   "r20": 0.515,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 149,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6602,
+    "search": 0.5271,
+    "action": 0.3688
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    2,
+    0,
+    -1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 149,
+   "promotes": false
+  },
+  "clause_shared_excl_entrypoint|k=10|alpha=0.5": {
+   "r10": 0.3538,
+   "r20": 0.4951,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 154,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6165,
+    "search": 0.4884,
+    "action": 0.3723
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -2,
+    0,
+    1,
+    -1,
+    -1
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 154,
+   "promotes": false
+  },
+  "clause_perclause|k=3|alpha=0.1": {
+   "r10": 0.3945,
+   "r20": 0.5082,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5349,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "clause_perclause|k=3|alpha=0.2": {
+   "r10": 0.3925,
+   "r20": 0.5044,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6408,
+    "search": 0.5271,
+    "action": 0.3617
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    2,
+    -1,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "clause_perclause|k=3|alpha=0.3": {
+   "r10": 0.3864,
+   "r20": 0.5,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 153,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6311,
+    "search": 0.5039,
+    "action": 0.3688
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    2,
+    -1,
+    -3
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 153,
+   "promotes": false
+  },
+  "clause_perclause|k=3|alpha=0.5": {
+   "r10": 0.3637,
+   "r20": 0.4821,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 161,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.568,
+    "search": 0.5039,
+    "action": 0.3723
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    2,
+    0,
+    -2
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 161,
+   "promotes": false
+  },
+  "clause_perclause|k=5|alpha=0.1": {
+   "r10": 0.3902,
+   "r20": 0.51,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5349,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    -1,
+    -1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "clause_perclause|k=5|alpha=0.2": {
+   "r10": 0.3949,
+   "r20": 0.5052,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6553,
+    "search": 0.5116,
+    "action": 0.3617
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    2,
+    -2,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "clause_perclause|k=5|alpha=0.3": {
+   "r10": 0.3836,
+   "r20": 0.4984,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 152,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6408,
+    "search": 0.5116,
+    "action": 0.3582
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    2,
+    -2,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 152,
+   "promotes": false
+  },
+  "clause_perclause|k=5|alpha=0.5": {
+   "r10": 0.3568,
+   "r20": 0.487,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 161,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6019,
+    "search": 0.5271,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    2,
+    0,
+    -2
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 161,
+   "promotes": false
+  },
+  "clause_perclause|k=10|alpha=0.1": {
+   "r10": 0.3848,
+   "r20": 0.5093,
+   "c20": 0.1467,
+   "complete": 22,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6748,
+    "search": 0.5349,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "clause_perclause|k=10|alpha=0.2": {
+   "r10": 0.385,
+   "r20": 0.5078,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6602,
+    "search": 0.5271,
+    "action": 0.3511
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    1,
+    0,
+    -3
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "clause_perclause|k=10|alpha=0.3": {
+   "r10": 0.3792,
+   "r20": 0.5059,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6456,
+    "search": 0.5194,
+    "action": 0.3546
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    0,
+    0,
+    0,
+    -3
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "clause_perclause|k=10|alpha=0.5": {
+   "r10": 0.358,
+   "r20": 0.477,
+   "c20": 0.1067,
+   "complete": 16,
+   "deep_miss_gt100_final_order": 155,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6068,
+    "search": 0.4729,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    -1,
+    -1,
+    0,
+    -2,
+    -3
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 155,
+   "promotes": false
+  }
+ },
+ "rm3_grid": {
+  "control_no_expansion|blend=0.03": {
+   "r10": 0.3917,
+   "r20": 0.5184,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "control_no_expansion|blend=0.1": {
+   "r10": 0.3816,
+   "r20": 0.5101,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 141,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6262,
+    "search": 0.5891,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 141,
+   "promotes": false
+  },
+  "k=3|lambda=0.3|blend=0.03": {
+   "r10": 0.3885,
+   "r20": 0.5162,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "k=3|lambda=0.3|blend=0.1": {
+   "r10": 0.3718,
+   "r20": 0.5053,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 141,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6165,
+    "search": 0.5814,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 141,
+   "promotes": false
+  },
+  "k=3|lambda=0.6|blend=0.03": {
+   "r10": 0.3866,
+   "r20": 0.5123,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5349,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "k=3|lambda=0.6|blend=0.1": {
+   "r10": 0.3754,
+   "r20": 0.5094,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 141,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6262,
+    "search": 0.5891,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -1,
+    -2,
+    1
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 141,
+   "promotes": false
+  },
+  "k=3|lambda=1.0|blend=0.03": {
+   "r10": 0.3889,
+   "r20": 0.5157,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5426,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "k=3|lambda=1.0|blend=0.1": {
+   "r10": 0.383,
+   "r20": 0.5022,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 140,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6311,
+    "search": 0.5736,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -1,
+    -2,
+    -1
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 140,
+   "promotes": false
+  },
+  "k=5|lambda=0.3|blend=0.03": {
+   "r10": 0.3885,
+   "r20": 0.5178,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 147,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 147,
+   "promotes": false
+  },
+  "k=5|lambda=0.3|blend=0.1": {
+   "r10": 0.377,
+   "r20": 0.5051,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 142,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6214,
+    "search": 0.5814,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 142,
+   "promotes": false
+  },
+  "k=5|lambda=0.6|blend=0.03": {
+   "r10": 0.3885,
+   "r20": 0.5148,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "k=5|lambda=0.6|blend=0.1": {
+   "r10": 0.3687,
+   "r20": 0.5069,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 141,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6359,
+    "search": 0.5736,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    -2,
+    -1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 141,
+   "promotes": false
+  },
+  "k=5|lambda=1.0|blend=0.03": {
+   "r10": 0.3873,
+   "r20": 0.5159,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5504,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "k=5|lambda=1.0|blend=0.1": {
+   "r10": 0.3699,
+   "r20": 0.5167,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 140,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6553,
+    "search": 0.5659,
+    "action": 0.3546
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    0,
+    -2,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 140,
+   "promotes": false
+  },
+  "k=10|lambda=0.3|blend=0.03": {
+   "r10": 0.3895,
+   "r20": 0.5162,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6796,
+    "search": 0.5504,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "k=10|lambda=0.3|blend=0.1": {
+   "r10": 0.3773,
+   "r20": 0.5083,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 142,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6262,
+    "search": 0.5891,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    1
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 142,
+   "promotes": false
+  },
+  "k=10|lambda=0.6|blend=0.03": {
+   "r10": 0.3895,
+   "r20": 0.5175,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6845,
+    "search": 0.5504,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "k=10|lambda=0.6|blend=0.1": {
+   "r10": 0.3674,
+   "r20": 0.5097,
+   "c20": 0.1333,
+   "complete": 20,
+   "deep_miss_gt100_final_order": 142,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6359,
+    "search": 0.5814,
+    "action": 0.3404
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 142,
+   "promotes": false
+  },
+  "k=10|lambda=1.0|blend=0.03": {
+   "r10": 0.3897,
+   "r20": 0.5186,
+   "c20": 0.1533,
+   "complete": 23,
+   "deep_miss_gt100_final_order": 148,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6893,
+    "search": 0.5426,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "neg_folds": 0,
+   "deep_miss_gt100_entry_order": 148,
+   "promotes": false
+  },
+  "k=10|lambda=1.0|blend=0.1": {
+   "r10": 0.3725,
+   "r20": 0.5119,
+   "c20": 0.1267,
+   "complete": 19,
+   "deep_miss_gt100_final_order": 140,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6408,
+    "search": 0.5736,
+    "action": 0.3475
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -1,
+    -2,
+    0
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 140,
+   "promotes": false
+  }
+ },
+ "rm3_note": "Expansion terms: top-10 by mean tf/doc_len over top-k entry docs, query terms excluded, weight lambda*(rel/max_rel) added to unit-weight original terms; BM25 kernel identical to pipeline; blend is the min-max-normalised BM25 coefficient (pipeline uses 0.03).",
+ "bge_alignment": {
+  "bge_clause_rows": 1820,
+  "qwen_clause_rows": 1820,
+  "bge_tool_shape": [
+   331,
+   768
+  ],
+  "dev_prefix_rows": 557,
+  "note": "Same row count as qwen clause cache => same (old-decomposition) clause list; only dev prefix sliced. No bge vectors for comma-decomposition clauses, so bge base uses old decomposition (cap 6) while qwen entry uses comma (cap 8).",
+  "mean_pearson_base_qwen_old_vs_bge": 0.4577
+ },
+ "bge_alone": {
+  "candidate_v2_selection": {
+   "r10": 0.2832,
+   "r20": 0.3844,
+   "c20": 0.06,
+   "complete": 9,
+   "deep_miss_gt100_final_order": 234,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5194,
+    "search": 0.4109,
+    "action": 0.2411
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -3,
+    -3,
+    -4,
+    -4
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 234,
+   "promotes": false
+  },
+  "recommended_selection": {
+   "r10": 0.2714,
+   "r20": 0.3983,
+   "c20": 0.0733,
+   "complete": 11,
+   "deep_miss_gt100_final_order": 234,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.534,
+    "search": 0.4341,
+    "action": 0.2411
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -3,
+    -4,
+    -4
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 234,
+   "promotes": false
+  },
+  "qwen_old_decomposition_candidate_v2": {
+   "r10": 0.3593,
+   "r20": 0.5077,
+   "c20": 0.14,
+   "complete": 21,
+   "deep_miss_gt100_final_order": 161,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6359,
+    "search": 0.5659,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    0,
+    -1,
+    -1,
+    0
+   ],
+   "neg_folds": 2,
+   "deep_miss_gt100_entry_order": 161,
+   "promotes": false
+  }
+ },
+ "ensemble_grid": {
+  "zsum|w_bge=0.25": {
+   "r10": 0.3858,
+   "r20": 0.5116,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 146,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.665,
+    "search": 0.5581,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    -1,
+    -1,
+    -2,
+    -2
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 146,
+   "promotes": false
+  },
+  "zsum|w_bge=0.5": {
+   "r10": 0.3907,
+   "r20": 0.5009,
+   "c20": 0.1067,
+   "complete": 16,
+   "deep_miss_gt100_final_order": 144,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6456,
+    "search": 0.5581,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    -2,
+    -1,
+    -3,
+    -2
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 144,
+   "promotes": false
+  },
+  "zsum|w_bge=1.0": {
+   "r10": 0.3901,
+   "r20": 0.4703,
+   "c20": 0.08,
+   "complete": 12,
+   "deep_miss_gt100_final_order": 163,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6019,
+    "search": 0.5349,
+    "action": 0.3121
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    -2,
+    -2,
+    -4,
+    -4
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 163,
+   "promotes": false
+  },
+  "zsum|w_bge=2.0": {
+   "r10": 0.3621,
+   "r20": 0.4539,
+   "c20": 0.08,
+   "complete": 12,
+   "deep_miss_gt100_final_order": 181,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5874,
+    "search": 0.4961,
+    "action": 0.305
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -2,
+    -2,
+    -4,
+    -3
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 181,
+   "promotes": false
+  },
+  "rrf|w_bge=0.25": {
+   "r10": 0.3896,
+   "r20": 0.514,
+   "c20": 0.12,
+   "complete": 18,
+   "deep_miss_gt100_final_order": 141,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6699,
+    "search": 0.5736,
+    "action": 0.3333
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    0,
+    -1,
+    -3,
+    -2
+   ],
+   "neg_folds": 3,
+   "deep_miss_gt100_entry_order": 141,
+   "promotes": false
+  },
+  "rrf|w_bge=0.5": {
+   "r10": 0.3988,
+   "r20": 0.4939,
+   "c20": 0.0933,
+   "complete": 14,
+   "deep_miss_gt100_final_order": 145,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6408,
+    "search": 0.5504,
+    "action": 0.3227
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    -2,
+    -2,
+    -3,
+    -3
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 145,
+   "promotes": false
+  },
+  "rrf|w_bge=1.0": {
+   "r10": 0.3809,
+   "r20": 0.467,
+   "c20": 0.08,
+   "complete": 12,
+   "deep_miss_gt100_final_order": 154,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5971,
+    "search": 0.5349,
+    "action": 0.3085
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    1,
+    -2,
+    -2,
+    -4,
+    -4
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 154,
+   "promotes": false
+  },
+  "rrf|w_bge=2.0": {
+   "r10": 0.3554,
+   "r20": 0.4478,
+   "c20": 0.0867,
+   "complete": 13,
+   "deep_miss_gt100_final_order": 174,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.5874,
+    "search": 0.4884,
+    "action": 0.2979
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -2,
+    -2,
+    -4,
+    -2
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 174,
+   "promotes": false
+  }
+ },
+ "best_per_family": {
+  "prf": [
+   "clause_shared_excl_entrypoint|k=5|alpha=0.2",
+   {
+    "r10": 0.384,
+    "r20": 0.5215,
+    "c20": 0.16,
+    "complete": 24,
+    "deep_miss_gt100_final_order": 154,
+    "gold_total": 617,
+    "per_type_r20": {
+     "discovery": 0.6796,
+     "search": 0.5271,
+     "action": 0.3688
+    },
+    "per_type_gold_n": {
+     "discovery": 206,
+     "search": 129,
+     "action": 282
+    },
+    "fold_delta_complete_vs_candidate_v2": [
+     0,
+     1,
+     1,
+     0,
+     -1
+    ],
+    "neg_folds": 1,
+    "deep_miss_gt100_entry_order": 154,
+    "promotes": false
+   }
+  ],
+  "ensemble": [
+   "rrf|w_bge=0.25",
+   {
+    "r10": 0.3896,
+    "r20": 0.514,
+    "c20": 0.12,
+    "complete": 18,
+    "deep_miss_gt100_final_order": 141,
+    "gold_total": 617,
+    "per_type_r20": {
+     "discovery": 0.6699,
+     "search": 0.5736,
+     "action": 0.3333
+    },
+    "per_type_gold_n": {
+     "discovery": 206,
+     "search": 129,
+     "action": 282
+    },
+    "fold_delta_complete_vs_candidate_v2": [
+     1,
+     0,
+     -1,
+     -3,
+     -2
+    ],
+    "neg_folds": 3,
+    "deep_miss_gt100_entry_order": 141,
+    "promotes": false
+   }
+  ],
+  "rm3": [
+   "k=10|lambda=1.0|blend=0.03",
+   {
+    "r10": 0.3897,
+    "r20": 0.5186,
+    "c20": 0.1533,
+    "complete": 23,
+    "deep_miss_gt100_final_order": 148,
+    "gold_total": 617,
+    "per_type_r20": {
+     "discovery": 0.6893,
+     "search": 0.5426,
+     "action": 0.344
+    },
+    "per_type_gold_n": {
+     "discovery": 206,
+     "search": 129,
+     "action": 282
+    },
+    "fold_delta_complete_vs_candidate_v2": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "neg_folds": 0,
+    "deep_miss_gt100_entry_order": 148,
+    "promotes": false
+   }
+  ]
+ },
+ "combos_posthoc": {
+  "best_prf+best_ensemble(clause_shared_excl_entrypoint|k=5|alpha=0.2 + rrf|w_bge=0.25)": {
+   "r10": 0.391,
+   "r20": 0.4893,
+   "c20": 0.1067,
+   "complete": 16,
+   "deep_miss_gt100_final_order": 150,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6456,
+    "search": 0.5116,
+    "action": 0.3369
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -1,
+    -3,
+    -2
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 150,
+   "promotes": false
+  },
+  "best_prf+best_rm3(clause_shared_excl_entrypoint|k=5|alpha=0.2 + k=10|lambda=1.0|blend=0.03)": {
+   "r10": 0.3818,
+   "r20": 0.5243,
+   "c20": 0.16,
+   "complete": 24,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.6942,
+    "search": 0.5349,
+    "action": 0.3617
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    1,
+    1,
+    0,
+    -1
+   ],
+   "neg_folds": 1,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  },
+  "best_prf+best_rm3+best_ensemble": {
+   "r10": 0.3859,
+   "r20": 0.4973,
+   "c20": 0.1067,
+   "complete": 16,
+   "deep_miss_gt100_final_order": 151,
+   "gold_total": 617,
+   "per_type_r20": {
+    "discovery": 0.665,
+    "search": 0.5116,
+    "action": 0.344
+   },
+   "per_type_gold_n": {
+    "discovery": 206,
+    "search": 129,
+    "action": 282
+   },
+   "fold_delta_complete_vs_candidate_v2": [
+    0,
+    -1,
+    -1,
+    -3,
+    -2
+   ],
+   "neg_folds": 4,
+   "deep_miss_gt100_entry_order": 151,
+   "promotes": false
+  }
+ },
+ "latency": {
+  "candidate_v2_selection_only": {
+   "p50_ms": 0.344,
+   "p99_ms": 0.641,
+   "n_tasks": 150,
+   "reps_per_task_median": 20
+  },
+  "prf_scoring_best(clause_shared_excl_entrypoint|k=5|alpha=0.2)": {
+   "p50_ms": 3.667,
+   "p99_ms": 5.495,
+   "n_tasks": 150,
+   "reps_per_task_median": 20
+  },
+  "ensemble_fusion_best(rrf|w_bge=0.25)": {
+   "p50_ms": 0.463,
+   "p99_ms": 0.822,
+   "n_tasks": 150,
+   "reps_per_task_median": 20
+  },
+  "rm3_scoring_best(k=10|lambda=1.0|blend=0.03)": {
+   "p50_ms": 0.896,
+   "p99_ms": 1.637,
+   "n_tasks": 150,
+   "reps_per_task_median": 20
+  },
+  "caveat": "VM timings, cached embeddings (encoding excluded), per-task median of 20 reps; entry_from_base called on single row for PRF (includes boost loop over 1 row)."
+ }
+}

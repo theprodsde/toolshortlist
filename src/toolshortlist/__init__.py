@@ -16,10 +16,22 @@ gateway (``toolshortlist.gateway.Gateway``) accepts the same router.
 """
 from .catalogue import Catalogue
 from .embedding import Embedder, SentenceTransformerEmbedder
+from .expansion import rm3_expansion_terms, rocchio_expand
+from .learned import (
+    CORE_FEATURES,
+    FIELD_FEATURES,
+    SUPPORTED_FEATURES,
+    LinearRanker,
+    blend_entry_learned,
+    train_pairwise,
+    train_pointwise,
+)
 from .models import (
                      ColdConfig,
+                     CooccurrenceTailConfig,
                      MultiVectorConfig,
                      PriorConfig,
+                     QueryExpansionConfig,
                      RerankConfig,
                      RouteResult,
                      RouteTrace,
@@ -38,7 +50,18 @@ __version__ = "0.1.0"
 __all__ = [
     "Catalogue",
     "ColdConfig",
+    "CooccurrenceTailConfig",
+    "CORE_FEATURES",
+    "FIELD_FEATURES",
+    "SUPPORTED_FEATURES",
+    "LinearRanker",
     "MultiVectorConfig",
+    "QueryExpansionConfig",
+    "blend_entry_learned",
+    "rm3_expansion_terms",
+    "rocchio_expand",
+    "train_pairwise",
+    "train_pointwise",
     "RerankConfig",
     "Reranker",
     "FastEmbedCrossEncoder",

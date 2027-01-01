@@ -41,6 +41,11 @@ Benchmark evidence (public data, losses included):
   — dev cross-encoder rerank (Δ0 tasks, seconds/task) and
   multi-vector fields (Δ-3, deep-miss rises): neither promotes,
   seams ship default-off, lanes closed as measured
+- [Completeness learned/expansion/co-occurrence](benchmarks/completeness-learned-expansion.md)
+  — dev: learned ranker deployable nested 25/150 (bar 26, deep
+  misses 148->71), PRF/RM3/ensemble do not promote (best 24),
+  usage-history co-occurrence tail 31-44/150 as CV proxy with
+  popularity/template caveats; seams ship default-off
 - [Head-to-head vs Anthropic-style BM25](benchmarks/head-to-head-anthropic-bm25.md)
   — dev n=150, reimplementation not the Anthropic product;
   core BM25 ties/loses, cold embedding wins at ~250x latency

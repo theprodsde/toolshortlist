@@ -45,16 +45,25 @@ import dataclasses
 import logging
 import math
 import time
-from collections.abc import Callable, Iterable, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any, Protocol
 
 from .bm25 import K1, B, Bm25Index
 from .catalogue import Catalogue
 from .embedding import Embedder, normalize, validate_vectors
+from .expansion import rm3_expansion_terms, rocchio_expand
+from .learned import (
+    FIELD_FEATURES,
+    SUPPORTED_FEATURES,
+    LinearRanker,
+    blend_entry_learned,
+)
 from .models import (
     ColdConfig,
+    CooccurrenceTailConfig,
     MultiVectorConfig,
     PriorConfig,
+    QueryExpansionConfig,
     RerankConfig,
     RouteResult,
     RouteTrace,
@@ -121,6 +130,10 @@ class _Scope:
     rerank_candidates: int = 0
     rerank_fallback: bool = False
     rerank_fallback_reason: str = ""
+    learned_used: bool = False
+    expansion_used: bool = False
+    expansion_feedback: int = 0
+    cooccurrence_tail_used: bool = False
 
 
 class Router:
@@ -144,6 +157,11 @@ class Router:
                  reranker: Reranker | None = None,
                  rerank_config: RerankConfig | None = None,
                  multi_vector_config: MultiVectorConfig
+                 | None = None,
+                 learned_ranker: LinearRanker | None = None,
+                 query_expansion_config: QueryExpansionConfig
+                 | None = None,
+                 cooccurrence_tail_config: CooccurrenceTailConfig
                  | None = None) -> None:
         if strategy not in STRATEGIES:
             raise ValueError(
@@ -170,6 +188,39 @@ class Router:
             raise ValueError(
                 "cold_config requires an embedder (its stages are "
                 "calibrated on embedding cosine scores)")
+        self.learned_ranker = learned_ranker
+        self.query_expansion_config = query_expansion_config
+        self.cooccurrence_tail_config = cooccurrence_tail_config
+        for label, cfg in (
+                ("learned_ranker", learned_ranker),
+                ("query_expansion_config", query_expansion_config),
+                ("cooccurrence_tail_config",
+                 cooccurrence_tail_config)):
+            if cfg is not None and cold_config is None:
+                raise ValueError(
+                    f"{label} requires cold_config (it hooks the "
+                    "cold clause pipeline's signals; the BM25 "
+                    "fast path does not compute them)")
+        if learned_ranker is not None:
+            unknown = [n for n in learned_ranker.feature_names
+                       if n not in SUPPORTED_FEATURES]
+            if unknown:
+                raise ValueError(
+                    f"learned_ranker features {unknown} are not "
+                    f"computable by the router; allowed "
+                    f"{SUPPORTED_FEATURES}")
+        if cooccurrence_tail_config is not None:
+            if history is None:
+                raise ValueError(
+                    "cooccurrence_tail_config requires a "
+                    "UsageHistory (it is a history mode, never "
+                    "a cold claim)")
+            if cold_config is not None and not cold_config.mmr_head_k:
+                raise ValueError(
+                    "cooccurrence_tail_config requires "
+                    "cold_config.mmr_head_k > 0 (the boost "
+                    "conditions on the MMR head picks and "
+                    "applies to the tail fill only)")
         self.policy = policy
         self.reranker = reranker
         if rerank_config is not None and reranker is None:
@@ -220,6 +271,23 @@ class Router:
                     "catalogue")
                 self._doc_vectors.append(
                     [normalize(v) for v in vectors])
+        # Per-field vectors for learned-ranker field features.
+        # Embedded additionally (entry scoring is unchanged) only
+        # when the injected model asks for them.
+        self._learned_field_vectors: dict[str, list[list[float]]] = {}
+        if learned_ranker is not None and embedder is not None:
+            field_of = {"field_name": "name",
+                        "field_desc": "description",
+                        "field_params": "params"}
+            for feature in FIELD_FEATURES:
+                if feature in learned_ranker.feature_names:
+                    field = field_of[feature]
+                    texts = [field_text(t, field)
+                             for t in catalogue.tools]
+                    vectors = validate_vectors(
+                        embedder(texts), len(texts), "catalogue")
+                    self._learned_field_vectors[feature] = [
+                        normalize(v) for v in vectors]
         self._ann_indexes: list[AnnBackend] = []
         self._ann_build_error = ""
         if ann_index_factory is not None:
@@ -470,7 +538,11 @@ class Router:
             rerank_candidates=scope.rerank_candidates,
             rerank_fallback=scope.rerank_fallback,
             rerank_fallback_reason=scope.rerank_fallback_reason,
-            embedding_fields=tuple(self.embedding_fields))
+            embedding_fields=tuple(self.embedding_fields),
+            learned_used=scope.learned_used,
+            expansion_used=scope.expansion_used,
+            expansion_feedback=scope.expansion_feedback,
+            cooccurrence_tail_used=scope.cooccurrence_tail_used)
         return RouteResult(tools=tools, trace=trace)
 
     def _make_scope(self, principal: Principal | None, top_k: int,
@@ -622,44 +694,72 @@ class Router:
             -c[1], self.catalogue.tools[c[0]].id))
         return out, "max_subquery_" + self.strategy
 
-    def _rank_cold(self, query: str, subqueries: Sequence[str],
-                   excluded: set,
-                   scope: _Scope) -> tuple[list[_Candidate], str]:
-        """Cold candidate pipeline (dev-tuned, configurable):
-        clause-max embedding cosine + small min-max BM25 blend on
-        the full prompt, additive discovery/search entrypoint
-        boosts for namespaces in the blended top-N, then greedy
-        namespace-MMR over the top-K. No usage history."""
-        cfg = self.cold_config
-        assert cfg is not None
-        n = len(self.catalogue.tools)
-        live = [i for i in range(n)
-                if (scope.allowed is None or i in scope.allowed)
-                and self.catalogue.tools[i].id not in excluded]
-        if not live:
-            return [], "cold_clause_max_embedding"
-        base = [-1e9] * n
-        best_sub = [0] * n
-        for qi, sub in enumerate(subqueries):
-            for i, cosine in self._embedding_rank(sub, scope):
-                if cosine > base[i]:
-                    base[i] = cosine
-                    best_sub[i] = qi
-        if max(base[i] for i in live) <= self._embedding_floor():
-            return [], "cold_clause_max_embedding"
-        raw_bm25 = self._bm25_scores(query, scope)
-        bm25 = [raw_bm25.get(i, 0.0) for i in range(n)]
-        lo = min(bm25[i] for i in live)
-        hi = max(bm25[i] for i in live)
-        blend = [cfg.bm25_blend_weight * (v - lo) / (hi - lo)
-                 if hi > lo else 0.0 for v in bm25]
-        blended = [base[i] + blend[i] for i in range(n)]
+    def _embed_query(self, query: str) -> list[float]:
+        assert self.embedder is not None  # caller gates on embedder
+        embed_query = getattr(self.embedder, "embed_query", None)
+        if callable(embed_query):
+            raw = [embed_query(query)]
+        else:
+            raw = validate_vectors(self.embedder([query]), 1, "query")
+        qvec = normalize(raw[0])
+        if self._doc_vectors and \
+                len(qvec) != len(self._doc_vectors[0][0]):
+            raise ValueError(
+                f"embedder query dimension {len(qvec)} != catalogue "
+                f"dimension {len(self._doc_vectors[0][0])}")
+        return qvec
+
+    def _clause_cosines(self, qvecs: Sequence[Sequence[float]],
+                        live: Sequence[int]
+                        ) -> list[dict[int, float]]:
+        """Per-subquery cosine rows over the live pool.
+
+        Exact scan (ANN cannot combine with cold_config, enforced
+        at construction), field cosines combined exactly as
+        ``_exact_cosine_rank`` combines them.
+        """
+        rows: list[dict[int, float]] = []
+        for qvec in qvecs:
+            row: dict[int, float] = {}
+            for i in live:
+                cosines = [sum(q * d for q, d in zip(qvec, field[i]))
+                           for field in self._doc_vectors]
+                row[i] = self._combine_cosines(cosines)
+            rows.append(row)
+        return rows
+
+    def _cold_entry_scores(
+            self, clause_rows: Sequence[Mapping[int, float]],
+            live: Sequence[int], bm25_raw: Mapping[int, float],
+            cfg: ColdConfig
+            ) -> tuple[dict[int, float], dict[int, float],
+                       dict[int, float], dict[int, int]]:
+        """Clause-max + BM25 blend + entrypoint boost.
+
+        Returns (final, blend, boost, best_subquery) per live tool.
+        This is the measured entry formula; expansion and the
+        learned ranker stack on top of it, never inside it.
+        """
+        base: dict[int, float] = {}
+        best_sub: dict[int, int] = {}
+        for i in live:
+            best_qi = max(range(len(clause_rows)),
+                          key=lambda qi: clause_rows[qi][i])
+            base[i] = clause_rows[best_qi][i]
+            best_sub[i] = best_qi
+        bm25 = {i: bm25_raw.get(i, 0.0) for i in live}
+        lo = min(bm25.values())
+        hi = max(bm25.values())
+        blend = {i: (cfg.bm25_blend_weight * (v - lo) / (hi - lo)
+                     if hi > lo else 0.0)
+                 for i, v in bm25.items()}
+        blended = {i: base[i] + blend[i] for i in live}
         order = sorted(live, key=lambda i: (
             -blended[i], self.catalogue.tools[i].id))
         top_ns = {self.catalogue.tools[i].namespace
                   for i in order[:cfg.entrypoint_top_n]}
-        boost = []
-        for i in range(n):
+        boost: dict[int, float] = {}
+        for i in live:
             tool = self.catalogue.tools[i]
             kind = tool.entrypoint_kind or (
                 "discovery" if tool.entrypoint else "")
@@ -669,8 +769,331 @@ class Router:
                     amount = cfg.discovery_boost
                 elif kind == "search":
                     amount = cfg.search_boost
-            boost.append(amount)
-        final = [blended[i] + boost[i] for i in range(n)]
+            boost[i] = amount
+        final = {i: blended[i] + boost[i] for i in live}
+        return final, blend, boost, best_sub
+
+    def _feedback_tools(self, final: Mapping[int, float],
+                        live: Sequence[int]) -> list[int]:
+        """Top entry-ranked permitted tools for PRF/RM3 feedback.
+
+        Entrypoint tools are excluded by default: they carry the
+        discovery/search boost, so feeding them back would expand
+        the query toward orientation tools instead of the action
+        tools completeness is missing (the only dev PRF variant
+        above baseline excluded them).
+        """
+        cfg = self.query_expansion_config
+        assert cfg is not None
+        order = sorted(live, key=lambda i: (
+            -final[i], self.catalogue.tools[i].id))
+        if cfg.exclude_entrypoints:
+            order = [i for i in order
+                     if not self.catalogue.tools[i].entrypoint_kind
+                     and not self.catalogue.tools[i].entrypoint]
+        return order[:cfg.feedback_k]
+
+    def _doc_feedback_vector(self, i: int) -> list[float]:
+        """One tool's vector for Rocchio feedback: mean of its
+        field vectors, normalised (the index vector when single
+        field, exactly as measured on dev)."""
+        fields = [field[i] for field in self._doc_vectors]
+        dim = len(fields[0])
+        mean = [sum(f[j] for f in fields) / len(fields)
+                for j in range(dim)]
+        return normalize(mean)
+
+    def _bm25_weighted_scores(self, term_weights: Mapping[str, float],
+                              scope: _Scope) -> dict[int, float]:
+        """BM25 with per-term weights (RM3 expansion).
+
+        Policy-scoped exactly like ``_bm25_scores``: corpus
+        statistics cover the permitted set only.
+        """
+        terms = sorted(t for t, w in term_weights.items() if w)
+        if not terms:
+            return {}
+        if scope.allowed is None:
+            avg_len = self._bm25.avg_len
+            if not avg_len:
+                return {}
+            out: dict[int, float] = collections.defaultdict(float)
+            for term in terms:
+                idf = self._bm25.idf.get(term)
+                if idf is None:
+                    continue
+                weight = term_weights[term]
+                for i, freq in self._bm25.postings[term]:
+                    norm = K1 * (1 - B + B * self._bm25.doc_len[i]
+                                 / avg_len)
+                    out[i] += weight * idf * freq * (K1 + 1) \
+                        / (freq + norm)
+            return dict(out)
+        allowed = scope.allowed
+        if not allowed:
+            return {}
+        avg_len = (sum(self._bm25.doc_len[i] for i in allowed)
+                   / len(allowed))
+        if not avg_len:
+            return {}
+        out = collections.defaultdict(float)
+        for term in terms:
+            postings = [(i, freq)
+                        for i, freq in self._bm25.postings.get(term, ())
+                        if i in allowed]
+            if not postings:
+                continue
+            df = len(postings)
+            idf = math.log(1 + (len(allowed) - df + 0.5) / (df + 0.5))
+            weight = term_weights[term]
+            for i, freq in postings:
+                norm = K1 * (1 - B + B * self._bm25.doc_len[i]
+                             / avg_len)
+                out[i] += weight * idf * freq * (K1 + 1) \
+                    / (freq + norm)
+        return dict(out)
+
+    def _learned_features(
+            self, live: Sequence[int],
+            clause_rows: Sequence[Mapping[int, float]],
+            subqueries: Sequence[str], query: str,
+            bm25_raw: Mapping[int, float],
+            entry: Mapping[int, float],
+            scope: _Scope,
+            qvecs: Sequence[Sequence[float]] = ()
+            ) -> dict[int, dict[str, float]]:
+        """CORE_FEATURES per live tool, from cold-path signals.
+
+        Namespace size counts the permitted universe only, so a
+        forbidden tool cannot move a permitted tool's features.
+        """
+        clauses: Sequence[Mapping[int, float]] = (
+            clause_rows[1:] if len(clause_rows) > 1 else clause_rows)
+        clause_texts = subqueries[1:] if len(subqueries) > 1 \
+            else subqueries
+
+        def minmax(values: Mapping[int, float]) -> dict[int, float]:
+            lo = min(values[i] for i in live)
+            hi = max(values[i] for i in live)
+            if hi <= lo:
+                return {i: 0.0 for i in live}
+            return {i: (values[i] - lo) / (hi - lo) for i in live}
+
+        bm25_full = {i: bm25_raw.get(i, 0.0) for i in live}
+        bm25_minmax = minmax(bm25_full)
+        bm25_clause_max = {i: 0.0 for i in live}
+        for text in clause_texts:
+            row = minmax({i: self._bm25_scores(text, scope).get(i, 0.0)
+                          for i in live})
+            for i in live:
+                bm25_clause_max[i] = max(bm25_clause_max[i], row[i])
+
+        def inv_log_rank(values: Mapping[int, float]
+                         ) -> dict[int, float]:
+            order = sorted(live, key=lambda i: (
+                -values[i], self.catalogue.tools[i].id))
+            return {i: 1.0 / math.log2(rank + 1)
+                    for rank, i in enumerate(order, 1)}
+
+        entry_rank = inv_log_rank(entry)
+        bm25_rank = inv_log_rank(bm25_full)
+        universe = (sorted(scope.allowed) if scope.allowed is not None
+                    else list(range(len(self.catalogue.tools))))
+        ns_size = collections.Counter(
+            self.catalogue.tools[i].namespace for i in universe)
+        top40 = sorted(live, key=lambda i: (
+            -entry[i], self.catalogue.tools[i].id))[:40]
+        top40_counts = collections.Counter(
+            self.catalogue.tools[i].namespace for i in top40)
+        clause_top20 = []
+        for clause_row in clauses:
+            clause_top20.append(set(sorted(
+                live, key=lambda i: (
+                    -clause_row[i],
+                    self.catalogue.tools[i].id))[:20]))
+        entry_max = max(entry[i] for i in live)
+        clause_max_all = {i: max(row[i] for row in clauses)
+                          for i in live}
+        clause_max_peak = max(clause_max_all.values())
+
+        # Per-field clause-max (excl. full prompt), as measured.
+        field_sims: dict[str, dict[int, float]] = {}
+        clause_qvecs = qvecs[1:] if len(qvecs) > 1 else qvecs
+        for feature, vectors in self._learned_field_vectors.items():
+            field_sims[feature] = {
+                i: max(sum(q * d for q, d in zip(qvec, vectors[i]))
+                       for qvec in clause_qvecs)
+                for i in live}
+        features: dict[int, dict[str, float]] = {}
+        for i in live:
+            tool = self.catalogue.tools[i]
+            sims = sorted((row[i] for row in clauses), reverse=True)
+            props = (tool.input_schema or {}).get("properties") or {}
+            kind = tool.entrypoint_kind or (
+                "discovery" if tool.entrypoint else "")
+            features[i] = {
+                "entry": entry[i],
+                "clause_max": sims[0],
+                "clause_mean": sum(sims) / len(sims),
+                "clause_2nd": sims[1] if len(sims) > 1 else sims[0],
+                "full_sim": clause_rows[0][i],
+                "bm25_log": math.log1p(max(bm25_full[i], 0.0)),
+                "bm25_minmax": bm25_minmax[i],
+                "bm25_clause_max": bm25_clause_max[i],
+                "type_discovery": 1.0 if kind == "discovery" else 0.0,
+                "type_search": 1.0 if kind == "search" else 0.0,
+                "type_action": 1.0 if not kind else 0.0,
+                "log_ns_size": math.log(
+                    max(ns_size[tool.namespace], 1)),
+                "ns_top40_frac": (
+                    top40_counts.get(tool.namespace, 0) / 40.0),
+                "name_toks": float(len(split_name(tool.name))),
+                "log_desc_toks": math.log1p(
+                    len(tokenize(tool.description))),
+                "n_params": float(len(props)),
+                "n_required": float(len(
+                    (tool.input_schema or {}).get("required") or [])),
+                "inv_log_entry_rank": entry_rank[i],
+                "inv_log_bm25_rank": bm25_rank[i],
+                "entry_gap_max": entry[i] - entry_max,
+                "clause_max_gap": clause_max_all[i] - clause_max_peak,
+                "clause_cov_frac": (
+                    sum(1 for top in clause_top20 if i in top)
+                    / len(clause_top20)),
+                **{feature: sims[i]
+                   for feature, sims in field_sims.items()},
+            }
+        return features
+
+    def _cooccurrence_tail_boost(self, head: Sequence[int],
+                                 scope: _Scope
+                                 ) -> dict[int, float]:
+        """Smoothed P(candidate | head pick), max over head seeds.
+
+        History counts for forbidden tools never enter: seeds are
+        permitted head picks, candidates are scored only if
+        permitted (caller restricts), and the prior denominator
+        uses permitted counts under a policy.
+        """
+        cfg = self.cooccurrence_tail_config
+        assert cfg is not None and self.history is not None
+        history = self.history
+        if scope.allowed_ids is None:
+            counts = history.counts
+            episodes = history.episode_count
+        else:
+            counts = {tid: c for tid, c in history.counts.items()
+                      if tid in scope.allowed_ids}
+            episodes = history.episodes or max(
+                counts.values(), default=0)
+        if not episodes:
+            return {}
+        seeds = [self.catalogue.tools[i].id for i in head]
+        boost: dict[int, float] = {}
+        universe = (sorted(scope.allowed) if scope.allowed is not None
+                    else list(range(len(self.catalogue.tools))))
+        for i in universe:
+            tool_id = self.catalogue.tools[i].id
+            prior = counts.get(tool_id, 0) / episodes
+            best = 0.0
+            for seed in seeds:
+                if seed == tool_id:
+                    continue
+                co = history.cooccurrence.get(seed, {}).get(
+                    tool_id, 0)
+                denom = counts.get(seed, 0) + cfg.smoothing
+                if denom:
+                    best = max(best, (co + cfg.smoothing * prior)
+                               / denom)
+            if best:
+                boost[i] = cfg.beta * best
+        return boost
+
+    def _rank_cold(self, query: str, subqueries: Sequence[str],
+                   excluded: set,
+                   scope: _Scope) -> tuple[list[_Candidate], str]:
+        """Cold candidate pipeline (dev-tuned, configurable):
+        clause-max embedding cosine + small min-max BM25 blend on
+        the full prompt, additive discovery/search entrypoint
+        boosts for namespaces in the blended top-N, then greedy
+        namespace-MMR over the top-K. No usage history unless the
+        co-occurrence tail is configured.
+
+        Opt-in stages stack in a fixed order, each default off:
+        query expansion (PRF/RM3, feedback from the first entry
+        ranking, then entry scores rebuilt) -> learned linear
+        ranker (z-blend with entry) -> cross-encoder rerank ->
+        namespace-MMR head -> tail fill (namespace cap, plus
+        history co-occurrence boost when configured).
+        """
+        cfg = self.cold_config
+        assert cfg is not None
+        n = len(self.catalogue.tools)
+        live = [i for i in range(n)
+                if (scope.allowed is None or i in scope.allowed)
+                and self.catalogue.tools[i].id not in excluded]
+        if not live:
+            return [], "cold_clause_max_embedding"
+        qvecs = [self._embed_query(sub) for sub in subqueries]
+        clause_rows = self._clause_cosines(qvecs, live)
+        base_max = max(max(row[i] for row in clause_rows)
+                       for i in live)
+        if base_max <= self._embedding_floor():
+            return [], "cold_clause_max_embedding"
+        bm25_raw = self._bm25_scores(query, scope)
+        final_map, blend_map, boost_map, best_sub = \
+            self._cold_entry_scores(clause_rows, live, bm25_raw, cfg)
+
+        expansion_cfg = self.query_expansion_config
+        if expansion_cfg is not None and expansion_cfg.enabled:
+            feedback = self._feedback_tools(final_map, live)
+            if feedback:
+                scope.expansion_used = True
+                scope.expansion_feedback = len(feedback)
+                if expansion_cfg.prf_weight:
+                    feedback_vecs = [self._doc_feedback_vector(i)
+                                     for i in feedback]
+                    qvecs = [rocchio_expand(
+                        qvec, feedback_vecs,
+                        expansion_cfg.prf_weight)
+                        for qvec in qvecs]
+                    clause_rows = self._clause_cosines(qvecs, live)
+                if expansion_cfg.rm3_weight:
+                    terms = {term: 1.0
+                             for term in tokenize(query)}
+                    for term, weight in rm3_expansion_terms(
+                            [index_text(self.catalogue.tools[i])
+                             for i in feedback],
+                            list(terms),
+                            top_terms=expansion_cfg.rm3_terms,
+                            expansion_weight=expansion_cfg.rm3_weight
+                            ).items():
+                        terms[term] = max(terms.get(term, 0.0), weight)
+                    bm25_raw = self._bm25_weighted_scores(terms, scope)
+                final_map, blend_map, boost_map, best_sub = \
+                    self._cold_entry_scores(
+                        clause_rows, live, bm25_raw, cfg)
+
+        learned_signals: dict[int, dict[str, float]] = {}
+        if self.learned_ranker is not None:
+            features = self._learned_features(
+                live, clause_rows, subqueries, query, bm25_raw,
+                final_map, scope, qvecs)
+            learned = [self.learned_ranker.score(features[i])
+                       for i in live]
+            blended = blend_entry_learned(
+                [final_map[i] for i in live], learned,
+                self.learned_ranker.blend)
+            for i, score, raw in zip(live, blended, learned):
+                learned_signals[i] = {"learned_score": raw}
+                final_map[i] = score
+            scope.learned_used = True
+
+        # Full-length score list for the rerank/MMR stages; tools
+        # outside the live pool keep a sentinel and never surface.
+        final = [-1e9] * n
+        for i in live:
+            final[i] = final_map[i]
         rerank_signals: dict[int, dict[str, float]] = {}
         if self.reranker is not None:
             final, rerank_signals = self._rerank_scores(
@@ -700,6 +1123,11 @@ class Router:
             counts[ns] += 1
             chosen.append(pick)
             remaining.discard(pick)
+        cooc_boost: dict[int, float] = {}
+        if self.cooccurrence_tail_config is not None \
+                and len(chosen) < shortlist_k:
+            cooc_boost = self._cooccurrence_tail_boost(chosen, scope)
+            scope.cooccurrence_tail_used = bool(cooc_boost)
         while len(chosen) < shortlist_k:
             eligible = [i for i in remaining
                         if not cfg.namespace_cap
@@ -708,22 +1136,27 @@ class Router:
             # Never return a short shortlist because of the cap.
             pool = eligible or list(remaining)
             pick = min(pool, key=lambda i: (
-                -final[i], self.catalogue.tools[i].id))
+                -(final[i] + cooc_boost.get(i, 0.0)),
+                self.catalogue.tools[i].id))
             counts[self.catalogue.tools[pick].namespace] += 1
             chosen.append(pick)
             remaining.discard(pick)
         chosen_set = set(chosen)
         rest = sorted(remaining, key=lambda i: (
             -final[i], self.catalogue.tools[i].id))
-        out = [(i, final[i], {
-            "embedding_cosine": base[i],
+        out = [(i, final[i] + (cooc_boost.get(i, 0.0)
+                               if i in chosen_set else 0.0), {
+            "embedding_cosine": max(row[i] for row in clause_rows),
             "subquery_index": best_sub[i],
-            "bm25_blend": blend[i],
-            "entrypoint_boost": boost[i],
+            "bm25_blend": blend_map[i],
+            "entrypoint_boost": boost_map[i],
             "namespace_mmr_penalty": penalties.get(i, 0.0),
             "namespace_shortlist_count": (
                 counts[self.catalogue.tools[i].namespace]
                 if i in chosen_set else 0),
+            **({"cooccurrence_tail_boost": cooc_boost[i]}
+               if i in cooc_boost and i in chosen_set else {}),
+            **learned_signals.get(i, {}),
             **rerank_signals.get(i, {}),
         }) for i in chosen + rest]
         return out, "cold_clause_max_embedding"
@@ -805,18 +1238,7 @@ class Router:
         candidate, falls back to brute force for the rest of the
         call and is recorded on the scope/trace.
         """
-        assert self.embedder is not None  # caller gates on embedder
-        embed_query = getattr(self.embedder, "embed_query", None)
-        if callable(embed_query):
-            raw = [embed_query(query)]
-        else:
-            raw = validate_vectors(self.embedder([query]), 1, "query")
-        qvec = normalize(raw[0])
-        if self._doc_vectors and \
-                len(qvec) != len(self._doc_vectors[0][0]):
-            raise ValueError(
-                f"embedder query dimension {len(qvec)} != catalogue "
-                f"dimension {len(self._doc_vectors[0][0])}")
+        qvec = self._embed_query(query)
         if scope.allowed is None:
             pool = list(range(len(self.catalogue.tools)))
         else:
