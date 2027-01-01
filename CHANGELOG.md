@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- LICENSE: restored verbatim Apache-2.0 APPENDIX heading
+  and boilerplate for GitHub license detection.
+
 - Product docs: offers table + mermaid flow in README,
   where-to-use, measured token-saving guide
   (`examples/token_savings.py`: 92.2% fewer tokens on the
