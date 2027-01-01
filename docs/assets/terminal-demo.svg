@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="430" viewBox="0 0 920 430" role="img" aria-label="toolshortlist terminal demo: routing queries to a budgeted tool shortlist, about 92 percent fewer schema tokens">
+<style>text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:17px}.l{opacity:0;animation:show 12s infinite}@keyframes show{0%{opacity:0}4%{opacity:1}92%{opacity:1}100%{opacity:0}}</style>
+<rect width="920" height="430" rx="12" fill="#0d1117"/><circle cx="24" cy="24" r="7" fill="#ff5f57"/><circle cx="48" cy="24" r="7" fill="#febc2e"/><circle cx="72" cy="24" r="7" fill="#28c840"/><text x="96" y="30" fill="#8b949e">toolshortlist — terminal demo (real run, 98-tool catalogue)</text>
+<text class="l" style="animation-delay:0.0s" x="28" y="78" fill="#7ee787">$ python3 examples/token_savings.py</text>
+<text class="l" style="animation-delay:0.9s" x="28" y="108" fill="#c9d1d9">catalogue: 98 tools, flat ~18,955 schema tokens/turn</text>
+<text class="l" style="animation-delay:1.8s" x="28" y="138" fill="#7ee787">route(&quot;list open pull requests in a repository&quot;)</text>
+<text class="l" style="animation-delay:2.7s" x="28" y="168" fill="#79c0ff">  -&gt; github/pull_requests/list_pull_requests  (+7 more, 1,486 tokens, 92.2% saved)</text>
+<text class="l" style="animation-delay:3.6s" x="28" y="198" fill="#7ee787">route(&quot;create a new issue with a title and body&quot;)</text>
+<text class="l" style="animation-delay:4.5s" x="28" y="228" fill="#79c0ff">  -&gt; github/issues/issue_write  (+4 more, 1,476 tokens, 92.2% saved)</text>
+<text class="l" style="animation-delay:5.4s" x="28" y="258" fill="#7ee787">route(&quot;search code for a function definition&quot;)</text>
+<text class="l" style="animation-delay:6.3s" x="28" y="288" fill="#79c0ff">  -&gt; github/repositories/search_code  (+7 more, 1,488 tokens, 92.1% saved)</text>
+<text class="l" style="animation-delay:7.2s" x="28" y="318" fill="#ffa657">mean shortlist ~1,483 vs flat 18,955 = 92.2% fewer schema tokens</text>
+<text class="l" style="animation-delay:8.1s" x="28" y="348" fill="#d29922">caveat: saving counts only if the needed tool is shortlisted;</text>
+<text class="l" style="animation-delay:9.0s" x="28" y="378" fill="#d29922">expand with request_more_tools() and measure recall.</text>
+</svg>

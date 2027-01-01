@@ -1,0 +1,12 @@
+{"version": 2, "width": 110, "height": 15, "title": "toolshortlist terminal demo"}
+[0.5, "o", "$ python3 examples/token_savings.py\r\n"]
+[1.4, "o", "catalogue: 98 tools, flat ~18,955 schema tokens/turn\r\n"]
+[2.3, "o", "route(\"list open pull requests in a repository\")\r\n"]
+[3.2, "o", "  -> github/pull_requests/list_pull_requests  (+7 more, 1,486 tokens, 92.2% saved)\r\n"]
+[4.1, "o", "route(\"create a new issue with a title and body\")\r\n"]
+[5.0, "o", "  -> github/issues/issue_write  (+4 more, 1,476 tokens, 92.2% saved)\r\n"]
+[5.9, "o", "route(\"search code for a function definition\")\r\n"]
+[6.8, "o", "  -> github/repositories/search_code  (+7 more, 1,488 tokens, 92.1% saved)\r\n"]
+[7.7, "o", "mean shortlist ~1,483 vs flat 18,955 = 92.2% fewer schema tokens\r\n"]
+[8.6, "o", "caveat: saving counts only if the needed tool is shortlisted;\r\n"]
+[9.5, "o", "expand with request_more_tools() and measure recall.\r\n"]
