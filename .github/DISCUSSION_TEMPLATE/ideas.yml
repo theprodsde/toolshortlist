@@ -1,0 +1,7 @@
+title: "[Idea] "
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: Idea, description: Problem first, then proposal. No LLM in the decision path.}
+    validations: {required: true}

@@ -1,0 +1,7 @@
+title: "[Show and tell] "
+labels: [show-and-tell]
+body:
+  - type: textarea
+    id: setup
+    attributes: {label: Your setup and measured saving, description: "Catalogue size, flat vs shortlist tokens, what worked, what missed"}
+    validations: {required: true}
