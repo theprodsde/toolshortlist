@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Docs: adding-tools, how-selection-works and run-in-terminal
+  guides plus `examples/add_your_tools.py`; every Python block
+  executed against the package. Architecture doc bannered as
+  historical. README test command corrected to pytest (unittest
+  discovery misses the pytest-importing module).
+
 - Candidate v2 cold config (`ColdConfig.candidate_v2()`):
   head-10 namespace-MMR + tail namespace cap 5. Dev-only
   evidence (MCP-Atlas dev n=150: R@10 0.3917, C@20 0.1533
