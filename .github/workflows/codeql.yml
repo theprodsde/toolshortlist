@@ -1,0 +1,59 @@
+# CodeQL analysis for toolshortlist (Python).
+#
+# IMPORTANT (repo object format): this repo uses SHA-256 objects, so
+# actions/checkout MUST be v6 — v4 fails to check out this repo.
+#
+# Optional as a branch-protection required check: leave it advisory
+# until it has run green a few times (see PASTE-INSTRUCTIONS.md).
+# Results land under Security -> Code scanning alerts.
+
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly, Mondays 03:17 UTC (off-peak, odd minute to avoid the
+    # top-of-hour scheduler rush).
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python]
+    steps:
+      # v6 required: SHA-256 object format repo (v4 checkout fails).
+      - uses: actions/checkout@v6
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          # Default query suite on purpose for the first runs.
+          # Switch to "security-extended" later once the default
+          # suite is clean, if wanted.
+
+      # Python is interpreted: no build/autobuild step needed.
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+        with:
+          category: "/language:${{ matrix.language }}"
