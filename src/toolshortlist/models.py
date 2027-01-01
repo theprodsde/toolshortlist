@@ -322,16 +322,20 @@ class ColdConfig:
 
     @classmethod
     def candidate_v2(cls) -> ColdConfig:
-        """Completeness-focused candidate; DEV-ONLY evidence.
+        """Completeness-focused candidate; EXPERIMENTAL, not
+        the default -- its frozen-test confirmation FAILED.
 
         Stronger namespace-MMR (0.05, 2 free) for the head 10,
         then a per-namespace cap of 5 (= mmr_top_k / 4) on the
         tail fill. MCP-Atlas dev (150 tasks, 2027-01-01):
         R@10 0.3917 / R@20 0.5184 / C@20 0.1533 vs recommended
-        0.3785 / 0.5176 / 0.1200. NOT confirmed on the frozen
-        test split -- do not quote as a test number, and do
-        not replace ``recommended`` with it until a single
-        pre-registered test confirmation has run.
+        0.3785 / 0.5176 / 0.1200. The single pre-registered
+        frozen-test confirmation (350 tasks, 2027-01-01;
+        docs/benchmarks/candidate-v2-confirmation.md) scored
+        R@10 0.3701 / R@20 0.5130 / C@20 0.1114 (39/350)
+        against a pass rule of >= 53/350 complete -- FAIL.
+        Do not quote the dev numbers as test performance and
+        do not replace ``recommended`` with this config.
         """
         return cls(namespace_mmr_penalty=0.05,
                    namespace_mmr_free=2,

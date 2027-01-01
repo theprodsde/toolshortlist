@@ -262,6 +262,7 @@ opt-in, off by default, and never blended into the cold headline.
 | bge-base, decompose + full-schema + aliases + namespace-feature α=0.3 (best Phase C) | C | 0.268 | 0.057 |
 | Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints, cold | D | 0.328 | 0.071 |
 | **`ColdConfig.recommended()`, cold (best cold)** | D follow-up | **0.3746** | **0.1057** |
+| `ColdConfig.candidate_v2()`, cold (experimental, not promoted) | D follow-up | 0.3701 (R@20 0.5130) | 0.1114 (39/350) — frozen confirmation **failed** the pre-registered ≥53/350 rule; see [confirmation](docs/benchmarks/candidate-v2-confirmation.md) |
 | Qwen + usage history (opt-in, dev-trained — separate headline) | D | 0.511 | 0.326 |
 
 Namespace-first/tree routing (the original thesis) lost badly

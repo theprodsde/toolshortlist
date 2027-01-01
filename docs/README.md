@@ -32,6 +32,9 @@ Benchmark evidence (public data, losses included):
   [Hard slice](hard-slice.md)
 - [candidate_v2 pre-registration](benchmarks/candidate-v2-preregistration.md)
   — frozen-test confirmation protocol, registered before scoring
+- [candidate_v2 confirmation](benchmarks/candidate-v2-confirmation.md)
+  — frozen-test result: **FAIL**, 39/350 vs >= 53/350 required;
+  recommended() unchanged, bar not met
 - [Completeness E1/E2 record](benchmarks/completeness-e1-e2.md)
   — dev ablation, neither lane clears the +3 bar, lanes closed
 
