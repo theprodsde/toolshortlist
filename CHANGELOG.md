@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+- Benchmarks: candidate_v2 frozen-test confirmation
+  pre-registration (`docs/benchmarks/candidate-v2-preregistration.md`)
+  + hash-guarded one-run script
+  (`scripts/run_candidate_v2_confirmation.py`), registered
+  against main 8817221 before scoring; decision rule pass iff
+  C@20 >= 53/350 and R@10 >= 0.3646 and R@20 >= 0.50, control
+  gate asserts the published headline aggregates before
+  candidate scoring (mismatch = invalid run, no candidate
+  score). Frozen test not yet run, no bar claim. Completeness
+  E1/E2 dev experiment record
+  (`docs/benchmarks/completeness-e1-e2.md` + raw JSON under
+  `docs/benchmarks/results/`): dev reproduction exact, E1
+  coverage +1 task (C@20 0.160), E2 typed dependency +1,
+  stacked +1 — neither clears the +3 promotion bar, lanes
+  closed for this generation, no code merged. Docs index
+  links both benchmark docs.
+
 - Router integration: `Router(policy=...)` + per-call `principal`
   permission pre-filter before scoring in every strategy (BM25
   IDF, namespace boost, prior/discovery and ANN masking all

@@ -30,6 +30,10 @@ Benchmark evidence (public data, losses included):
 - [Expand simulation](expand-simulation.md) ·
   [Scaling curve](scaling-curve.md) ·
   [Hard slice](hard-slice.md)
+- [candidate_v2 pre-registration](benchmarks/candidate-v2-preregistration.md)
+  — frozen-test confirmation protocol, registered before scoring
+- [Completeness E1/E2 record](benchmarks/completeness-e1-e2.md)
+  — dev ablation, neither lane clears the +3 bar, lanes closed
 
 Community: [Discussions](https://github.com/theprodsde/toolshortlist/discussions)
 · [Contributing](../CONTRIBUTING.md)
