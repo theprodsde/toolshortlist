@@ -1,0 +1,252 @@
+{
+ "benchmark": "head-to-head vs Anthropic-style BM25 tool search (REIMPLEMENTATION, not the Anthropic API)",
+ "split": "MCP-Atlas DEV only (n=150); frozen test not scored, not used for any selection in this harness",
+ "corpus": {
+  "tools": 331,
+  "servers": 36,
+  "source": "ScaleAI/MCP-Atlas (CC BY 4.0), public split",
+  "dataset_revision": "8c563b55d7c967755f474299848049834d624617",
+  "gold": "distinct tools called in reference trajectory (lower-bound recall; see docs/mcpatlas-phase-b.md)",
+  "flat_schema_tokens_estimator": 82311,
+  "token_estimator": "ceil(utf8_bytes/4) (package estimator; tiktoken unavailable here)",
+  "tasks_file": "/home/hatch/workspace/toolshortlist-wedge/data/mcpatlas_tasks.json",
+  "tasks_sha256": "6d9ae79629c36b0ab799bbde130781a9e90f3f59f4cdf71a11a0deb2ef36a7e5",
+  "split_file": "/home/hatch/workspace/toolshortlist-wedge/data/mcpatlas_split.json",
+  "split_sha256": "e9b8c1f1a987d2440ae551348f872afc7892638e6cd87f84b8ff12811290d54c",
+  "schemas_file": "/home/hatch/workspace/toolshortlist-package/data/mcpatlas/schemas.json",
+  "schemas_sha256": "bba2a4f761a45cde70503b1db30e1471bc741b48fdfd16b957a55766ac14ed1c",
+  "split_seed": 20261222
+ },
+ "protocol": {
+  "top_k": 20,
+  "token_budget_prefix": 4000,
+  "latency": "min-of-repeats per task (BM25 arms x5, embedding arms x2), n=tasks; optimistic bound under VM contention, not a serving tail",
+  "bootstrap": {
+   "seed": 20270101,
+   "n": 10000,
+   "paired_vs": "anthropic_bm25_reimpl"
+  },
+  "anthropic_arm": "BM25 k1=1.2 b=0.75 (assumed standard; unpublished by Anthropic) over documented fields name+description+argument names+argument descriptions; query=task prompt truncated to documented 500-char limit; ONE search (product: model-written query, may search repeatedly, default limit 5)",
+  "embedding_arms": "cached Qwen3-Embedding-0.6B-Q vectors; latency EXCLUDES query embedding"
+ },
+ "arms": {
+  "anthropic_bm25_reimpl": {
+   "recall@5": 0.1217,
+   "completeness@5": 0.0067,
+   "schema_tokens@5": 1986.2333,
+   "recall@10": 0.1827,
+   "completeness@10": 0.02,
+   "schema_tokens@10": 4199.2333,
+   "recall@20": 0.2822,
+   "completeness@20": 0.0333,
+   "schema_tokens@20": 8501.4667,
+   "recall@budget4000": 0.1978,
+   "completeness@budget4000": 0.02,
+   "kept@budget4000": 11.5933,
+   "complete_tasks@20": 5,
+   "tasks": 150,
+   "latency_ms": {
+    "n": 150,
+    "p50": 0.42,
+    "p99": 0.613,
+    "mean": 0.426,
+    "max": 0.641
+   }
+  },
+  "anthropic_bm25_reimpl_fullprompt": {
+   "recall@5": 0.1233,
+   "completeness@5": 0.0067,
+   "schema_tokens@5": 1981.74,
+   "recall@10": 0.181,
+   "completeness@10": 0.02,
+   "schema_tokens@10": 4203.3933,
+   "recall@20": 0.2822,
+   "completeness@20": 0.0333,
+   "schema_tokens@20": 8475.5133,
+   "recall@budget4000": 0.1978,
+   "completeness@budget4000": 0.02,
+   "kept@budget4000": 11.62,
+   "complete_tasks@20": 5,
+   "tasks": 150,
+   "latency_ms": {
+    "n": 150,
+    "p50": 0.419,
+    "p99": 0.599,
+    "mean": 0.422,
+    "max": 0.615
+   }
+  },
+  "core_bm25_aliases": {
+   "recall@5": 0.1262,
+   "completeness@5": 0.0067,
+   "schema_tokens@5": 2162.38,
+   "recall@10": 0.1928,
+   "completeness@10": 0.0133,
+   "schema_tokens@10": 4477.54,
+   "recall@20": 0.2728,
+   "completeness@20": 0.0333,
+   "schema_tokens@20": 8735.4,
+   "recall@budget4000": 0.2047,
+   "completeness@budget4000": 0.02,
+   "kept@budget4000": 11.22,
+   "complete_tasks@20": 5,
+   "tasks": 150,
+   "latency_ms": {
+    "n": 150,
+    "p50": 0.73,
+    "p99": 1.02,
+    "mean": 0.722,
+    "max": 1.031
+   }
+  },
+  "cold_recommended": {
+   "recall@5": 0.2564,
+   "completeness@5": 0.0067,
+   "schema_tokens@5": 1113.0067,
+   "recall@10": 0.3785,
+   "completeness@10": 0.06,
+   "schema_tokens@10": 2426.5133,
+   "recall@20": 0.5176,
+   "completeness@20": 0.12,
+   "schema_tokens@20": 5382.9667,
+   "recall@budget4000": 0.4833,
+   "completeness@budget4000": 0.1,
+   "kept@budget4000": 16.6,
+   "complete_tasks@20": 18,
+   "tasks": 150,
+   "latency_ms": {
+    "n": 150,
+    "p50": 106.468,
+    "p99": 176.949,
+    "mean": 105.976,
+    "max": 188.288
+   }
+  },
+  "candidate_v2": {
+   "recall@5": 0.2584,
+   "completeness@5": 0.02,
+   "schema_tokens@5": 1117.1933,
+   "recall@10": 0.3917,
+   "completeness@10": 0.0667,
+   "schema_tokens@10": 2396.9533,
+   "recall@20": 0.5184,
+   "completeness@20": 0.1533,
+   "schema_tokens@20": 5137.1267,
+   "recall@budget4000": 0.4783,
+   "completeness@budget4000": 0.12,
+   "kept@budget4000": 16.7733,
+   "complete_tasks@20": 23,
+   "tasks": 150,
+   "latency_ms": {
+    "n": 150,
+    "p50": 108.011,
+    "p99": 178.117,
+    "mean": 106.951,
+    "max": 180.03
+   }
+  }
+ },
+ "paired_vs_anthropic_reimpl": {
+  "anthropic_bm25_reimpl_fullprompt": {
+   "recall@10": {
+    "mean_diff": -0.0017,
+    "ci95": [
+     -0.005,
+     0.0
+    ],
+    "tasks_b_better": 0,
+    "tasks_a_better": 1,
+    "tasks_tied": 149
+   },
+   "completeness@20": {
+    "mean_diff": 0.0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "tasks_b_better": 0,
+    "tasks_a_better": 0,
+    "tasks_tied": 150
+   }
+  },
+  "core_bm25_aliases": {
+   "recall@10": {
+    "mean_diff": 0.0101,
+    "ci95": [
+     -0.0061,
+     0.0268
+    ],
+    "tasks_b_better": 13,
+    "tasks_a_better": 7,
+    "tasks_tied": 130
+   },
+   "completeness@20": {
+    "mean_diff": 0.0,
+    "ci95": [
+     -0.02,
+     0.02
+    ],
+    "tasks_b_better": 1,
+    "tasks_a_better": 1,
+    "tasks_tied": 148
+   }
+  },
+  "cold_recommended": {
+   "recall@10": {
+    "mean_diff": 0.1958,
+    "ci95": [
+     0.1452,
+     0.2468
+    ],
+    "tasks_b_better": 87,
+    "tasks_a_better": 20,
+    "tasks_tied": 43
+   },
+   "completeness@20": {
+    "mean_diff": 0.0867,
+    "ci95": [
+     0.0467,
+     0.1333
+    ],
+    "tasks_b_better": 13,
+    "tasks_a_better": 0,
+    "tasks_tied": 137
+   }
+  },
+  "candidate_v2": {
+   "recall@10": {
+    "mean_diff": 0.209,
+    "ci95": [
+     0.1575,
+     0.2607
+    ],
+    "tasks_b_better": 90,
+    "tasks_a_better": 19,
+    "tasks_tied": 41
+   },
+   "completeness@20": {
+    "mean_diff": 0.12,
+    "ci95": [
+     0.0733,
+     0.1733
+    ],
+    "tasks_b_better": 18,
+    "tasks_a_better": 0,
+    "tasks_tied": 132
+   }
+  }
+ },
+ "published_dev_reference": {
+  "cold_recommended": {
+   "recall@10": 0.3785,
+   "recall@20": 0.5176,
+   "completeness@20": 0.12
+  },
+  "candidate_v2": {
+   "recall@10": 0.3917,
+   "recall@20": 0.5184,
+   "completeness@20": 0.1533
+  },
+  "note": "from ColdConfig docstrings / mcpatlas_cold_candidate.json; harness must reproduce these on dev"
+ }
+}
