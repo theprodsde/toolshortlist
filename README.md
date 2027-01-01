@@ -14,8 +14,9 @@ the right tool is in it.
 **Status: v0.1.0 package built locally, not yet on PyPI.** Install
 from a checkout (below). The measured results are ahead of the
 product polish; the honest numbers are in
-[Measured results](#measured-results-honest-numbers) and the bar
-we set ourselves was **not met** — read that before adopting.
+[Measured results](#measured-results-honest-numbers): the cold
+R@10 bar is crossed, the C@20 bar is not met cold — read that
+before adopting.
 
 Docs:
 [Requirements](docs/REQUIREMENTS.md) ·
@@ -29,17 +30,18 @@ Docs:
 [Where to use](docs/where-to-use.md) ·
 [Token saving](docs/token-saving.md) ·
 [API contracts](docs/api-contracts.md) ·
+[Measured results](docs/results.md) ·
 [Docs index](docs/README.md)
 
 ## What this offers
 
 | Offer | Detail |
 |---|---|
-| Budgeted shortlist | `route(query, token_budget=1500)` — measured 92.2% fewer schema tokens than flat on the bundled 98-tool catalogue (budget-set, recall caveat in [token-saving](docs/token-saving.md)) |
+| Budgeted shortlist | `route(query, token_budget=1500)` — measured 92.2% fewer schema tokens than flat on the bundled 98-tool catalogue, 4 example queries (budget-set, recall caveat in [token-saving](docs/token-saving.md)) |
 | No LLM in decision path | BM25+aliases default, deterministic, millisecond, offline |
 | Iterative expansion + abstention | `request_more_tools()` mid-task; abstain instead of a forced wrong tool |
 | Auditable trace | tokens vs flat, latency, abstention reason, per-tool signals |
-| Honest benchmarks | MCP-Atlas cold R@10 0.375 (bar 0.35 crossed), C@20 0.106 (bar 0.15 not met cold) |
+| Honest benchmarks | MCP-Atlas test n=350 cold R@10 0.3746 (bar 0.35 crossed), C@20 0.1057 (bar 0.15 not met cold); core BM25 0.167/0.020 |
 
 ```mermaid
 flowchart LR
@@ -72,9 +74,9 @@ Use it when:
 Do **not** use it (yet) when:
 
 - You need one-shot completeness for multi-tool tasks. Measured
-  completeness@20 is 0.057 at the best config (below) — one
-  shortlist will usually miss some required tool. Expand
-  iteratively or load flat.
+  completeness@20 is 0.1057 at the best cold config (0.326
+  with opt-in usage history) — one shortlist will usually miss
+  some required tool. Expand iteratively or load flat.
 - Your catalogue is small (≲20 tools): flat loading is simpler
   and exact.
 - You need semantic matching with no embedder and vocabulary that
@@ -194,68 +196,120 @@ top-5 shortlist ≈1,088 tokens vs ≈18,955 flat for that query),
 ## Measured results (honest numbers)
 
 Public data only for headline claims; synthetic data is demoted
-to controlled ablations. Full reports:
-[Phase A](docs/toolret-phase-a.md) ·
-[Phase B](docs/mcpatlas-phase-b.md) ·
-[Phase C](docs/mcpatlas-phase-c.md) ·
-[Phase D](docs/mcpatlas-phase-d.md) ·
-[cold candidate](docs/mcpatlas-cold-candidate.md) ·
-[expand simulation](docs/expand-simulation.md).
+to controlled ablations. Full tables, methodology and
+reproduction commands: [docs/results.md](docs/results.md).
 
-**MCP-Atlas** (331 real MCP tools, multi-tool tasks, avg 4.11 gold
-tools/task; Phase C, test split). Pre-declared bar: R@10 ≥ 0.35
-and completeness@20 ≥ 0.15. **Bar not met.**
+**How to read this:** there are two different products here.
+The **core** router is BM25+aliases — stdlib-only, no
+dependencies, millisecond latency, and weak recall. The
+**embedding** router is where the recall is, and it costs
+100 ms to seconds per query depending on the model. The best
+number for each mode, side by side:
 
-| Arm | R@10 | C@20 | P@1 | MRR |
-|---|---:|---:|---:|---:|
-| BM25 | 0.133 | 0.011 | 0.111 | 0.195 |
-| BM25+aliases | 0.167 | 0.020 | 0.126 | 0.218 |
-| Embedding (MiniLM, Phase B) | 0.207 | 0.026 | 0.194 | 0.295 |
-| Best Phase C: decompose + bge-base full-schema + aliases + namespace-feature α=0.3 | **0.268** | **0.057** | 0.246 | 0.366 |
-| Namespace tree routing | 0.072–0.096 | 0.000–0.003 | — | — |
-| Phase D cold: Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints | 0.328 | 0.071 | — | — |
-| Cold candidate: comma decomposition + BM25 blend + entrypoint boosts + namespace-MMR (`ColdConfig`) | **0.375** | **0.106** | — | — |
-| Phase D + usage history (opt-in, dev-trained) | **0.511** | **0.326** | — | — |
+### Best by mode (MCP-Atlas, test split, n=350 tasks)
 
-Phase D read: with usage history the bar is surpassed
-(0.511 ≥ 0.35, 0.326 ≥ 0.15). The cold candidate (dev-tuned,
-one frozen-test confirmation) **crosses the R@10 bar cold**
-(0.375 ≥ 0.35) and lifts completeness to 0.106, but
-**C@20 ≥ 0.15 is still not met cold**. A frequency prior alone scores dev R@10 0.262
-on this benchmark, so much of the history gain is
-trajectory-frequency bias — history is opt-in, off by default,
-and never blended into the cold-start headline. See
-[Phase D](docs/mcpatlas-phase-d.md) for the full caveat and
-latency trade-off (Qwen quality costs seconds/query on CPU).
+331 real MCP tools, multi-tool tasks, avg 4.11 gold tools/task.
+Pre-declared bar: **R@10 ≥ 0.35 and completeness@20 ≥ 0.15**.
+R@10 = share of gold tools in the top 10; C@20 = share of tasks
+whose *entire* gold set is in the top 20.
 
-Straight read: real improvement over Phase B (+6 R@10 points),
-still far from one-shot completeness — loaded-set size for
-completeness is >100 tools at p50. That is why the API is built
-around per-subtask expansion + abstention, not one-shot magic.
-Namespace-first routing (the original thesis) lost; what won was
-decomposition + full-schema embedding + aliases, with namespace
-kept only as a score feature. Hybrid BM25+embedding also lost to
-embedding alone here. Discovery/orientation tools remain the hole
-(action R@10 0.322 vs discovery 0.137).
+| Mode | Config | R@10 | C@20 | Latency (see below) | Bar |
+|---|---|---:|---:|---|---|
+| **Core (no deps)** | BM25+aliases, stdlib only | 0.167 | 0.020 | p50 0.53 ms | ✗ |
+| **Embedding, cold** | `ColdConfig.recommended()` — Qwen3-Embedding-0.6B-Q clause-max + comma decomposition + 0.03 BM25 blend + entrypoint boosts + namespace-MMR | **0.3746** (R@20 0.5116) | **0.1057** | ~2.2 s/clause on this CPU VM | R@10 ✓, C@20 ✗ |
+| Hybrid | BM25+embedding RRF — won on ToolRet (below), lost to embedding alone on MCP-Atlas, so no MCP-Atlas hybrid headline is claimed | — | — | — | — |
+| History (opt-in, off by default) | Phase D Qwen + usage-history prior, dev-trained | 0.511 | 0.326 | — | ✓, with caveat ↓ |
 
-**ToolRet** (44,453 tools, query-only headline, test split):
-BM25 R@10 0.383, embedding 0.281, **hybrid RRF R@10 0.398**
-(completeness@10 0.308). ToolRet tools are documentation blobs
-with no namespace/schema, so this measures retrieval only; its
-data has no declared licence and is download-only, never vendored.
+**Verdict, split honestly:** cold start **crosses the R@10 bar**
+(0.3746 ≥ 0.35, dev-tuned on 150 tasks, confirmed once on the
+frozen 350-task test split) but **does not meet C@20 ≥ 0.15 cold**
+(0.1057). One shortlist will usually miss some required tool —
+that is why the API is per-subtask expansion + abstention, not
+one-shot loading.
 
-**Latency** (warm, single query, 1.5-CPU VM; Phase C): BM25+aliases
-p50 0.53 ms, p99.99 3.09 ms (n=10,500); bge embedding p50 104 ms,
-tail ~300 ms (n=1,050, so p99.99 = max, labelled as such);
-decomposition ~250–500 ms. The fast path is ~200× faster at the
-tail and much less relevant — pick per surface, or route BM25
-first and expand with embedding.
+The history arm surpasses both bars, but read it separately: a
+frequency prior **alone, ignoring the query**, scores dev
+R@10 0.262 on this benchmark, so much of the history gain is
+trajectory-frequency bias (MCP-Atlas reuses a small set of
+popular tools), not better query understanding. History is
+opt-in, off by default, and never blended into the cold headline.
+
+### MCP-Atlas: all arms (test split, n=350, unless labelled dev)
+
+| Arm | Phase | R@10 | C@20 |
+|---|---|---:|---:|
+| BM25 | B | 0.133 | 0.011 |
+| BM25+aliases (**core default**) | B | 0.167 | 0.020 |
+| Embedding MiniLM | B | 0.207 | 0.026 |
+| bge-base, decompose + full-schema + aliases + namespace-feature α=0.3 (best Phase C) | C | 0.268 | 0.057 |
+| Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints, cold | D | 0.328 | 0.071 |
+| **`ColdConfig.recommended()`, cold (best cold)** | D follow-up | **0.3746** | **0.1057** |
+| Qwen + usage history (opt-in, dev-trained — separate headline) | D | 0.511 | 0.326 |
+
+Namespace-first/tree routing (the original thesis) lost badly
+(R@10 0.072–0.096, C@20 0.000–0.003, Phase C) and is not a
+supported mode; namespace survives only as a score feature /
+MMR penalty. At n=350, deltas under ~3–4 R@10 points are noise.
+
+Reproduce: `scripts/run_mcpatlas_baselines.py` (Phase B),
+`scripts/run_phasec.py` / `--final` (Phase C dev/test),
+`scripts/run_phase_d.py` (Phase D),
+`scripts/analyze_cold_dev.py --clause-variants` (cold dev tuning) +
+`scripts/run_cold_candidate.py` (one frozen-test confirmation; it
+refuses to re-run). Details: [docs/results.md](docs/results.md).
+
+### ToolRet: retrieval at 44k-tool scale (test split, n=6,369 queries)
+
+44,453 tools, query-only headline (the instruction field is
+target-aware and reported only as an upper bound in the phase
+doc). Documentation blobs, no namespace/schema — retrieval only,
+no schema-token claim. Data has no declared licence:
+download-only, never vendored.
+
+| Arm | R@10 | C@10 |
+|---|---:|---:|
+| BM25 | 0.383 | 0.295 |
+| Embedding (MiniLM) | 0.281 | 0.225 |
+| **Hybrid RRF (best here)** | **0.398** | **0.308** |
+
+Note the flip vs MCP-Atlas: hybrid wins here, embedding alone
+wins there. That is why `strategy="hybrid"` is opt-in, not a
+default. Reproduce: `scripts/download_toolret.py`, then
+`scripts/run_toolret_baselines.py`.
+
+### Latency (warm, single query, 1.5-CPU VM unless labelled)
+
+| Arm | n | p50 | Tail | Read |
+|---|---:|---:|---|---|
+| BM25+aliases (core) | 10,500 | 0.53 ms | p99.99 3.09 ms | True tail sample (n ≥ 10,000) |
+| bge-base embedding (Phase C) | 1,050 | 104 ms | ~300 ms | Small-n: p99.99 would be the max, labelled as such |
+| Qwen3-Embedding-0.6B-Q (best cold quality) | — | ~2.2 s/clause amortised on this VM | — | Not a single-query p50; serving optimisation is a separate lane |
+| bge-small (**dev** serving frontier) | not recorded | 60–90 ms | p99 ~180 ms | Dev R@10 0.262 — dev only, not comparable to the test table above |
+| MiniLM (**dev** serving frontier) | not recorded | 19 ms | p99 91 ms | Dev R@10 0.243 — dev only |
+
+The trade-off in one line: core is ~200× faster at the tail
+than bge and far less relevant (0.167 vs 0.3746 R@10); the
+best cold quality (Qwen) costs seconds/clause on this CPU.
+Pick per surface, or route BM25 first and expand with an
+embedder. Reproduce: `scripts/bench_latency.py`.
+
+### Token saving (bundled catalogue, small-n example)
+
+98 real GitHub MCP tools, BM25 default, `token_budget=1_500`,
+4 example queries: flat ≈18,955 schema tokens/turn, mean
+shortlist ≈1,481 tokens = **92.2% fewer**. Read honestly: the
+saving is largely set by the budget you choose, n=4 queries is
+an example, not a benchmark, and it is only real if the needed
+tool is in the shortlist — recall above is the ceiling. Token
+counts are `ceil(utf8_bytes/4)` estimates, not a model
+tokenizer. Reproduce: `python3 examples/token_savings.py`.
 
 Success bar for the project (≥80% fewer schema tokens than flat
 at 500 tools, selection accuracy within 2 points of flat) is
-**not yet demonstrated**; router recall above is the current
-ceiling evidence, and end-to-end selection accuracy is not yet
-measured with a model in the loop.
+**not yet demonstrated**: the token number above is 98 tools
+and budget-set, router recall is the current ceiling evidence,
+and end-to-end selection accuracy is not yet measured with a
+model in the loop.
 
 ## Development
 

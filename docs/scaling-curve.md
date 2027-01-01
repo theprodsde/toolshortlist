@@ -1,5 +1,9 @@
 # Scaling curve: 40 → 98 → 331 → 44,453 tools
 
+> **Superseded as project headline:** recorded Phase C arms below are
+> not the current best. Cold `ColdConfig` reaches R@10 0.3746 /
+> C@20 0.1057. See [results.md](results.md).
+
 One command, schema-versioned results, generated plots:
 
 ```bash

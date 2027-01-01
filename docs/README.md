@@ -5,6 +5,7 @@ Start here:
 - [Where to use](where-to-use.md) — offers, fit, non-fit
 - [Setup and measured token saving](token-saving.md)
 - [API contracts](api-contracts.md)
+- [Measured results](results.md) — canonical best-by-mode numbers
 - [Requirements](REQUIREMENTS.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 - [Dataset card](dataset.md)
 
