@@ -1,0 +1,376 @@
+# PR format + semantic check — friendly, actionable errors.
+# Semantic layer: description must agree with the diff (full type list,
+# exactly one ticked; no false tests/changelog/docs ticks; no placeholders;
+# checklist n/a needs a reason). Never checks out or executes PR code;
+# reads PR metadata + changed file names through the API only.
+# pull_request variant: fork PRs get read-only token, so guidance goes
+# to job summary instead of a comment; advisory, not a required check,
+# until pull_request_target + Actions policy route is available.
+name: PR Check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  pr-check:
+    name: PR format check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title, description and diff consistency
+        uses: actions/github-script@v7
+        with:
+          script: |
+            // PR format + semantic validation — pure functions, no I/O.
+            // Same logic is unit-tested locally and inlined into pr-check.yml.
+            // Semantic layer (2026-12-30, after sdk #103/#104 passed with false
+            // ticks): the description must agree with the diff, not just be filled.
+            //  - Type of change: ALL template options present, exactly one ticked
+            //    (a truncated one-item list passed before).
+            //  - "Tests added/updated" ticked but no tests/ files in diff = error.
+            //  - "Documentation" type ticked but code files in diff = error.
+            //  - "CHANGELOG updated" ticked but no CHANGELOG.md in diff = error.
+            //  - Empty placeholders left in (Fixes #, TODO, template text) = error.
+            //  - Title prefix vs ticked type mismatch = warning.
+            //  - Checklist item may be left unticked ONLY with an explicit
+            //    "n/a — reason" on the same line (docs-only PRs must not tick
+            //    "tests added" falsely to satisfy the bot).
+            // Every error: what is wrong, copy-paste example, where to fix.
+
+            const DEFAULT_CONFIG = {
+              // Exact template labels; keep in sync with pull_request_template.md.
+              typeOptions: [
+                "Bug fix",
+                "New feature",
+                "Tests / benchmark scenario",
+                "Documentation",
+                "Refactor / chore (no behaviour change)",
+              ],
+              // Title prefix -> expected type label (warning only on mismatch).
+              titleTypeMap: {
+                fix: "Bug fix",
+                feat: "New feature",
+                test: "Tests / benchmark scenario",
+                docs: "Documentation",
+                refactor: "Refactor / chore (no behaviour change)",
+                chore: "Refactor / chore (no behaviour change)",
+                build: "Refactor / chore (no behaviour change)",
+                ci: "Refactor / chore (no behaviour change)",
+                perf: "Refactor / chore (no behaviour change)",
+              },
+              docsTypeLabel: "Documentation",
+              sourcePrefixes: ["agent_memory/", "mcp_server/"],
+              testsPrefixes: ["tests/"],
+              changelogFile: "CHANGELOG.md",
+              // Files that count as "code" for the docs-type check.
+              codeExtensions: [".py", ".js", ".ts", ".go", ".rs", ".java", ".c", ".cpp", ".sh"],
+              minSectionChars: 40,
+              titleMaxLength: 72,
+            };
+
+            const TITLE_PATTERN =
+              /^(feat|fix|docs|test|refactor|chore|perf|build|ci)(\([a-z0-9][a-z0-9-]*\))?: .{10,}$/;
+
+            function stripComments(text) {
+              return (text || "").replace(/<!--[\s\S]*?-->/g, "");
+            }
+
+            function section(body, heading) {
+              const pattern = new RegExp(
+                `^##\\s+${heading}\\s*$([\\s\\S]*?)(?=^##\\s|(?![\\s\\S]))`,
+                "im",
+              );
+              const match = stripComments(body).match(pattern);
+              return match ? match[1].trim() : null;
+            }
+
+            // Parse "- [ ] label" / "- [x] label" lines (continuation lines joined).
+            function checkboxItems(text) {
+              if (!text) return [];
+              const items = [];
+              let current = null;
+              for (const line of text.split("\n")) {
+                const m = line.match(/^\s*-\s*\[( |x|X)\]\s*(.*)$/);
+                if (m) {
+                  current = { ticked: m[1].toLowerCase() === "x", label: m[2].trim() };
+                  items.push(current);
+                } else if (current && /^\s+\S/.test(line)) {
+                  current.label += " " + line.trim();
+                }
+              }
+              return items;
+            }
+
+            function normalizeLabel(label) {
+              return label.replace(/`/g, "").replace(/\s+/g, " ").trim().toLowerCase();
+            }
+
+            function err(errors, title, wrong, example, where) {
+              errors.push({ title, wrong, example, where });
+            }
+            const EDIT_DESC =
+              "Edit the description: PR page → **⋯** menu on the description → **Edit** → fix → **Update comment**. The check re-runs automatically.";
+
+            function validateTitle(title, cfg, errors, warnings) {
+              if (!TITLE_PATTERN.test(title || "")) {
+                err(errors, "PR title format",
+                  `Your title is \`${title || "(empty)"}\`. It must start with a type, a colon, then a short description (10+ characters).`,
+                  "fix(decision): NONE reason for non-empty store (#89)\nAllowed types: feat, fix, docs, test, refactor, chore, perf, build, ci. The (scope) part is optional.",
+                  "Edit the title: open your PR → **Edit** button next to the title → save.");
+              } else if (title.length > cfg.titleMaxLength) {
+                warnings.push({
+                  title: "PR title is long",
+                  wrong: `Title is ${title.length} characters; ${cfg.titleMaxLength} or fewer reads better.`,
+                  example: "fix(decision): NONE reason for non-empty store (#89)",
+                  where: "Optional: shorten via the **Edit** button next to the title.",
+                });
+              }
+            }
+
+            function parseTypeSection(body, cfg, errors) {
+              const type = section(body, "Type of change");
+              if (type === null) {
+                err(errors, "Type of change section missing",
+                  "The template section was deleted. Reviewers and the bot need it.",
+                  "## Type of change\n\n" + cfg.typeOptions.map((o) => `- [ ] ${o}`).join("\n"),
+                  EDIT_DESC);
+                return null;
+              }
+              const items = checkboxItems(type);
+              const present = new Map(items.map((i) => [normalizeLabel(i.label), i]));
+              const missing = cfg.typeOptions.filter((o) => !present.has(normalizeLabel(o)));
+              if (missing.length > 0) {
+                err(errors, "Type of change list is incomplete",
+                  `Missing option(s): ${missing.join(", ")}. Keep the full template list and tick one — deleting the other options hides what this PR is not.`,
+                  cfg.typeOptions.map((o) => `- [ ] ${o}`).join("\n") + "\n(change [ ] to [x] on exactly one line)",
+                  EDIT_DESC);
+              }
+              const ticked = cfg.typeOptions.filter(
+                (o) => present.get(normalizeLabel(o)) && present.get(normalizeLabel(o)).ticked,
+              );
+              if (ticked.length !== 1) {
+                err(errors, "Type of change must tick exactly one",
+                  ticked.length === 0
+                    ? "No type is ticked."
+                    : `${ticked.length} types are ticked (${ticked.join(", ")}); tick the one that best describes the diff.`,
+                  "- [x] Bug fix\n- [ ] New feature\n- [ ] Tests / benchmark scenario\n- [ ] Documentation\n- [ ] Refactor / chore (no behaviour change)",
+                  EDIT_DESC + " Or click the checkbox directly on the PR page.");
+                return null;
+              }
+              return ticked[0];
+            }
+
+            function validateBody(body, cfg, errors) {
+              const clean = stripComments(body);
+              const whatWhy = section(body, "What and why") || section(body, "Summary");
+              if (!whatWhy || whatWhy.length < cfg.minSectionChars) {
+                err(errors, "“What and why” section is missing or too short",
+                  "Reviewers need 2–5 sentences: what this changes and why. The template comment alone does not count.",
+                  "## What and why\n\nThe NONE reason said “No memories stored yet” even when the store had entries, which misleads debugging. This returns a generic no-match reason for non-empty stores instead.",
+                  EDIT_DESC);
+              }
+              const linked = section(body, "Linked issue");
+              if (linked !== null && !/#\d+/.test(linked)) {
+                err(errors, "No linked issue",
+                  "The “Linked issue” section must reference an issue number (e.g. Fixes #89) so work is traceable.",
+                  "## Linked issue\n\nFixes #89\n\n(Use `Refs #89` if this PR does not fully close it.)",
+                  EDIT_DESC);
+              }
+              const evidence = section(body, "Test evidence") || section(body, "Testing");
+              const evidenceClean = (evidence || "")
+                .replace(/```[a-z]*|```/g, "")
+                .replace(/\(commands \+ results here\)/g, "")
+                .trim();
+              if (evidenceClean.length < cfg.minSectionChars) {
+                err(errors, "Test evidence is missing",
+                  "Paste the exact commands you ran and their results. “Tests pass” without commands/results cannot be verified.",
+                  "## Test evidence\n\n```text\npython -m pytest tests/test_decision_quality.py -q\n12 passed in 4.52s\n```\n\nCould not run tests? Say why here instead.",
+                  EDIT_DESC);
+              }
+              // Empty placeholders anywhere in the filled body.
+              const placeholders = [];
+              if (/Fixes\s*#(?!\d)/.test(clean)) placeholders.push("`Fixes #` with no issue number");
+              if (/\(commands \+ results here\)/.test(clean)) placeholders.push("`(commands + results here)`");
+              if (/\b(TODO|TBD|Lorem ipsum)\b/i.test(clean)) placeholders.push("TODO/TBD placeholder text");
+              if (placeholders.length > 0) {
+                err(errors, "Template placeholders left in",
+                  `Still present: ${placeholders.join("; ")}. Replace placeholders with real content.`,
+                  "Fixes #89\n\n```text\npython -m pytest tests/ -q\n42 passed\n```",
+                  EDIT_DESC);
+              }
+            }
+
+            function validateChecklist(body, cfg, errors) {
+              const checklist = section(body, "Checklist");
+              if (checklist === null) {
+                err(errors, "Checklist section missing",
+                  "The template checklist was deleted.",
+                  "## Checklist\n\n- [ ] Tests added/updated, and they look real and useful …",
+                  EDIT_DESC);
+                return [];
+              }
+              const items = checkboxItems(checklist);
+              const bad = items.filter(
+                (i) => !i.ticked && !/\bn\/a\b/i.test(i.label),
+              );
+              if (bad.length > 0) {
+                err(errors, "Checklist not completed",
+                  `${bad.length} item(s) unticked without explanation: ${bad.map((i) => `“${i.label.slice(0, 60)}…”`).join(", ")}. Tick each item, or mark it n/a with a reason on the same line — do not tick falsely.`,
+                  "- [x] Tests added/updated, and they look real and useful …\n- [ ] Tests added/updated — n/a, docs-only; CI is the verification",
+                  "Click checkboxes on the PR page, or " + EDIT_DESC);
+              }
+              return items;
+            }
+
+            function validateSemantics({ title, body, files }, cfg, tickedType, checklistItems, errors, warnings) {
+              const names = files || [];
+              const isCode = (f) => cfg.codeExtensions.some((e) => f.endsWith(e));
+              const touchesSource = names.some((f) => cfg.sourcePrefixes.some((p) => f.startsWith(p)));
+              const touchesTests = names.some((f) => cfg.testsPrefixes.some((p) => f.startsWith(p)));
+              const touchesChangelog = names.includes(cfg.changelogFile);
+              const codeFiles = names.filter(isCode);
+              const docsOnly = names.length > 0 && names.every((f) => f.endsWith(".md") || f.startsWith(".github/"));
+              const bodyText = stripComments(body).toLowerCase();
+              const explainsNoTests = /no tests? (needed|required)|tests? not (needed|applicable)/.test(bodyText);
+              const explainsNoChangelog = /no changelog|changelog not (needed|applicable|required)/.test(bodyText);
+
+              const findItem = (re) => checklistItems.find((i) => re.test(i.label));
+              const testsItem = findItem(/tests added\/updated/i);
+              const changelogItem = findItem(/changelog/i);
+
+              // False ticks: description claims something the diff does not contain.
+              if (testsItem && testsItem.ticked && !touchesTests) {
+                err(errors, "Checklist says tests added, but no tests in diff",
+                  "“Tests added/updated” is ticked, yet no file under `tests/` changed. Either add the test, or untick and mark n/a with the reason — a false tick misleads reviewers.",
+                  "- [ ] Tests added/updated — n/a, docs-only; CI is the verification",
+                  EDIT_DESC + " Adding a test instead? Push it to the same branch.");
+              }
+              if (changelogItem && changelogItem.ticked && !touchesChangelog) {
+                err(errors, "Checklist says CHANGELOG updated, but it is not in diff",
+                  "`CHANGELOG.md` is ticked as updated, yet it did not change in this PR.",
+                  "## [Unreleased]\n\n### Fixed\n- NONE reason no longer claims the store is empty (#89).",
+                  "Edit CHANGELOG.md and push, or untick with n/a reason: " + EDIT_DESC);
+              }
+              if (tickedType === cfg.docsTypeLabel && codeFiles.length > 0) {
+                err(errors, "Type is Documentation, but code files changed",
+                  `Code file(s) in diff: ${codeFiles.slice(0, 5).join(", ")}. Tick the type that matches the diff (Bug fix / New feature / Refactor), not Documentation.`,
+                  "- [ ] Documentation\n- [x] Refactor / chore (no behaviour change)",
+                  EDIT_DESC);
+              }
+
+              // Missing-work checks (unchanged from v1).
+              if (touchesSource && !touchesTests && !explainsNoTests) {
+                err(errors, "Source changed but no tests changed",
+                  "Source files changed, but nothing under `tests/`. Behaviour changes need a test that would fail without the change.",
+                  "Add a test in tests/ (realistic data, assert the decision and its reason), then push to the same branch.",
+                  "Push a new commit to the same branch. Genuinely no test needed? Write “No tests needed because …” in the description.");
+              }
+              if (!touchesChangelog && !docsOnly && !explainsNoChangelog) {
+                err(errors, "CHANGELOG.md not updated",
+                  "User-visible changes get a line under `## [Unreleased]` in CHANGELOG.md.",
+                  "## [Unreleased]\n\n### Fixed\n- NONE reason no longer claims the store is empty when it has entries (#89).",
+                  "Edit CHANGELOG.md, commit, push. Docs/internal only? Write “No changelog needed because …”.");
+              }
+
+              // Title prefix vs ticked type: warning, legitimate mixes exist.
+              const prefix = (title || "").match(/^([a-z]+)/);
+              const expected = prefix && cfg.titleTypeMap[prefix[1]];
+              if (expected && tickedType && expected !== tickedType) {
+                warnings.push({
+                  title: "Title type and ticked type differ",
+                  wrong: `Title starts \`${prefix[1]}:\` (usually “${expected}”) but “${tickedType}” is ticked. If that is deliberate, ignore this.`,
+                  example: `docs: …  with  - [x] ${cfg.docsTypeLabel}`,
+                  where: "Optional: align title prefix or ticked type.",
+                });
+              }
+            }
+
+            function validatePr({ title, body, files }, config) {
+              const cfg = Object.assign({}, DEFAULT_CONFIG, config || {});
+              const errors = [];
+              const warnings = [];
+              validateTitle(title, cfg, errors, warnings);
+              validateBody(body || "", cfg, errors);
+              const tickedType = parseTypeSection(body || "", cfg, errors);
+              const checklistItems = validateChecklist(body || "", cfg, errors);
+              validateSemantics({ title, body: body || "", files }, cfg, tickedType, checklistItems, errors, warnings);
+              return { errors, warnings };
+            }
+
+            function formatComment({ errors, warnings }) {
+              const marker = "<!-- pr-check-bot -->";
+              if (errors.length === 0) {
+                let text =
+                  `${marker}\n✅ **PR format check passed** — title, description, linked issue, ` +
+                  `type, test evidence, checklist, and description-vs-diff consistency all look good. ` +
+                  `CI still needs to run and go green before merge. Thanks for contributing!`;
+                if (warnings.length > 0) {
+                  text += "\n\n**Optional improvements**\n" + warnings.map(formatItem).join("\n");
+                }
+                return text;
+              }
+              return (
+                `${marker}\n👋 **Thanks for the PR! A few items need fixing before review** ` +
+                `(${errors.length} must-fix). Each item says exactly what to change, with a ` +
+                `copy-paste example. Fix them and this comment updates itself — no need to open a new PR.\n\n` +
+                `## ❌ Must fix\n\n` + errors.map(formatItem).join("\n") +
+                (warnings.length > 0
+                  ? `\n## ⚠️ Optional improvements\n\n` + warnings.map(formatItem).join("\n")
+                  : "") +
+                `\n\nStuck on any item? Reply here and a maintainer will help — guidance on your PR is part of the deal, especially for first-time contributors.`
+              );
+            }
+
+            function formatItem(item, index) {
+              return (
+                `### ${index + 1}. ${item.title}\n**What's wrong:** ${item.wrong}\n\n` +
+                `**Copy-paste example:**\n\`\`\`\n${item.example}\n\`\`\`\n**Where to fix:** ${item.where}\n`
+              );
+            }
+
+            const REPO_CONFIG = {
+                          sourcePrefixes: ["src/toolshortlist/"],
+                        };
+
+                        const pr = context.payload.pull_request;
+                        const files = await github.paginate(
+                          github.rest.pulls.listFiles,
+                          { owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, per_page: 100 },
+                        );
+                        const result = validatePr(
+                          { title: pr.title, body: pr.body || "", files: files.map((f) => f.filename) },
+                          REPO_CONFIG,
+                        );
+                        const comment = formatComment(result);
+                        const headRepo = pr.head && pr.head.repo && pr.head.repo.full_name;
+                        const isFork = headRepo && headRepo !== `${context.repo.owner}/${context.repo.repo}`;
+                        if (isFork) {
+                          await core.summary.addRaw(comment).write();
+                          core.notice("Fork PR: bot comment skipped (read-only token). Guidance is in this job's summary.");
+                        } else {
+                          const comments = await github.paginate(
+                            github.rest.issues.listComments,
+                            { owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, per_page: 100 },
+                          );
+                          const ours = comments.find((c) => c.body && c.body.includes("<!-- pr-check-bot -->"));
+                          if (ours) {
+                            await github.rest.issues.updateComment({
+                              owner: context.repo.owner, repo: context.repo.repo, comment_id: ours.id, body: comment,
+                            });
+                          } else {
+                            await github.rest.issues.createComment({
+                              owner: context.repo.owner, repo: context.repo.repo, issue_number: pr.number, body: comment,
+                            });
+                          }
+                        }
+                        if (result.errors.length > 0) {
+                          core.setFailed(
+                            `PR format check: ${result.errors.length} must-fix item(s). ` +
+                            `See the bot comment / job summary — each item has a copy-paste example and where to fix it.`,
+                          );
+                        }
+
