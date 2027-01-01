@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Docs: `docs/background.md` — market research (Claude/OpenAI/
+  Gemini tool search), TC/SC/token tables at 1k-200k tools,
+  honest verdict vs the market, wedge direction and dated
+  kill criteria; linked from the docs index.
+
 - Docs: adding-tools, how-selection-works and run-in-terminal
   guides plus `examples/add_your_tools.py`; every Python block
   executed against the package. Architecture doc bannered as
