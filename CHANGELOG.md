@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Product docs: offers table + mermaid flow in README,
+  where-to-use, measured token-saving guide
+  (`examples/token_savings.py`: 92.2% fewer tokens on the
+  98-tool catalogue at a 1,500 budget), API contracts,
+  docs index, doc-example tests.
+
 - OSS community surface: CONTRIBUTING, SECURITY,
   CODE_OF_CONDUCT, issue forms (bug/feature/feedback),
   discussion templates, PR template.
