@@ -39,11 +39,25 @@ class TestColdConfig(unittest.TestCase):
         self.assertEqual(cfg.max_subqueries, 8)
         self.assertEqual(cfg.min_clause_words, 4)
 
+    def test_candidate_v2_values(self):
+        cfg = ColdConfig.candidate_v2()
+        self.assertEqual(cfg.namespace_mmr_penalty, 0.05)
+        self.assertEqual(cfg.namespace_mmr_free, 2)
+        self.assertEqual(cfg.mmr_head_k, 10)
+        self.assertEqual(cfg.namespace_cap, 5)
+        # recommended stays the test-confirmed configuration
+        self.assertEqual(ColdConfig.recommended().mmr_head_k, 0)
+        self.assertEqual(ColdConfig.recommended().namespace_cap, 0)
+
     def test_invalid_values_rejected(self):
         for kwargs in ({"bm25_blend_weight": -1},
                        {"entrypoint_top_n": 0},
                        {"namespace_mmr_free": -1},
-                       {"max_subqueries": 0}):
+                       {"max_subqueries": 0},
+                       {"mmr_head_k": -1},
+                       {"namespace_cap": -1},
+                       {"mmr_head_k": 21, "mmr_top_k": 20},
+                       {"namespace_cap": 5}):
             with self.assertRaises(ValueError):
                 ColdConfig(**kwargs)
 
@@ -109,6 +123,59 @@ class TestColdRouting(unittest.TestCase):
         for scored in result.tools:
             self.assertEqual(scored.signals["entrypoint_boost"], 0.0)
             self.assertEqual(scored.signals["bm25_blend"], 0.0)
+
+    def _crowded_router(self, namespaces, **cfg):
+        import math
+        tools = [tool(f"{ns}/t{i}", ns)
+                 for i, ns in enumerate(namespaces)]
+        base_cos = {"a": 0.99, "b": 0.90, "c": 0.89, "d": 0.88}
+        cosines = [base_cos[ns] - 0.001 * i
+                   for i, ns in enumerate(namespaces)]
+
+        class E:
+            def __call__(self, texts):
+                if len(texts) == len(cosines):
+                    return [[c, math.sqrt(1 - c * c)]
+                            for c in cosines]
+                return [[1.0, 0.0]] * len(texts)
+
+            def embed_query(self, query):
+                return [1.0, 0.0]
+        base = dict(bm25_blend_weight=0.0, discovery_boost=0.0,
+                    search_boost=0.0)
+        return Router(Catalogue.from_tools(tools), embedder=E(),
+                      cold_config=ColdConfig(**{**base, **cfg}))
+
+    def test_tail_namespace_cap_limits_crowding(self):
+        namespaces = ["a"] * 15 + ["b"] * 10 + ["c"] * 10 + ["d"] * 10
+        capped = self._crowded_router(
+            namespaces, namespace_mmr_penalty=0.05,
+            namespace_mmr_free=2, mmr_head_k=10,
+            namespace_cap=5).route("do the thing", top_k=20)
+        self.assertEqual(len(capped.tools), 20)
+        counts = {}
+        for s in capped.tools:
+            counts[s.tool.namespace] = counts.get(
+                s.tool.namespace, 0) + 1
+        # Tail adds nothing beyond the cap; only the MMR head
+        # may already exceed it for the dominant namespace.
+        for ns in ("b", "c", "d"):
+            self.assertLessEqual(counts.get(ns, 0), 5)
+        a_count = counts.get("a", 0)
+        self.assertLessEqual(a_count, 6)
+        uncapped = self._crowded_router(
+            namespaces, namespace_mmr_penalty=0.0,
+            namespace_mmr_free=2).route("do the thing", top_k=20)
+        self.assertGreater(
+            sum(1 for s in uncapped.tools
+                if s.tool.namespace == "a"), 5)
+
+    def test_namespace_cap_never_shortens_shortlist(self):
+        result = self._crowded_router(
+            ["a"] * 25, namespace_mmr_penalty=0.05,
+            namespace_mmr_free=2, mmr_head_k=10,
+            namespace_cap=5).route("do the thing", top_k=20)
+        self.assertEqual(len(result.tools), 20)
 
     def test_cold_requires_embedding(self):
         with self.assertRaises(ValueError):
