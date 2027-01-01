@@ -127,7 +127,7 @@ def exact_float_search(ids: Sequence[Id], vectors, query,
     return scored[:k]
 
 
-def _mean_recall(search_fn, queries, ids, vectors, k, allowed_ids=None):
+def _mean_recall(search_fn, queries, ids, vectors, k, allowed_ids=None) -> float:
     """Mean recall@k of ``search_fn(query) -> results`` vs exact float."""
     if not queries:
         raise ValueError("queries must be non-empty")
@@ -705,7 +705,7 @@ class HnswlibIndex:
 
     def build(self, ids: Sequence[Id], vectors) -> HnswlibIndex:
         try:
-            import hnswlib  # type: ignore[import-untyped]
+            import hnswlib
         except ImportError as exc:
             raise RuntimeError(
                 "hnswlib is not installed, so HnswlibIndex cannot build. "

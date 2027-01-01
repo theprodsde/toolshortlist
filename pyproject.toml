@@ -67,5 +67,5 @@ show_error_codes = true
 pretty = true
 
 [[tool.mypy.overrides]]
-module = "sentence_transformers.*"
+module = ["sentence_transformers.*", "numpy.*", "hnswlib"]
 ignore_missing_imports = true
