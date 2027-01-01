@@ -70,6 +70,7 @@ are noise.
 | bge-base: decompose + full-schema + aliases + namespace-feature α=0.3 | C | test (350) | 0.268 | 0.057 | Best Phase C; superseded |
 | Qwen3-Embedding-0.6B-Q clause-max + discovery entrypoints | D | test (350) | 0.328 | 0.071 | Cold; superseded by ColdConfig |
 | **`ColdConfig.recommended()`** (comma decomposition + BM25 blend + entrypoint boosts + namespace-MMR) | D follow-up | test (350) | **0.3746** (R@20 0.5116) | **0.1057** | **Best cold** |
+| `ColdConfig.candidate_v2()` (head-10 namespace-MMR + tail namespace cap 5) | D follow-up | test (350) | 0.3701 (R@20 0.5130) | 0.1114 (39/350) | Experimental, **not promoted**: pre-registered confirmation failed (needed ≥53/350); dev was 0.1533 — see [confirmation](benchmarks/candidate-v2-confirmation.md) |
 | Qwen + usage history | D | test (350), trained on dev only | 0.511 | 0.326 | Opt-in; separate headline |
 | Frequency prior alone (ignores the query) | D | **dev (150)** | 0.262 | — | Caveat control, not a product arm |
 
@@ -206,7 +207,10 @@ Detail: [token-saving](token-saving.md).
 
 ## What is not yet demonstrated
 
-- **C@20 ≥ 0.15 cold** on MCP-Atlas (best cold 0.1057).
+- **C@20 ≥ 0.15 cold** on MCP-Atlas (recommended 0.1057;
+  candidate_v2's pre-registered frozen confirmation failed at
+  0.1114, 39/350 vs ≥53/350 required —
+  [confirmation](benchmarks/candidate-v2-confirmation.md)).
 - **Project success bar:** ≥80% fewer schema tokens than flat
   at 500 tools with selection accuracy within 2 points of
   flat. The token table above is 98 tools and budget-set;

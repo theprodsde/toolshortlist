@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- Benchmarks: candidate_v2 frozen-test confirmation **FAIL**
+  (`docs/benchmarks/candidate-v2-confirmation.md`, raw JSON
+  `data/mcpatlas_candidate_v2_confirmation.json`). One
+  registered run 2027-01-01; control `recommended()`
+  reproduced the published headline exactly (R@10 0.3746,
+  R@20 0.5116, C@20 0.1057, 37/350); candidate_v2 scored
+  R@10 0.3701, R@20 0.5130, C@20 0.1114 (39/350) against the
+  registered pass rule of >= 53/350 with R@10/R@20 guardrails
+  (guardrails passed, primary failed). Paired bootstrap C@20
+  delta +0.0057, 95% CI [-0.0171, +0.0286]. Dev C@20 was
+  0.1533 (23/150) — dev->test gap / selection bias.
+  `recommended()` unchanged, candidate_v2 stays experimental
+  and non-default (docstring updated with the fail), C@20
+  >= 0.15 cold bar NOT met, no second look or re-tuning,
+  issue #19 closes not confirmed. Kill clock unchanged
+  (K4 2027-02-14 v3 dev bar); deep retrieval (E3/E4) is next
+  since E1/E2 and tail reordering are closed. README and
+  `docs/results.md` record the failed arm next to the
+  unchanged headline; docs index links the confirmation doc.
+
 - Benchmarks: candidate_v2 frozen-test confirmation
   pre-registration (`docs/benchmarks/candidate-v2-preregistration.md`)
   + hash-guarded one-run script
