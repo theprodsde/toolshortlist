@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+- Benchmarks: head-to-head vs Anthropic-style BM25 tool search
+  (`docs/benchmarks/head-to-head-anthropic-bm25.md`, harness +
+  raw JSON under `benchmarks/head_to_head/`, 7 fixture tests in
+  `tests/test_head_to_head.py`). MCP-Atlas **dev only, n=150**;
+  the Anthropic arm is a reimplementation of the documented
+  BM25 variant, NOT the Anthropic API/product. Losses first:
+  core BM25+aliases ties the reimplementation on C@20
+  (0.0333, 5/150 each), loses R@20 (0.2728 vs 0.2822), costs
+  more tokens and time; its R@10 edge (0.1928 vs 0.1827) is
+  within noise. Cold `recommended()` dev R@10 0.3785 /
+  C@20 0.1200 (18/150) vs reimplementation 0.1827 / 0.0333,
+  at ~106 ms router-only p50 with cached vectors (embedding
+  excluded) vs 0.42 ms. candidate_v2 dev 0.3917 / 0.1533 is
+  reported with its frozen-confirmation FAIL (39/350) next to
+  it. Harness adapted to repo layout (lazy numpy, env
+  overrides for the gitignored schemas and the non-repo Phase
+  D vector cache, documented honestly — not turnkey from a
+  fresh clone); fixture tests need no data/cache/numpy.
+  Docs index links the benchmark doc.
+
 - Benchmarks: candidate_v2 frozen-test confirmation **FAIL**
   (`docs/benchmarks/candidate-v2-confirmation.md`, raw JSON
   `data/mcpatlas_candidate_v2_confirmation.json`). One

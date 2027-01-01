@@ -37,6 +37,9 @@ Benchmark evidence (public data, losses included):
   recommended() unchanged, bar not met
 - [Completeness E1/E2 record](benchmarks/completeness-e1-e2.md)
   — dev ablation, neither lane clears the +3 bar, lanes closed
+- [Head-to-head vs Anthropic-style BM25](benchmarks/head-to-head-anthropic-bm25.md)
+  — dev n=150, reimplementation not the Anthropic product;
+  core BM25 ties/loses, cold embedding wins at ~250x latency
 
 Community: [Discussions](https://github.com/theprodsde/toolshortlist/discussions)
 · [Contributing](../CONTRIBUTING.md)
