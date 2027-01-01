@@ -337,11 +337,18 @@ class Router:
             boost.append(amount)
         final = [blended[i] + boost[i] for i in range(n)]
         # Greedy namespace-MMR for the head, plain order for rest.
+        # With mmr_head_k set, MMR orders only the head; the tail
+        # fills by final score subject to namespace_cap (see
+        # ColdConfig). Default mmr_head_k=0 keeps MMR over the
+        # whole shortlist, exactly as before.
         chosen: List[int] = []
         penalties: Dict[int, float] = {}
         counts: Dict[str, int] = collections.Counter()
         remaining = set(live)
-        for _ in range(min(cfg.mmr_top_k, len(live))):
+        shortlist_k = min(cfg.mmr_top_k, len(live))
+        head_k = (min(cfg.mmr_head_k, shortlist_k)
+                  if cfg.mmr_head_k else shortlist_k)
+        for _ in range(head_k):
             def adjusted(i: int) -> float:
                 ns = self.catalogue.tools[i].namespace
                 over = max(counts[ns] - cfg.namespace_mmr_free, 0)
@@ -354,6 +361,19 @@ class Router:
             counts[ns] += 1
             chosen.append(pick)
             remaining.discard(pick)
+        while len(chosen) < shortlist_k:
+            eligible = [i for i in remaining
+                        if not cfg.namespace_cap
+                        or counts[self.catalogue.tools[i]
+                                  .namespace] < cfg.namespace_cap]
+            # Never return a short shortlist because of the cap.
+            pool = eligible or list(remaining)
+            pick = min(pool, key=lambda i: (
+                -final[i], self.catalogue.tools[i].id))
+            counts[self.catalogue.tools[pick].namespace] += 1
+            chosen.append(pick)
+            remaining.discard(pick)
+        chosen_set = set(chosen)
         rest = sorted(remaining, key=lambda i: (
             -final[i], self.catalogue.tools[i].id))
         out = [(i, final[i], {
@@ -362,6 +382,9 @@ class Router:
             "bm25_blend": blend[i],
             "entrypoint_boost": boost[i],
             "namespace_mmr_penalty": penalties.get(i, 0.0),
+            "namespace_shortlist_count": (
+                counts[self.catalogue.tools[i].namespace]
+                if i in chosen_set else 0),
         }) for i in chosen + rest]
         return out, "cold_clause_max_embedding"
 

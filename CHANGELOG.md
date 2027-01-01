@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+- Candidate v2 cold config (`ColdConfig.candidate_v2()`):
+  head-10 namespace-MMR + tail namespace cap 5. Dev-only
+  evidence (MCP-Atlas dev n=150: R@10 0.3917, C@20 0.1533
+  vs recommended 0.3785/0.1200); `recommended()` unchanged,
+  frozen test not yet run, no bar claim.
+
 - Measured-results clarity: canonical `docs/results.md` with
   best-by-mode tables (core BM25+aliases R@10 0.167/C@20 0.020
   vs embedding cold 0.3746/0.1057, MCP-Atlas test n=350;

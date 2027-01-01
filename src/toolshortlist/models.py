@@ -255,6 +255,19 @@ class ColdConfig:
     namespace_mmr_penalty: float = 0.01
     namespace_mmr_free: int = 1
     mmr_top_k: int = 20
+    # Two-phase head/tail fill (candidate_v2): namespace-MMR
+    # orders only the first ``mmr_head_k`` picks (0 = MMR over
+    # all ``mmr_top_k``, the recommended behaviour); the tail
+    # then fills by final score subject to at most
+    # ``namespace_cap`` tools per namespace in the whole
+    # shortlist (0 = no cap). Rationale: the head optimises
+    # relevance, the tail optimises set completeness -- one
+    # namespace crowding the tail is what starves the other
+    # namespaces a multi-tool task needs. If every remaining
+    # tool is capped, the cap is ignored rather than returning
+    # a short shortlist.
+    mmr_head_k: int = 0
+    namespace_cap: int = 0
     max_subqueries: int = 8
     min_clause_words: int = 4
     split_commas: bool = True
@@ -270,8 +283,35 @@ class ColdConfig:
                 raise ValueError(f"{name} must be >= 1")
         if self.namespace_mmr_free < 0:
             raise ValueError("namespace_mmr_free must be >= 0")
+        if self.mmr_head_k < 0 or self.namespace_cap < 0:
+            raise ValueError(
+                "mmr_head_k and namespace_cap must be >= 0")
+        if self.mmr_head_k > self.mmr_top_k:
+            raise ValueError("mmr_head_k must be <= mmr_top_k")
+        if self.namespace_cap and not self.mmr_head_k:
+            raise ValueError(
+                "namespace_cap requires mmr_head_k (the cap "
+                "applies to the tail fill after the MMR head)")
 
     @classmethod
     def recommended(cls) -> "ColdConfig":
         """The dev-tuned candidate configuration."""
         return cls()
+
+    @classmethod
+    def candidate_v2(cls) -> "ColdConfig":
+        """Completeness-focused candidate; DEV-ONLY evidence.
+
+        Stronger namespace-MMR (0.05, 2 free) for the head 10,
+        then a per-namespace cap of 5 (= mmr_top_k / 4) on the
+        tail fill. MCP-Atlas dev (150 tasks, 2027-01-01):
+        R@10 0.3917 / R@20 0.5184 / C@20 0.1533 vs recommended
+        0.3785 / 0.5176 / 0.1200. NOT confirmed on the frozen
+        test split -- do not quote as a test number, and do
+        not replace ``recommended`` with it until a single
+        pre-registered test confirmation has run.
+        """
+        return cls(namespace_mmr_penalty=0.05,
+                   namespace_mmr_free=2,
+                   mmr_head_k=10,
+                   namespace_cap=5)
