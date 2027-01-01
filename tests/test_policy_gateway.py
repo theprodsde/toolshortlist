@@ -15,6 +15,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 import pytest
+
 from toolshortlist.gateway import (
     Gateway,
     ToolRecord,
