@@ -25,7 +25,33 @@ Docs:
 [ToolRet Phase A](docs/toolret-phase-a.md) ·
 [MCP-Atlas Phase B](docs/mcpatlas-phase-b.md) ·
 [MCP-Atlas Phase C](docs/mcpatlas-phase-c.md) ·
-[Scaling curve benchmark](docs/scaling-curve.md)
+[Scaling curve benchmark](docs/scaling-curve.md) ·
+[Where to use](docs/where-to-use.md) ·
+[Token saving](docs/token-saving.md) ·
+[API contracts](docs/api-contracts.md) ·
+[Docs index](docs/README.md)
+
+## What this offers
+
+| Offer | Detail |
+|---|---|
+| Budgeted shortlist | `route(query, token_budget=1500)` — measured 92.2% fewer schema tokens than flat on the bundled 98-tool catalogue (budget-set, recall caveat in [token-saving](docs/token-saving.md)) |
+| No LLM in decision path | BM25+aliases default, deterministic, millisecond, offline |
+| Iterative expansion + abstention | `request_more_tools()` mid-task; abstain instead of a forced wrong tool |
+| Auditable trace | tokens vs flat, latency, abstention reason, per-tool signals |
+| Honest benchmarks | MCP-Atlas cold R@10 0.375 (bar 0.35 crossed), C@20 0.106 (bar 0.15 not met cold) |
+
+```mermaid
+flowchart LR
+    A["MCP tools/list<br/>400-500 tools"] --> B["Catalogue"]
+    B --> C["Router<br/>BM25 or embedder"]
+    Q["Subtask query"] --> C
+    C --> D["Shortlist within<br/>token budget"]
+    C --> E["Abstain with reason"]
+    D --> F["Agent loads only<br/>shortlist schemas"]
+    F --> G["request_more_tools<br/>mid-task expansion"]
+    G --> C
+```
 
 ## Where this is used / where it is not
 
