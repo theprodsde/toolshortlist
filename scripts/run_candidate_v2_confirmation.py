@@ -110,6 +110,7 @@ def main():
     import numpy as np
     import phasec
     from run_mcpatlas_baselines import load
+
     from toolshortlist import Catalogue, ColdConfig, Router, Tool
     from toolshortlist.text import decompose_query, index_text
 
