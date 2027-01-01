@@ -8,6 +8,7 @@ Start here:
   token_budget, expansion, abstention, trace
 - [Run it in the terminal](run-in-terminal.md) — install,
   examples with expected output, tests (no CLI; it is a library)
+- [Background and market](background.md) — why tool selection, how Claude/OpenAI/Gemini do it, TC/SC at 1k-200k, honest verdict, wedge + kill criteria
 - [Where to use](where-to-use.md) — offers, fit, non-fit
 - [Setup and measured token saving](token-saving.md)
 - [API contracts](api-contracts.md)
