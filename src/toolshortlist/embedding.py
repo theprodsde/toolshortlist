@@ -16,7 +16,8 @@ model here, with its query instruction prefix.
 from __future__ import annotations
 
 import math
-from typing import List, Protocol, Sequence, runtime_checkable
+from collections.abc import Sequence
+from typing import Protocol, runtime_checkable
 
 BGE_BASE = "BAAI/bge-base-en-v1.5"
 BGE_QUERY_PREFIX = ("Represent this sentence for searching "
@@ -52,16 +53,16 @@ class SentenceTransformerEmbedder:
         self._model = SentenceTransformer(model_name)
         self.query_prefix = query_prefix
 
-    def __call__(self, texts: Sequence[str]) -> List[List[float]]:
+    def __call__(self, texts: Sequence[str]) -> list[list[float]]:
         vectors = self._model.encode(list(texts),
                                      normalize_embeddings=True)
         return [list(map(float, v)) for v in vectors]
 
-    def embed_query(self, query: str) -> List[float]:
+    def embed_query(self, query: str) -> list[float]:
         return self([self.query_prefix + query])[0]
 
 
-def normalize(vector: Sequence[float]) -> List[float]:
+def normalize(vector: Sequence[float]) -> list[float]:
     norm = math.sqrt(sum(v * v for v in vector))
     if norm == 0:
         return [0.0] * len(vector)
@@ -69,7 +70,7 @@ def normalize(vector: Sequence[float]) -> List[float]:
 
 
 def validate_vectors(vectors: Sequence[Sequence[float]],
-                     expected: int, what: str) -> List[List[float]]:
+                     expected: int, what: str) -> list[list[float]]:
     """Fail loud on a misbehaving embedder instead of ranking junk."""
     rows = [[float(v) for v in row] for row in vectors]
     if len(rows) != expected:

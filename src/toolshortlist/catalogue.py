@@ -17,7 +17,8 @@ from __future__ import annotations
 
 import json
 import pathlib
-from typing import Any, Iterable, Iterator, Mapping, Sequence, Tuple, Union
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from typing import Any
 
 from .models import Tool
 
@@ -25,7 +26,7 @@ _SCHEMA_KEYS = ("inputSchema", "input_schema", "parameters", "schema")
 _NAMESPACE_KEYS = ("server", "namespace", "namespace_path")
 
 
-def _as_tuple(value: Any) -> Tuple[str, ...]:
+def _as_tuple(value: Any) -> tuple[str, ...]:
     if value is None:
         return ()
     if isinstance(value, str):
@@ -42,7 +43,7 @@ def tool_from_dict(raw: Mapping[str, Any],
         raise ValueError(f"tool entry without a string name: {raw!r}")
     namespace = next((str(raw[k]) for k in _NAMESPACE_KEYS
                       if raw.get(k)), default_namespace)
-    schema = next((raw[k] for k in _SCHEMA_KEYS
+    schema: Mapping = next((raw[k] for k in _SCHEMA_KEYS
                    if isinstance(raw.get(k), Mapping)), {})
     tool_id = raw.get("id") or (
         f"{namespace}/{name}" if namespace else name)
@@ -73,12 +74,12 @@ class Catalogue:
 
     # -- constructors -------------------------------------------------
     @classmethod
-    def from_tools(cls, tools: Iterable[Union[Tool, Mapping]]) -> "Catalogue":
+    def from_tools(cls, tools: Iterable[Tool | Mapping]) -> Catalogue:
         return cls([t if isinstance(t, Tool) else tool_from_dict(t)
                     for t in tools])
 
     @classmethod
-    def from_mcp(cls, source: Any, server: str = "") -> "Catalogue":
+    def from_mcp(cls, source: Any, server: str = "") -> Catalogue:
         """MCP tools/list shape: a list, ``{"tools": [...]}``, or a
         ``{server_name: [tools]}`` mapping of several servers."""
         if isinstance(source, Mapping) and "tools" in source:
@@ -96,7 +97,7 @@ class Catalogue:
             f"{{server: [tools]}}; got {type(source).__name__}")
 
     @classmethod
-    def from_json(cls, source: Union[str, pathlib.Path, Any]) -> "Catalogue":
+    def from_json(cls, source: str | pathlib.Path | Any) -> Catalogue:
         """Load from a JSON file path, or an already-parsed object
         in any shape ``from_mcp`` accepts."""
         if isinstance(source, (str, pathlib.Path)):
@@ -108,11 +109,11 @@ class Catalogue:
 
     # -- accessors ----------------------------------------------------
     @property
-    def tools(self) -> Tuple[Tool, ...]:
+    def tools(self) -> tuple[Tool, ...]:
         return self._tools
 
     @property
-    def ids(self) -> Tuple[str, ...]:
+    def ids(self) -> tuple[str, ...]:
         return tuple(t.id for t in self._tools)
 
     @property

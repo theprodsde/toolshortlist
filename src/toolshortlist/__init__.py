@@ -10,9 +10,16 @@ multi-tool completeness (see README for the measured numbers).
 """
 from .catalogue import Catalogue
 from .embedding import Embedder, SentenceTransformerEmbedder
-from .models import (ColdConfig, PriorConfig, RouteResult, RouteTrace,
-                     ScoredTool, Tool, UsageHistory,
-                     estimate_tokens)
+from .models import (
+                     ColdConfig,
+                     PriorConfig,
+                     RouteResult,
+                     RouteTrace,
+                     ScoredTool,
+                     Tool,
+                     UsageHistory,
+                     estimate_tokens,
+)
 from .router import Router
 from .text import decompose_query
 

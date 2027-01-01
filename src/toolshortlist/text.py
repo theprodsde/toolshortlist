@@ -11,7 +11,7 @@ generalise. Caller-supplied ``aliases``/``tags`` are indexed as-is.
 from __future__ import annotations
 
 import re
-from typing import List, Sequence
+from collections.abc import Sequence
 
 from .models import Tool
 
@@ -22,20 +22,20 @@ _CLAUSE_RE = re.compile(
 _COMMA_CLAUSE_RE = re.compile(r"(?<=[.!?])\s+|;\s+|,\s+")
 
 
-def tokenize(text: str) -> List[str]:
+def tokenize(text: str) -> list[str]:
     # Single characters carry no retrieval signal ("a", "I") and
     # only create spurious matches in small catalogues; dropping
     # them is mechanical, not a stop-word list.
     return [t for t in _TOKEN_RE.findall(text.lower()) if len(t) > 1]
 
 
-def split_name(name: str) -> List[str]:
+def split_name(name: str) -> list[str]:
     """``listPullRequests`` / ``list_pull_requests`` -> word list."""
     spaced = _CAMEL_RE.sub(" ", name.replace("_", " ").replace("-", " "))
     return tokenize(spaced)
 
 
-def _schema_param_text(tool: Tool) -> List[str]:
+def _schema_param_text(tool: Tool) -> list[str]:
     props = (tool.input_schema or {}).get("properties") or {}
     out = []
     for param, spec in sorted(props.items()):
@@ -93,7 +93,7 @@ def index_text(tool: Tool) -> str:
 
 def decompose_query(prompt: str, max_queries: int = 6,
                     min_clause_words: int = 4,
-                    split_commas: bool = False) -> List[str]:
+                    split_commas: bool = False) -> list[str]:
     """Heuristic clause decomposition (zero LLM tokens).
 
     Full prompt first, then clause subqueries split on sentence
@@ -113,11 +113,11 @@ def decompose_query(prompt: str, max_queries: int = 6,
 
 
 def merge_multiquery(rankings: Sequence[Sequence[str]],
-                     k: int) -> List[str]:
+                     k: int) -> list[str]:
     """Round-robin quota merge: each subquery contributes its next
     unseen tool in turn, so no single intent fills the shortlist.
     Reused from Phase C."""
-    merged: List[str] = []
+    merged: list[str] = []
     seen = set()
     pointers = [0] * len(rankings)
     while len(merged) < k:

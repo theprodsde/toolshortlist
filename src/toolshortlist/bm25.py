@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import collections
 import math
-from typing import Dict, List, Sequence, Tuple
+from collections.abc import Sequence
 
 from .text import tokenize
 
@@ -25,8 +25,8 @@ class Bm25Index:
                  tie_keys: Sequence[str] = ()) -> None:
         self.n = len(texts)
         self.tie_keys = list(tie_keys) or [str(i) for i in range(self.n)]
-        self.doc_len: List[int] = []
-        self.postings: Dict[str, List[Tuple[int, int]]] = (
+        self.doc_len: list[int] = []
+        self.postings: dict[str, list[tuple[int, int]]] = (
             collections.defaultdict(list))
         df: collections.Counter = collections.Counter()
         for i, text in enumerate(texts):
@@ -40,9 +40,9 @@ class Bm25Index:
         self.idf = {w: math.log(1 + (self.n - c + 0.5) / (c + 0.5))
                     for w, c in df.items()}
 
-    def scores(self, query: str) -> Dict[int, float]:
+    def scores(self, query: str) -> dict[int, float]:
         """BM25 score per matching document index (others omitted)."""
-        out: Dict[int, float] = collections.defaultdict(float)
+        out: dict[int, float] = collections.defaultdict(float)
         if not self.avg_len:
             return {}
         for term in set(tokenize(query)):
@@ -54,7 +54,7 @@ class Bm25Index:
                 out[i] += idf * freq * (K1 + 1) / (freq + norm)
         return dict(out)
 
-    def rank(self, query: str) -> List[Tuple[int, float]]:
+    def rank(self, query: str) -> list[tuple[int, float]]:
         """Matching documents, best first; no zero-score fill, so an
         empty result is a genuine no-match (abstention signal)."""
         scored = self.scores(query)
