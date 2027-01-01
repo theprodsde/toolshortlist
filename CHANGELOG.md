@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+- Measured-results clarity: canonical `docs/results.md` with
+  best-by-mode tables (core BM25+aliases R@10 0.167/C@20 0.020
+  vs embedding cold 0.3746/0.1057, MCP-Atlas test n=350;
+  history opt-in separate), README measured-results replaced,
+  stale C@20 0.057 claim and blanket bar verdict fixed,
+  superseded banners on Phase D / scaling-curve docs.
+  No new measurements; numbers copied from phase docs with
+  dev/test and sample sizes labelled.
+- Dev tooling config for CI lint/type jobs: `ruff` + `mypy`
+  in the `dev` extra with conservative baseline config in
+  `pyproject.toml` (workflow files themselves land separately).
+
 - LICENSE: restored verbatim Apache-2.0 APPENDIX heading
   and boilerplate for GitHub license detection.
 

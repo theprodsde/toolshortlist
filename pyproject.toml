@@ -25,7 +25,7 @@ dependencies = []
 # Optional local embedder. The core package is stdlib-only; any
 # callable texts -> vectors can be injected instead.
 embedding = ["sentence-transformers>=2.2"]
-dev = ["pytest>=7"]
+dev = ["pytest>=7", "ruff>=0.8", "mypy>=1.11"]
 
 [project.urls]
 Homepage = "https://theprodsde.github.io/projects/toolshortlist/"
@@ -37,3 +37,31 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# Conservative first-run set: defaults (E4/E7/E9/F) + import sorting
+# and pyupgrade. E501 deliberately not selected yet so pre-existing
+# long lines do not turn the first lint run red; tighten in its own PR.
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["toolshortlist"]
+
+[tool.mypy]
+# Baseline, not strict: checks typed code properly, tightened
+# module by module. Only require the type check once it runs green.
+python_version = "3.10"
+files = "src/toolshortlist"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+no_implicit_optional = true
+check_untyped_defs = true
+show_error_codes = true
+pretty = true

@@ -1,5 +1,11 @@
 # Phase D: surpassing the bar — cold start vs with history
 
+> **Superseded as project headline:** the cold candidate that followed
+> this phase reaches R@10 0.3746 / C@20 0.1057 cold (R@10 bar crossed,
+> C@20 bar still not met cold). See [results.md](results.md) and
+> [mcpatlas-cold-candidate.md](mcpatlas-cold-candidate.md). This report
+> stays as Phase D history.
+
 Pre-declared bar (Phase C): test R@10 ≥ 0.35 and
 completeness@20 ≥ 0.15, MCP-Atlas prompt-only, 331 tools,
 dev 150 / test 350 frozen split, no LLM in the decision path.
