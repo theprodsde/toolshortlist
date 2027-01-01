@@ -53,10 +53,11 @@ from array import array
 from collections.abc import Hashable, Iterable, Sequence
 from typing import Any
 
+np: Any
 try:  # NumPy is an accelerator, not a hard dependency.
     import numpy as np
 except ImportError:  # pragma: no cover - exercised by monkeypatching in tests
-    np = None  # type: ignore[assignment]
+    np = None
 
 Id = Hashable
 SearchResult = list[tuple[Id, float]]
