@@ -36,6 +36,13 @@ Two optional serving hooks compose with every strategy:
   their meaning and only recall is approximate. Any backend
   failure falls back to the exact brute-force scan and is recorded
   in the trace (``ann_fallback``), never silently.
+- ``learned_ranker`` + ``diagonal_adapter`` (trained stack, opt-in,
+  default off): a caller-trained linear ranker over cold-path
+  signals, optionally with an ``adapter_entry`` feature from a
+  caller-trained diagonal metric adapter. No weights are bundled
+  and ``ColdConfig.recommended()`` is unchanged; the policy
+  pre-filter still runs first and every feature (adapter entry
+  included) is computed over the permitted live pool only.
 """
 from __future__ import annotations
 
@@ -57,6 +64,7 @@ from .learned import (
     SUPPORTED_FEATURES,
     LinearRanker,
     blend_entry_learned,
+    zblend_entry,
 )
 from .models import (
     ColdConfig,
@@ -73,6 +81,7 @@ from .models import (
 from .policy import PolicyEngine, Principal
 from .rerank import Reranker, minmax, validate_rerank_scores
 from .text import decompose_query, field_text, index_text, split_name, tokenize
+from .trained import DiagonalAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -131,6 +140,7 @@ class _Scope:
     rerank_fallback: bool = False
     rerank_fallback_reason: str = ""
     learned_used: bool = False
+    adapter_used: bool = False
     expansion_used: bool = False
     expansion_feedback: int = 0
     cooccurrence_tail_used: bool = False
@@ -159,6 +169,8 @@ class Router:
                  multi_vector_config: MultiVectorConfig
                  | None = None,
                  learned_ranker: LinearRanker | None = None,
+                 diagonal_adapter: DiagonalAdapter | None = None,
+                 adapter_blend_weight: float = 0.5,
                  query_expansion_config: QueryExpansionConfig
                  | None = None,
                  cooccurrence_tail_config: CooccurrenceTailConfig
@@ -189,6 +201,8 @@ class Router:
                 "cold_config requires an embedder (its stages are "
                 "calibrated on embedding cosine scores)")
         self.learned_ranker = learned_ranker
+        self.diagonal_adapter = diagonal_adapter
+        self.adapter_blend_weight = adapter_blend_weight
         self.query_expansion_config = query_expansion_config
         self.cooccurrence_tail_config = cooccurrence_tail_config
         for label, cfg in (
@@ -209,6 +223,35 @@ class Router:
                     f"learned_ranker features {unknown} are not "
                     f"computable by the router; allowed "
                     f"{SUPPORTED_FEATURES}")
+        # Trained stack: the adapter exists only as the ranker's
+        # adapter_entry feature. Either half alone would silently
+        # do nothing (or fail mid-route), so reject it here.
+        if not 0.0 <= adapter_blend_weight <= 1.0:
+            raise ValueError(
+                "adapter_blend_weight must be in [0, 1], got "
+                f"{adapter_blend_weight!r}")
+        wants_adapter = (learned_ranker is not None
+                         and "adapter_entry"
+                         in learned_ranker.feature_names)
+        if diagonal_adapter is not None:
+            if cold_config is None:
+                raise ValueError(
+                    "diagonal_adapter requires cold_config (the "
+                    "adapter_entry feature hooks the cold clause "
+                    "pipeline's entry score)")
+            if not wants_adapter:
+                raise ValueError(
+                    "diagonal_adapter requires a learned_ranker "
+                    "whose feature_names include 'adapter_entry' "
+                    "(the adapter is wired as a ranker feature, "
+                    "not a standalone entry replacement; an unused "
+                    "adapter would silently do nothing)")
+        elif wants_adapter:
+            raise ValueError(
+                "learned_ranker asks for the 'adapter_entry' "
+                "feature but no diagonal_adapter was supplied; "
+                "pass diagonal_adapter=DiagonalAdapter(...) "
+                "trained by the caller (no weights are bundled)")
         if cooccurrence_tail_config is not None:
             if history is None:
                 raise ValueError(
@@ -288,6 +331,24 @@ class Router:
                         embedder(texts), len(texts), "catalogue")
                     self._learned_field_vectors[feature] = [
                         normalize(v) for v in vectors]
+        if diagonal_adapter is not None:
+            # The measured stack adapts the single index-field
+            # embedding space; multi-field/multi-vector entry
+            # scores are a different, unmeasured composition.
+            if tuple(self.embedding_fields) != ("index",):
+                raise ValueError(
+                    "diagonal_adapter requires the single index "
+                    "embedding field (embedding_fields=('index',), "
+                    "no multi_vector_config); got "
+                    f"{tuple(self.embedding_fields)}")
+            if self._doc_vectors and self._doc_vectors[0]:
+                doc_dim = len(self._doc_vectors[0][0])
+                if diagonal_adapter.dim != doc_dim:
+                    raise ValueError(
+                        f"diagonal_adapter dim "
+                        f"{diagonal_adapter.dim} != catalogue "
+                        f"embedding dim {doc_dim} (train the "
+                        "adapter on this embedder's vectors)")
         self._ann_indexes: list[AnnBackend] = []
         self._ann_build_error = ""
         if ann_index_factory is not None:
@@ -540,6 +601,7 @@ class Router:
             rerank_fallback_reason=scope.rerank_fallback_reason,
             embedding_fields=tuple(self.embedding_fields),
             learned_used=scope.learned_used,
+            adapter_used=scope.adapter_used,
             expansion_used=scope.expansion_used,
             expansion_feedback=scope.expansion_feedback,
             cooccurrence_tail_used=scope.cooccurrence_tail_used)
@@ -773,6 +835,41 @@ class Router:
         final = {i: blended[i] + boost[i] for i in live}
         return final, blend, boost, best_sub
 
+    def _adapter_entry_scores(
+            self, live: Sequence[int],
+            qvecs: Sequence[Sequence[float]],
+            bm25_raw: Mapping[int, float],
+            entry: Mapping[int, float],
+            cfg: ColdConfig) -> dict[int, float]:
+        """``adapter_entry`` feature per live tool, as measured.
+
+        Adapted clause scores are ``sum_d a_d * q_d * t_d`` over
+        the single index field; the adapted entry score rebuilds
+        the exact cold entry formula on them (same BM25 blend,
+        entrypoint boost recomputed from the adapted ranking),
+        then z-blends with the original entry at
+        ``adapter_blend_weight`` (0.5 in every measured fold).
+        Everything is computed over ``live`` only -- the
+        permitted, non-excluded pool the policy pre-filter
+        already decided -- so a forbidden tool cannot move a
+        permitted tool's feature through the blend statistics,
+        the BM25 min-max, or the boost namespaces. An identity
+        adapter (all weights 1) reproduces ``entry``.
+        """
+        adapter = self.diagonal_adapter
+        assert adapter is not None
+        doc_vectors = self._doc_vectors[0]
+        adapted_rows = [
+            {i: adapter.score(qvec, doc_vectors[i]) for i in live}
+            for qvec in qvecs]
+        adapted, _, _, _ = self._cold_entry_scores(
+            adapted_rows, live, bm25_raw, cfg)
+        blended = zblend_entry(
+            [entry[i] for i in live],
+            [adapted[i] for i in live],
+            self.adapter_blend_weight)
+        return dict(zip(live, blended))
+
     def _feedback_tools(self, final: Mapping[int, float],
                         live: Sequence[int]) -> list[int]:
         """Top entry-ranked permitted tools for PRF/RM3 feedback.
@@ -860,9 +957,14 @@ class Router:
             bm25_raw: Mapping[int, float],
             entry: Mapping[int, float],
             scope: _Scope,
-            qvecs: Sequence[Sequence[float]] = ()
+            qvecs: Sequence[Sequence[float]] = (),
+            adapter_entry: Mapping[int, float] | None = None
             ) -> dict[int, dict[str, float]]:
-        """CORE_FEATURES per live tool, from cold-path signals.
+        """Learned-ranker features per live tool, from cold signals.
+
+        ``adapter_entry`` (trained stack) is included only when
+        the caller supplied an adapter; construction already
+        refused a ranker that asks for it without one.
 
         Namespace size counts the permitted universe only, so a
         forbidden tool cannot move a permitted tool's features.
@@ -962,6 +1064,8 @@ class Router:
                     / len(clause_top20)),
                 **{feature: sims[i]
                    for feature, sims in field_sims.items()},
+                **({"adapter_entry": adapter_entry[i]}
+                   if adapter_entry is not None else {}),
             }
         return features
 
@@ -1022,9 +1126,12 @@ class Router:
         Opt-in stages stack in a fixed order, each default off:
         query expansion (PRF/RM3, feedback from the first entry
         ranking, then entry scores rebuilt) -> learned linear
-        ranker (z-blend with entry) -> cross-encoder rerank ->
+        ranker (z-blend with entry; with a diagonal adapter its
+        features gain ``adapter_entry`` computed from the final
+        entry scores above) -> cross-encoder rerank ->
         namespace-MMR head -> tail fill (namespace cap, plus
-        history co-occurrence boost when configured).
+        history co-occurrence boost when configured). The policy
+        pre-filter has already fixed ``live`` before any of this.
         """
         cfg = self.cold_config
         assert cfg is not None
@@ -1076,9 +1183,14 @@ class Router:
 
         learned_signals: dict[int, dict[str, float]] = {}
         if self.learned_ranker is not None:
+            adapter_entry: dict[int, float] | None = None
+            if self.diagonal_adapter is not None:
+                adapter_entry = self._adapter_entry_scores(
+                    live, qvecs, bm25_raw, final_map, cfg)
+                scope.adapter_used = True
             features = self._learned_features(
                 live, clause_rows, subqueries, query, bm25_raw,
-                final_map, scope, qvecs)
+                final_map, scope, qvecs, adapter_entry)
             learned = [self.learned_ranker.score(features[i])
                        for i in live]
             blended = blend_entry_learned(
@@ -1086,6 +1198,9 @@ class Router:
                 self.learned_ranker.blend)
             for i, score, raw in zip(live, blended, learned):
                 learned_signals[i] = {"learned_score": raw}
+                if adapter_entry is not None:
+                    learned_signals[i]["adapter_entry"] = \
+                        adapter_entry[i]
                 final_map[i] = score
             scope.learned_used = True
 

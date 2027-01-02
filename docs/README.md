@@ -46,6 +46,13 @@ Benchmark evidence (public data, losses included):
   misses 148->71), PRF/RM3/ensemble do not promote (best 24),
   usage-history co-occurrence tail 31-44/150 as CV proxy with
   popularity/template caveats; seams ship default-off
+- [Trained stack](benchmarks/trained-stack.md)
+  — dev only, frozen unspent: diagonal adapter entry score as
+  a learned-ranker feature (`adapter_entry`), nested CV
+  complete 31/150 (bar 26), R@10 0.4408 / R@20 0.6205, deep
+  misses 24, latency p50/p99 8.33/14.29 ms encoder excluded;
+  opt-in default-off, no bundled weights, recommended()
+  unchanged
 - [Head-to-head vs Anthropic-style BM25](benchmarks/head-to-head-anthropic-bm25.md)
   — dev n=150, reimplementation not the Anthropic product;
   core BM25 ties/loses, cold embedding wins at ~250x latency

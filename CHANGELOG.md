@@ -2,6 +2,31 @@
 
 ## [Unreleased]
 
+- Trained stack wired as an optional default-off seam + dev
+  measurement record (`docs/benchmarks/trained-stack.md`,
+  fixture tests in `tests/test_trained.py` and
+  `tests/test_trained_stack.py`). MCP-Atlas **dev only,
+  n=150**, dataset values unchanged, **frozen test never
+  scored and remains unspent**: diagonal adapter blended
+  entry score as one extra learned-ranker feature
+  (`adapter_entry`, 26-feature `STACK_FEATURES`), nested CV
+  with cross-fitted adapter scores for ranker training rows,
+  scored R@10 0.4408 / R@20 0.6205 / complete C@20 31/150
+  (**promotion bar 26 met on dev**; candidate_v2 23/150,
+  learned alone 25/150, adapter alone 23/150), deep misses
+  148->24, 0 negative folds, latency p50/p99 8.33/14.29 ms
+  per task score construction, encoder excluded. Dev is not
+  test: no frozen claim, `recommended()` and headlines
+  unchanged. Code: `toolshortlist.trained`
+  (`DiagonalAdapter`, `train_diagonal`, caller trains, no
+  bundled weights), `STACK_FEATURES`/`zblend_entry` in
+  `toolshortlist.learned`, router hooks `diagonal_adapter=` +
+  `adapter_blend_weight=` alongside `learned_ranker=`
+  (either half alone rejected at construction; single
+  index field only; policy pre-filter still first,
+  `adapter_entry` computed over the permitted live pool
+  only; `adapter_used` trace flag + `adapter_entry` signal).
+
 - Completeness fix lanes implemented as optional default-off
   seams + dev measurement record
   (`docs/benchmarks/completeness-learned-expansion.md`, raw JSON

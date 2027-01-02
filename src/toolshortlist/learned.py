@@ -29,6 +29,19 @@ Callers train on their own labelled tasks (or usage logs) with
 resulting :class:`LinearRanker`; without one the router is
 byte-for-byte the previous behaviour.
 
+Stack mode adds one feature, ``adapter_entry``: the blended
+entry score of a caller-trained diagonal metric adapter
+(:mod:`toolshortlist.trained`) z-blended with the original
+entry score. On the same dev protocol the stack scored
+R@10 0.4408 / R@20 0.6205 / C@20 31/150 complete (bar 26),
+deep misses 24 -- dev only, frozen test unspent, and still
+not a headline or ``recommended()`` change; see
+docs/benchmarks/trained-stack.md. Training a stack ranker
+honestly requires cross-fitted adapter scores for its training
+rows (an adapter that never trained on that task); the router
+only serves the pair the caller trained, it cannot enforce
+that protocol.
+
 No LLM, no word lists, stdlib only. Features are numeric signals
 derived from the query, the catalogue and the schemas.
 """
@@ -78,7 +91,21 @@ FIELD_FEATURES: tuple[str, ...] = (
     "field_params",  # clause-max sim to parameter field
 )
 
-SUPPORTED_FEATURES: tuple[str, ...] = CORE_FEATURES + FIELD_FEATURES
+# Trained-stack feature: adapter-blended entry score (see
+# toolshortlist.trained and docs/benchmarks/trained-stack.md).
+# The router computes it only when the caller injects both a
+# DiagonalAdapter and a ranker that asks for it; either half
+# alone is rejected at construction instead of silently unused.
+ADAPTER_FEATURES: tuple[str, ...] = (
+    "adapter_entry",  # z-blend of adapted entry with entry
+)
+
+# The measured stack feature set: the deployable no-rerank set
+# (core + field, 25) plus adapter_entry = 26.
+STACK_FEATURES: tuple[str, ...] = (
+    CORE_FEATURES + FIELD_FEATURES + ADAPTER_FEATURES)
+
+SUPPORTED_FEATURES: tuple[str, ...] = STACK_FEATURES
 
 
 @dataclass(frozen=True)
@@ -162,32 +189,43 @@ class LinearRanker:
         )
 
 
-def blend_entry_learned(entry: Sequence[float],
-                        learned: Sequence[float],
-                        weight: float) -> list[float]:
-    """Z-blend learned scores into entry scores.
+def zblend_entry(entry: Sequence[float],
+                 other: Sequence[float],
+                 weight: float) -> list[float]:
+    """Z-blend ``other`` scores into entry scores.
 
-    Both arms are z-scored per query, blended, then affine-mapped
-    back to the entry mean/std so downstream constants calibrated
-    on entry scores (namespace-MMR penalty, cap) keep their
-    meaning. ``weight=0`` returns entry exactly.
+    Both arms are z-scored per query over the same (permitted,
+    live) pool, blended, then affine-mapped back to the entry
+    mean/std so downstream constants calibrated on entry scores
+    (namespace-MMR penalty, cap) keep their meaning.
+    ``weight=0`` returns entry exactly; ``other == entry``
+    returns entry (up to float rounding) at any weight. This is
+    the one blend used for both the learned ranker output and
+    the adapter's adapted entry score, exactly as measured.
     """
-    if len(entry) != len(learned):
-        raise ValueError("entry/learned length mismatch")
+    if len(entry) != len(other):
+        raise ValueError("entry/other length mismatch")
     if not entry or weight == 0.0:
         return [float(v) for v in entry]
     e_mean = sum(entry) / len(entry)
     e_std = math.sqrt(
         sum((v - e_mean) ** 2 for v in entry) / len(entry)) or 1.0
-    l_mean = sum(learned) / len(learned)
-    l_std = math.sqrt(
-        sum((v - l_mean) ** 2 for v in learned)
-        / len(learned)) or 1.0
+    o_mean = sum(other) / len(other)
+    o_std = math.sqrt(
+        sum((v - o_mean) ** 2 for v in other)
+        / len(other)) or 1.0
     return [
-        e_mean + e_std * (weight * (learned_i - l_mean) / l_std
+        e_mean + e_std * (weight * (other_i - o_mean) / o_std
                           + (1.0 - weight) * (e - e_mean) / e_std)
-        for e, learned_i in zip(entry, learned)
+        for e, other_i in zip(entry, other)
     ]
+
+
+def blend_entry_learned(entry: Sequence[float],
+                        learned: Sequence[float],
+                        weight: float) -> list[float]:
+    """Z-blend learned scores into entry scores (:func:`zblend_entry`)."""
+    return zblend_entry(entry, learned, weight)
 
 
 def _standardise(rows: Sequence[Sequence[float]]):
