@@ -153,6 +153,10 @@ class RouteTrace:
     # and CooccurrenceTailConfig). Counts describe permitted
     # tools only, like every other trace field under a policy.
     learned_used: bool = False
+    # Trained stack: a caller-trained DiagonalAdapter supplied
+    # the adapter_entry feature to the learned ranker (opt-in,
+    # default off; see trained.py / trained-stack benchmark).
+    adapter_used: bool = False
     expansion_used: bool = False
     expansion_feedback: int = 0
     cooccurrence_tail_used: bool = False
